@@ -5,7 +5,13 @@ import * as storage from "@/lib/adapters/storage";
 import type { StorageAdapter } from "@/lib/adapters/storage";
 import { GET as getPublicFile } from "@/app/api/files/[...key]/route";
 import { getDb } from "@/lib/db/client";
-import { albums, photos, studioWebsites, websiteLeads } from "@/lib/db/schema";
+import {
+  albums,
+  appointments,
+  photos,
+  studioWebsites,
+  websiteLeads,
+} from "@/lib/db/schema";
 import {
   createWebsiteLead,
   getOrCreateWebsite,
@@ -280,5 +286,35 @@ describe("website service", () => {
       bookings: 1,
       conversionRate: 50,
     });
+  });
+
+  it("uses Vietnam's calendar day for availability before 07:00 local time", () => {
+    const db = createTestDb();
+    const appointment = db
+      .select({ id: appointments.id })
+      .from(appointments)
+      .where(eq(appointments.tenantId, DEMO_TENANT.id))
+      .get();
+    expect(appointment).toBeDefined();
+    if (!appointment) return;
+
+    db.update(appointments)
+      .set({
+        startAt: new Date("2026-07-14T23:30:00.000Z"),
+        endAt: new Date("2026-07-15T00:30:00.000Z"),
+        archivedAt: null,
+      })
+      .where(eq(appointments.id, appointment.id))
+      .run();
+
+    const now = new Date("2026-07-14T23:30:00.000Z");
+    const availability = getWebsitePublicData(
+      db,
+      DEMO_TENANT.id,
+      defaultWebsiteConfig(),
+      now,
+    ).availability;
+
+    expect(availability[0]).toMatchObject({ date: "2026-07-15", busy: true });
   });
 });
