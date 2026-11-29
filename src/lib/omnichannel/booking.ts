@@ -407,7 +407,7 @@ export function updateBooking(
           .run();
       } else if (input.action === "cancel") {
         assertPermission(actor, "lichchup.xoa");
-        assertPermission(actor, "orders.manage");
+        assertPermission(actor, "hopdong.sua");
         if (b.status === "completed") throw new Error("Lịch đã hoàn thành.");
         tx.update(inboxBookings)
           .set({ status: "cancelled" })
