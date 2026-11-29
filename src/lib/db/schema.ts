@@ -901,6 +901,80 @@ export const equipmentRentals = sqliteTable(
   ],
 );
 
+export const makeupJobs = sqliteTable(
+  "makeup_jobs",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    branchId: text("branch_id")
+      .notNull()
+      .references(() => branches.id),
+    code: text("code").notNull(),
+    customerId: text("customer_id").references(() => customers.id),
+    customerName: text("customer_name").notNull(),
+    customerPhone: text("customer_phone"),
+    status: text("status").notNull().default("booked"),
+    basePrice: integer("base_price").notNull().default(0),
+    deposit: integer("deposit").notNull().default(0),
+    notes: text("notes"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    uniqueIndex("makeup_jobs_tenant_code_unique").on(table.tenantId, table.code),
+    index("makeup_jobs_tenant_status_idx").on(table.tenantId, table.status),
+  ],
+);
+
+export const makeupJobSessions = sqliteTable(
+  "makeup_job_sessions",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => makeupJobs.id),
+    label: text("label").notNull(),
+    startAt: integer("start_at", { mode: "timestamp_ms" }).notNull(),
+    endAt: integer("end_at", { mode: "timestamp_ms" }).notNull(),
+    location: text("location"),
+    artistId: text("artist_id").references(() => staff.id),
+    position: integer("position").notNull().default(0),
+  },
+  (table) => [
+    index("makeup_job_sessions_job_idx").on(table.tenantId, table.jobId),
+    index("makeup_job_sessions_artist_idx").on(
+      table.tenantId,
+      table.artistId,
+      table.startAt,
+    ),
+  ],
+);
+
+export const makeupJobFees = sqliteTable(
+  "makeup_job_fees",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => makeupJobs.id),
+    label: text("label").notNull(),
+    amount: integer("amount").notNull().default(0),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [index("makeup_job_fees_job_idx").on(table.tenantId, table.jobId)],
+);
+
 export const equipmentRentalItems = sqliteTable(
   "equipment_rental_items",
   {

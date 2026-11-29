@@ -117,7 +117,7 @@ export const BUSINESS_MODE_NAV_RULES: Record<
       "/manage/equipment",
     ]),
     labelOverrides: { "/manage/calendar": "Lịch Job" },
-    priorityHrefs: [],
+    priorityHrefs: ["/manage/makeup-jobs"],
   },
   rental: {
     hiddenHrefs: new Set([

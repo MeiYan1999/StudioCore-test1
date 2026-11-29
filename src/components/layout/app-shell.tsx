@@ -225,6 +225,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   sandbox: "Sandbox",
   wardrobe: "Kho trang phục",
   rentals: "Phiếu thuê",
+  "makeup-jobs": "Job makeup",
   equipment: "Thiết bị",
   contract: "Hợp đồng",
   receipt: "Phiếu thu",
