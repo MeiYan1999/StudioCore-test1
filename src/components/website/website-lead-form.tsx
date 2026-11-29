@@ -8,14 +8,20 @@ import { Label } from "@/components/ui/label";
 type WebsiteLeadFormProps = {
   slug: string;
   services: { id: string; name: string; price: number }[];
+  previewOnly?: boolean;
 };
 
-export function WebsiteLeadForm({ slug, services }: WebsiteLeadFormProps) {
+export function WebsiteLeadForm({
+  slug,
+  services,
+  previewOnly = false,
+}: WebsiteLeadFormProps) {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (previewOnly) return;
     const formElement = event.currentTarget;
     setMessage("");
     setSubmitting(true);
@@ -138,9 +144,14 @@ export function WebsiteLeadForm({ slug, services }: WebsiteLeadFormProps) {
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        {previewOnly && (
+          <p className="text-sm text-[var(--website-muted)]">
+            Đây là bản xem trước — form chỉ hoạt động trên website thật.
+          </p>
+        )}
         <Button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || previewOnly}
           className="bg-[var(--website-accent)] text-[var(--website-fg)] hover:opacity-90"
         >
           {submitting ? "Đang gửi…" : "Gửi yêu cầu đặt lịch"}

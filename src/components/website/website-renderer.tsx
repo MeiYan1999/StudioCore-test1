@@ -820,7 +820,11 @@ export function WebsiteRenderer({
                   Đây là bản xem thử chỉ đọc. Hãy chọn “Dùng mẫu này” trong Website Studio để áp dụng.
                 </p>
               ) : (
-                <WebsiteLeadForm slug={slug} services={data.services} />
+                <WebsiteLeadForm
+                  slug={slug}
+                  services={data.services}
+                  previewOnly={preview || demo}
+                />
               )}
             </div>
           </div>
