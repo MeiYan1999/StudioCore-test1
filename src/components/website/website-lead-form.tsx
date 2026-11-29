@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +18,38 @@ export function WebsiteLeadForm({
 }: WebsiteLeadFormProps) {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    function selectInquiryTarget(event: Event) {
+      const detail = (
+        event as CustomEvent<{ packageName?: string; serviceId?: string }>
+      ).detail;
+      if (detail.serviceId) {
+        const serviceSelect = document.getElementById(
+          "website-lead-service",
+        ) as HTMLSelectElement | null;
+        if (
+          serviceSelect &&
+          Array.from(serviceSelect.options).some(
+            (option) => option.value === detail.serviceId,
+          )
+        ) {
+          serviceSelect.value = detail.serviceId;
+        }
+      } else if (detail.packageName) {
+        const messageField = document.getElementById(
+          "website-lead-message",
+        ) as HTMLTextAreaElement | null;
+        if (messageField) {
+          messageField.value = `Tôi muốn tư vấn gói ${detail.packageName}`;
+        }
+      }
+    }
+
+    window.addEventListener("website-package-inquiry", selectInquiryTarget);
+    return () =>
+      window.removeEventListener("website-package-inquiry", selectInquiryTarget);
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

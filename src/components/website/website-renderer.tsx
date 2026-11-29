@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { WebsiteContactCta } from "@/components/website/website-contact-cta";
 import { WebsiteLeadForm } from "@/components/website/website-lead-form";
+import { WebsitePackageInquiryLink } from "@/components/website/website-package-inquiry-link";
 import type { WebsitePublicData } from "@/lib/services/website-service";
 import type { SectionKey, WebsiteConfig } from "@/lib/website/config";
 import { websiteFontFamily, websiteFontVariables } from "@/lib/website/fonts";
@@ -452,12 +453,12 @@ function websiteContent(
                         <li key={`${index}-${featureIndex}`}>✓ {feature}</li>
                       ))}
                     </ul>
-                    <a
-                      href="#dat-lich"
+                    <WebsitePackageInquiryLink
+                      packageName={item.name}
                       className="mt-6 text-sm font-semibold text-[var(--website-accent)] hover:underline"
                     >
                       Tư vấn gói này
-                    </a>
+                    </WebsitePackageInquiryLink>
                   </article>
                 ))}
                 {data.services.map((service) => (
@@ -482,12 +483,12 @@ function websiteContent(
                         {service.description}
                       </p>
                     ) : null}
-                    <a
-                      href="#dat-lich"
+                    <WebsitePackageInquiryLink
+                      serviceId={service.id}
                       className="mt-6 text-sm font-semibold text-[var(--website-accent)] hover:underline"
                     >
                       Tư vấn gói này
-                    </a>
+                    </WebsitePackageInquiryLink>
                   </article>
                 ))}
               </div>
