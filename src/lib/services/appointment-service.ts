@@ -834,7 +834,9 @@ export async function updateAppointment(
               throw new BookingConflictError(conflict);
             }
 
-            if (input.orderId !== current.orderId && (tx.get(sql`SELECT id FROM inbox_bookings WHERE appointment_id=${appointmentId}`)
+            const reassigned = tx.select({ orderId: appointments.orderId }).from(appointments)
+              .where(eq(appointments.id, appointmentId)).get()?.orderId !== input.orderId;
+            if (reassigned && (tx.get(sql`SELECT id FROM inbox_bookings WHERE appointment_id=${appointmentId}`)
               || tx.get(sql`SELECT id FROM wardrobe_rentals WHERE appointment_id=${appointmentId} AND status IN ('reserved','active')`))) {
               throw new ValidationError("Không thể chuyển lịch đang gắn booking hoặc trang phục sang đơn khác.");
             }
@@ -845,6 +847,11 @@ export async function updateAppointment(
             tx.update(appointments)
               .set({
                 orderId: input.orderId,
+                ...(reassigned && {
+                  questionnaire: null,
+                  questionnaireToken: null,
+                  questionnaireTokenEncrypted: null,
+                }),
                 roomId: input.roomId || null,
                 photographerId: photographer?.id ?? null,
                 makeupId: makeup?.id ?? null,

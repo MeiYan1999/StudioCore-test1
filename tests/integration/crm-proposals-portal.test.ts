@@ -7,6 +7,7 @@ import type { AppDb } from "@/lib/db/client";
 import { albums, appointments, customers, notifications, orderItems, orders, payments, smartProposals, tenants } from "@/lib/db/schema";
 import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { NAPAS_BANKS } from "@/lib/finance/vietqr";
+import { updateAppointment } from "@/lib/services/appointment-service";
 import { buildPortalPayment, getCustomerPortal, savePortalClientNotes } from "@/lib/services/customer-portal-service";
 import { listProductionBookings, setBookingPortal, updateProduction } from "@/lib/services/production-service";
 import { acceptProposal, createProposal, findPublicProposal, listProposals, revokeProposal } from "@/lib/services/proposal-service";
@@ -103,6 +104,31 @@ describe("Báo giá và cổng khách", () => {
 });
 
 describe("Hậu kỳ theo lịch chụp", () => {
+  it("revokes a booking link and clears production data when the shoot is reassigned", async () => {
+    const { token: quoteToken } = shareProposal({ ...quote, clientPhone: "0987100245" });
+    const sourceId = acceptProposal(db, quoteToken, accepted);
+    const [session] = db.select().from(appointments).where(eq(appointments.orderId, sourceId)).all();
+    const { token: replacementToken } = shareProposal({ ...quote, clientPhone: "0987100246", startTime: "", endTime: "" });
+    const replacementId = acceptProposal(db, replacementToken, accepted);
+    setBookingPortal(db, owner, session.id, true);
+    updateProduction(db, owner, session.id, { printLab: { items: "Prior customer's album" } });
+    const [published] = listProductionBookings(db, owner, session.id);
+    const token = revealShareToken(published.portalEncrypted)!;
+    expect(getCustomerPortal(db, token)).not.toBeNull();
+
+    const input = {
+      branchId: quote.branchId, orderId: sourceId, roomId: null, photographerId: null,
+      editorId: null, makeupId: null, startAt: session.startAt.toISOString(), endAt: session.endAt.toISOString(), notes: "",
+    };
+    await updateAppointment(db, owner, session.id, input);
+    expect(getCustomerPortal(db, token)).not.toBeNull();
+    await updateAppointment(db, owner, session.id, { ...input, orderId: replacementId });
+    expect(getCustomerPortal(db, token)).toBeNull();
+    expect(() => savePortalClientNotes(db, token, "Not for the new customer")).toThrow(NotFoundError);
+    const [updated] = listProductionBookings(db, owner, session.id);
+    expect(updated).toMatchObject({ questionnaire: null, portalEncrypted: null });
+  });
+
   it("merges all four sections; only allows public fields and eligible albums", () => {
     const id = "appointment-demo-01";
     const branchId = "branch-demo-q1";
