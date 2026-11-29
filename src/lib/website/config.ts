@@ -100,7 +100,7 @@ export const websiteConfigSchema = z
       .default(sectionDefaults),
     general: z
       .object({
-        studioName: z.string().trim().max(100).default(""),
+        studioName: z.string().trim().max(120).default(""),
         slogan: z.string().trim().max(180).default(""),
         city: z.string().trim().max(120).default(""),
         announcement: z

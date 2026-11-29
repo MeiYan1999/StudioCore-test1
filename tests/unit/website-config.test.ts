@@ -27,6 +27,18 @@ describe("website config", () => {
     expect(empty.pricing.serviceIds).toEqual([]);
   });
 
+  it("accepts studio names up to the tenant limit of 120 characters", () => {
+    const accepted = parseWebsiteConfig({
+      general: { studioName: "A".repeat(120) },
+    });
+    const rejected = parseWebsiteConfig({
+      general: { studioName: "A".repeat(121) },
+    });
+
+    expect(accepted.general.studioName).toHaveLength(120);
+    expect(rejected.general.studioName).toBe("");
+  });
+
   it("keeps contact details, selected albums, and services when applying a template", () => {
     const current = defaultWebsiteConfig();
     current.general.studioName = "MeiYing Studio";
