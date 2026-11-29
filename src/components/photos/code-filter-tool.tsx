@@ -1346,13 +1346,14 @@ export function CodeFilterTool({
           </div>
 
           <div className="relative space-y-1.5">
-            <Label htmlFor="album-filter-combobox" className="text-xs font-semibold text-foreground">
+            <Label id="album-filter-label" className="text-xs font-semibold text-foreground">
               Lấy mã từ album
             </Label>
             <div className="relative">
               <button
                 id="album-filter-combobox"
                 type="button"
+                aria-labelledby="album-filter-label album-filter-combobox"
                 aria-expanded={isDropdownOpen}
                 aria-controls="album-filter-options"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
