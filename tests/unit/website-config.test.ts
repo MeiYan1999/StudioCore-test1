@@ -124,13 +124,12 @@ describe("website config", () => {
     expect(applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house").pageBlocks[2].data!.items![0].title).not.toBe("Đổi nội dung");
   });
 
-  it("does not reset content when reapplying the selected preset through either ID", () => {
+  it("does not reset content when reapplying the selected canonical preset", () => {
     const config = applyWebsiteTemplate(defaultWebsiteConfig(), "wedding-classic");
     config.hero.title = "Tiêu đề đã chỉnh sửa";
     config.pageBlocks.reverse();
 
     expect(applyWebsiteTemplate(config, "wedding-classic", "wedding-classic")).toBe(config);
-    expect(applyWebsiteTemplate(config, "wedding-classic", "wedding-photojournalism")).toBe(config);
   });
 
   it("retains custom block content, visibility, and relative order across preset switches", () => {

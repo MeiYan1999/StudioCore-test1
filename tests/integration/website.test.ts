@@ -28,6 +28,7 @@ import {
   recordWebsiteEvent,
 } from "@/lib/services/website-service";
 import { defaultWebsiteConfig } from "@/lib/website/config";
+import { applyWebsiteTemplate } from "@/lib/website/templates";
 import { signedFileUrl } from "@/lib/storage/signed-url";
 import { DEMO_SECONDARY_TENANT, DEMO_TENANT } from "@/lib/demo-accounts";
 import { createTestDb } from "../helpers/test-db";
@@ -80,6 +81,22 @@ describe("website service", () => {
     expect(getPublicWebsite(db, website.slug, DEMO_TENANT.id)?.tenantId).toBe(
       DEMO_TENANT.id,
     );
+  });
+
+  it("leaves a saved legacy preset eligible to upgrade to its current layout", () => {
+    const db = createTestDb();
+    const readWebsite = () => getOrCreateWebsite(db, DEMO_TENANT.id, DEMO_TENANT.slug, DEMO_TENANT.name);
+    const website = readWebsite();
+    db.update(studioWebsites)
+      .set({ template: "wedding-photojournalism" })
+      .where(eq(studioWebsites.id, website.id))
+      .run();
+
+    const saved = readWebsite();
+    expect(saved.template).toBe("wedding-photojournalism");
+    expect(saved.config.pageBlocks.some((block) => block.type === "custom_stats")).toBe(false);
+    const updated = applyWebsiteTemplate(saved.config, "wedding-classic", saved.template);
+    expect(updated.pageBlocks[1]).toMatchObject({ type: "custom_stats", enabled: true });
   });
 
   it("only renders a preview for a member of that website's tenant", async () => {

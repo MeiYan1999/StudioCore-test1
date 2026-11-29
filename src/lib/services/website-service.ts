@@ -34,7 +34,6 @@ import {
   type WebsiteConfig,
 } from "@/lib/website/config";
 import { websiteLeadSchema, websiteSaveSchema } from "@/lib/validators/website";
-import { getWebsiteTemplate } from "@/lib/website/templates";
 import { normalizeVietnamesePhone } from "@/lib/utils/phone";
 
 export type WebsiteStats = {
@@ -178,7 +177,7 @@ export function getOrCreateWebsite(
     tenantName,
     slug: website.slug,
     enabled: website.enabled,
-    template: website.template ? getWebsiteTemplate(website.template)?.id ?? website.template : null,
+    template: website.template,
     config,
   };
 }
@@ -200,7 +199,7 @@ export function getPublicWebsite(
     tenantName: website.tenantName,
     slug: website.slug,
     enabled: website.enabled,
-    template: website.template ? getWebsiteTemplate(website.template)?.id ?? website.template : null,
+    template: website.template,
     config,
   };
 }

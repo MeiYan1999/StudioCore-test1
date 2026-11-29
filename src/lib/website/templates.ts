@@ -739,7 +739,7 @@ export function applyWebsiteTemplate(
   selectedTemplateId?: string | null,
 ): WebsiteConfig {
   const template = getWebsiteTemplate(templateId);
-  if (!template || (selectedTemplateId && getWebsiteTemplate(selectedTemplateId)?.id === template.id)) {
+  if (!template || selectedTemplateId === template.id) {
     return current;
   }
 
