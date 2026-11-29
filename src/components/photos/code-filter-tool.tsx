@@ -1279,7 +1279,7 @@ export function CodeFilterTool({
 
   return (
     <div className="space-y-5">
-      {/* Top Header matching media_1794239274827_a35b6fc7.jpg */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
@@ -1294,10 +1294,10 @@ export function CodeFilterTool({
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-              Phần Mềm Lọc Ảnh
+              Lọc ảnh khách chọn
             </h1>
             <p className="text-xs text-muted-foreground md:text-sm">
-              Chọn album để tự động lấy mã và lọc file gốc trên máy tính.
+              Lấy mã khách chọn, chọn thư mục ảnh gốc rồi lọc và lưu trên máy tính.
             </p>
           </div>
         </div>
@@ -1310,57 +1310,34 @@ export function CodeFilterTool({
           className="rounded-xl border-border bg-surface hover:bg-muted text-xs sm:text-sm font-medium shadow-2xs gap-2 self-start sm:self-auto"
         >
           <FileText className="h-4 w-4 text-amber-500" />
-          <span>Xem Ghi Chú & Mã Ảnh</span>
+          <span>Ghi chú khách chọn</span>
         </Button>
       </div>
 
-      {/* Free Tier Limit Banner matching media_1794239274827_a35b6fc7.jpg */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-blue-200/70 bg-gradient-to-r from-blue-50/80 via-sky-50/50 to-indigo-50/60 p-4 md:p-5 dark:border-blue-900/50 dark:from-blue-950/30 dark:via-sky-950/20 dark:to-indigo-950/30">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-foreground md:text-sm">
-                Hạn Mức Lọc Ảnh PC (Gói Miễn Phí):
-              </span>
-              <span className="inline-flex items-center rounded-full bg-blue-100/90 px-2.5 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                0 / 5 album đã dùng
-              </span>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                (Còn lại 5 lượt)
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] text-muted-foreground md:text-xs">
-              Áp dụng tự do khi lọc từ album khách hoặc dán mã bất kỳ. Tự động hồi 5 lượt vào 00:00 ngày 01/12/2026.
-            </p>
-          </div>
-        </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200/70 bg-blue-50/60 px-3 py-2 dark:border-blue-900/50 dark:bg-blue-950/20">
+        <p className="text-xs text-muted-foreground">
+          Gói miễn phí: 0/5 album đã dùng · hồi lượt 01/12/2026
+        </p>
         <Button
           type="button"
+          variant="outline"
           size="sm"
           onClick={() => setIsUpgradeModalOpen(true)}
-          className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 shrink-0 self-start sm:self-auto gap-1"
+          className="h-7 rounded-lg px-2.5 text-xs"
         >
-          <span>Nâng Cấp Lọc Không Giới Hạn</span>
-          <span>→</span>
+          Nâng cấp
         </Button>
       </div>
 
-      {/* Main 2-Column Grid matching media_1794239274827_a35b6fc7.jpg */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-start">
-        {/* Card 1: Mã Ảnh Khách Chọn Để Lọc */}
+      <div className="grid grid-cols-1 gap-5 items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-2xs space-y-4">
-          {/* Card 1 Header */}
-          <div className="flex items-center justify-between pb-1 border-b border-border/50">
+          <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-3">
             <div className="flex items-center gap-2">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
                 1
               </span>
               <h2 className="text-sm font-bold text-foreground md:text-base">
-                Mã Ảnh Khách Chọn Để Lọc
+                Chọn mã ảnh
               </h2>
             </div>
             <Badge tone={parsed.valid.length > 0 ? "success" : "neutral"} className="text-xs font-medium">
@@ -1368,14 +1345,17 @@ export function CodeFilterTool({
             </Badge>
           </div>
 
-          {/* Combobox Chọn Nguồn Khách Hàng / Album / Hợp Đồng */}
-          <div className="space-y-1.5 relative">
-            <Label className="text-xs font-semibold text-foreground">
-              Chọn Nguồn Khách Hàng / Album / Hợp Đồng:
+          <div className="relative space-y-1.5">
+            <Label id="album-filter-label" className="text-xs font-semibold text-foreground">
+              Lấy mã từ album
             </Label>
             <div className="relative">
               <button
+                id="album-filter-combobox"
                 type="button"
+                aria-labelledby="album-filter-label album-filter-combobox"
+                aria-expanded={isDropdownOpen}
+                aria-controls="album-filter-options"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 className="flex w-full items-center justify-between rounded-xl border border-border/90 bg-background px-3.5 py-2.5 text-left text-xs transition-colors hover:border-blue-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
               >
@@ -1392,9 +1372,8 @@ export function CodeFilterTool({
                 <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
               </button>
 
-              {/* Combobox Dropdown Popover */}
               {isDropdownOpen && (
-                <div className="absolute top-full left-0 right-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-xl">
+                <div id="album-filter-options" className="absolute top-full left-0 right-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-xl">
                   <div className="p-1 pb-1.5">
                     <Input
                       type="text"
@@ -1439,122 +1418,114 @@ export function CodeFilterTool({
             </div>
           </div>
 
-          {/* Mode Switcher: Chế độ lựa chọn */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-foreground">Chế độ lựa chọn:</span>
-              <div className="inline-flex rounded-xl bg-muted/60 p-0.5 border border-border/60">
-                <button
-                  type="button"
-                  onClick={() => setMode("alphanumeric")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                    mode === "alphanumeric"
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  Chữ và số
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode("numeric")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                    mode === "numeric"
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <span>🔢</span>
-                  Chỉ lấy số
-                </button>
-              </div>
-            </div>
-            <span className="text-[11px] text-muted-foreground">
-              Tự động nhận diện với file gốc
-            </span>
-          </div>
-
-          {/* 4 instant 1-touch copy buttons */}
-          <div className="space-y-1.5 pt-1">
-            <Label className="text-xs font-semibold text-foreground">
-              4 định dạng sao chép tức thì (1 chạm):
-            </Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <button
-                type="button"
-                onClick={() => void handleCopyNewline()}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:border-blue-400"
-              >
-                <Copy className="h-3 w-3 text-muted-foreground" />
-                <span>Xuống dòng</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCopyComma()}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:border-blue-400"
-              >
-                <Copy className="h-3 w-3 text-muted-foreground" />
-                <span>Dấu phẩy</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCopySpace()}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:border-blue-400"
-              >
-                <Copy className="h-3 w-3 text-muted-foreground" />
-                <span>Dấu cách</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCopyWithExtension()}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:border-blue-400"
-              >
-                <Copy className="h-3 w-3 text-muted-foreground" />
-                <span>Có đuôi file</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Large Monospace Textarea */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground">
-              Danh Sách Mã Cần Lọc:
+            <Label htmlFor="photo-filter-codes" className="text-xs font-semibold text-foreground">
+              Danh sách mã ảnh
             </Label>
             <textarea
+              id="photo-filter-codes"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              rows={9}
-              placeholder="Dán mã vào đây hoặc chọn Album ở trên (hỗ trợ mọi định dạng: Excel, Zalo, xuống dòng, dấu phẩy, dấu cách, có/không đuôi .jpg, .cr3, số thứ tự...)"
-              className="w-full rounded-xl border border-border/80 bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+              rows={8}
+              placeholder="Dán mã từ Zalo, Excel… hoặc chọn album ở trên"
+              className="w-full resize-y rounded-xl border border-border/80 bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
 
-          {/* Footer note */}
-          <p className="text-[11px] text-muted-foreground italic flex items-start gap-1.5">
-            <span>💡</span>
-            <span>
-              Hệ thống tự động so khớp thông minh bất kể bạn dán mã dạng chữ+số hay chỉ số, có hay không đuôi file.
-            </span>
+          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Info className="h-3.5 w-3.5 shrink-0" />
+            <span>Mã sẽ được tự động nhận diện và đối chiếu với ảnh gốc.</span>
           </p>
-        </div>
 
-        {/* Card 2: Cấu Hình Thư Mục Trên Máy Tính */}
-        <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-2xs space-y-4 flex flex-col justify-between">
-          <div className="space-y-4">
-            {/* Card 2 Header */}
-            <div className="flex items-center justify-between pb-1 border-b border-border/50">
-              <div className="flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
-                  2
-                </span>
-                <h2 className="text-sm font-bold text-foreground md:text-base">
-                  Cấu Hình Thư Mục Trên Máy Tính
-                </h2>
+          <details className="group rounded-xl border border-border/80">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold text-foreground">
+              <span>
+                Tùy chọn mã ảnh · {mode === "numeric" ? "Chỉ lấy số" : "Chữ và số"}
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="space-y-3 border-t border-border/70 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground">Nhận diện mã</span>
+                <div className="inline-flex rounded-xl border border-border/60 bg-muted/60 p-0.5">
+                  <button
+                    type="button"
+                    aria-pressed={mode === "alphanumeric"}
+                    onClick={() => setMode("alphanumeric")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      mode === "alphanumeric"
+                        ? "bg-blue-600 text-white shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Chữ và số
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mode === "numeric"}
+                    onClick={() => setMode("numeric")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      mode === "numeric"
+                        ? "bg-blue-600 text-white shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Chỉ lấy số
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <span className="text-xs font-semibold text-foreground">Sao chép danh sách mã</span>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyNewline()}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                  >
+                    <Copy className="h-3 w-3 text-muted-foreground" />
+                    <span>Xuống dòng</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyComma()}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                  >
+                    <Copy className="h-3 w-3 text-muted-foreground" />
+                    <span>Dấu phẩy</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySpace()}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                  >
+                    <Copy className="h-3 w-3 text-muted-foreground" />
+                    <span>Dấu cách</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyWithExtension()}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                  >
+                    <Copy className="h-3 w-3 text-muted-foreground" />
+                    <span>Có đuôi file</span>
+                  </button>
+                </div>
               </div>
             </div>
+          </details>
+        </div>
 
-            {/* Hidden fallback file input for Safari or non-Chromium */}
+        <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-2xs space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-border/50 pb-3">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+                2
+              </span>
+              <h2 className="text-sm font-bold text-foreground md:text-base">
+                Chọn thư mục
+              </h2>
+            </div>
+
             <input
               ref={folderInputRef}
               type="file"
@@ -1566,204 +1537,204 @@ export function CodeFilterTool({
               className="hidden"
             />
 
-            {/* Box: CHỌN THƯ MỤC NGUỒN VÀ ĐÍCH (Chuẩn s2.io.vn) */}
-            <div className="rounded-xl border border-border/80 bg-muted/20 p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase flex items-center gap-1.5">
-                  <span>THƯ MỤC NGUỒN & THƯ MỤC ĐÍCH</span>
+            <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
+              <div className="flex flex-col justify-between space-y-3 rounded-xl border border-border bg-background p-3.5 shadow-2xs">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <FolderOpen className="h-4 w-4 text-blue-600" />
+                      Ảnh gốc
+                    </span>
+                    {inputFolderName && (
+                      <span className="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] text-blue-600 dark:bg-blue-950">
+                        {scannedFiles.length} file
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 truncate text-[11px] text-muted-foreground">
+                    {isScanning
+                      ? statusMessage || "Đang quét..."
+                      : inputFolderName || "Chưa chọn thư mục"}
+                  </p>
                 </div>
-                <Badge tone="info" className="text-[10px]">
-                  Chuẩn S2 File System
-                </Badge>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => void chooseInputDirectory()}
+                  className="w-full rounded-lg bg-blue-600 text-xs font-semibold text-white shadow-2xs hover:bg-blue-700"
+                >
+                  {inputFolderName ? "Đổi thư mục ảnh gốc" : "Chọn thư mục ảnh gốc"}
+                </Button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
-                {/* 1. Thư mục Nguồn */}
-                <div className="flex flex-col justify-between p-3.5 rounded-xl border border-border bg-background space-y-2.5 shadow-2xs">
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                      <span className="flex items-center gap-1">
-                        <span>📁</span>
-                        <span>1. Thư mục Nguồn (Ảnh gốc)</span>
+              <div className="flex flex-col justify-between space-y-3 rounded-xl border border-border bg-background p-3.5 shadow-2xs">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <FolderCheck className="h-4 w-4 text-muted-foreground" />
+                      Nơi lưu ảnh lọc
+                    </span>
+                    {outputFolderName ? (
+                      <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] text-emerald-600 dark:bg-emerald-950">
+                        Đích riêng
                       </span>
-                      {inputFolderName && (
-                        <span className="text-[10px] font-mono text-blue-600 bg-blue-50 dark:bg-blue-950 px-1.5 py-0.5 rounded">
-                          {scannedFiles.length} file
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-1 truncate">
-                      {isScanning
-                        ? statusMessage || "Đang quét..."
-                        : inputFolderName
-                          ? inputFolderName
-                          : "<Chưa chọn thư mục nguồn>"}
-                    </p>
+                    ) : (
+                      <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] text-amber-600 dark:bg-amber-950">
+                        Thư mục con
+                      </span>
+                    )}
                   </div>
+                  <p className="mt-1 truncate text-[11px] text-muted-foreground">
+                    {outputFolderName || `Thư mục con: "${subfolderName}"`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
                   <Button
                     type="button"
                     size="sm"
-                    onClick={() => void chooseInputDirectory()}
-                    className="rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold gap-1.5 w-full shadow-2xs"
+                    variant="outline"
+                    onClick={() => void chooseOutputDirectory()}
+                    className="flex-1 rounded-lg text-xs font-semibold"
                   >
-                    <FolderOpen className="h-3.5 w-3.5" />
-                    <span>{inputFolderName ? "Đổi thư mục nguồn" : "Chọn thư mục nguồn"}</span>
+                    <FolderCheck className="h-3.5 w-3.5" />
+                    <span>{outputFolderName ? "Đổi nơi lưu" : "Chọn nơi lưu"}</span>
                   </Button>
-                </div>
-
-                {/* 2. Thư mục Đích */}
-                <div className="flex flex-col justify-between p-3.5 rounded-xl border border-border bg-background space-y-2.5 shadow-2xs">
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                      <span className="flex items-center gap-1">
-                        <span>📂</span>
-                        <span>2. Thư mục Đích (Lưu ảnh lọc)</span>
-                      </span>
-                      {outputFolderName ? (
-                        <span className="text-[10px] font-mono text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1.5 py-0.5 rounded">
-                          Đích riêng
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-mono text-amber-600 bg-amber-50 dark:bg-amber-950 px-1.5 py-0.5 rounded">
-                          Thư mục con
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-1 truncate">
-                      {outputFolderName
-                        ? outputFolderName
-                        : `Thư mục con: "${subfolderName}"`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
+                  {outputFolderName && (
                     <Button
                       type="button"
                       size="sm"
-                      onClick={() => void chooseOutputDirectory()}
-                      className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold gap-1.5 flex-1 shadow-2xs"
+                      variant="outline"
+                      onClick={clearOutputDirectory}
+                      className="h-8 rounded-lg px-2.5"
+                      aria-label="Bỏ thư mục đích riêng"
+                      title="Bỏ thư mục đích riêng để dùng thư mục con"
                     >
-                      <FolderCheck className="h-3.5 w-3.5" />
-                      <span>{outputFolderName ? "Đổi thư mục đích" : "Chọn thư mục đích (Khuyên dùng)"}</span>
+                      <X className="h-3.5 w-3.5 text-muted-foreground" />
                     </Button>
-                    {outputFolderName && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={clearOutputDirectory}
-                        className="rounded-lg text-xs px-2.5 h-8"
-                        title="Bỏ thư mục đích riêng để dùng thư mục con"
-                      >
-                        <X className="h-3.5 w-3.5 text-muted-foreground" />
-                      </Button>
-                    )}
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {!outputHandle && (
+              <div className="border-t border-border/50 pt-3">
+                <label className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={createSubfolder}
+                    onChange={(e) => setCreateSubfolder(e.target.checked)}
+                    className="h-3.5 w-3.5 shrink-0 rounded border-border text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>Tự động gom vào thư mục con:</span>
+                  <Input
+                    type="text"
+                    value={subfolderName}
+                    onChange={(e) => setSubfolderName(e.target.value)}
+                    className="h-7 min-w-0 max-w-full flex-1 text-xs sm:max-w-[180px]"
+                    placeholder="Ảnh Khách Chọn"
+                    disabled={!createSubfolder}
+                  />
+                </label>
+              </div>
+            )}
+
+            <div className="border-t border-border pt-4">
+              <div className="mb-4 flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+                  3
+                </span>
+                <h2 className="text-sm font-bold text-foreground md:text-base">
+                  Lọc và lưu ảnh
+                </h2>
+              </div>
+
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label className="text-xs font-semibold text-foreground">
+                      Cách lưu ảnh
+                    </Label>
+                    <span className="text-[11px] text-muted-foreground">
+                      {filterAction === "copy" ? "Giữ nguyên file gốc" : "Ảnh gốc sẽ bị xoá sau khi copy"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={filterAction === "copy"}
+                      onClick={() => setFilterAction("copy")}
+                      className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                        filterAction === "copy"
+                          ? "bg-blue-600 text-white shadow-2xs"
+                          : "border border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Sao chép</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={filterAction === "move"}
+                      onClick={() => setFilterAction("move")}
+                      className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                        filterAction === "move"
+                          ? "bg-amber-600 text-white shadow-2xs"
+                          : "border border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      <Scissors className="h-3.5 w-3.5" />
+                      <span>Di chuyển</span>
+                    </button>
                   </div>
                 </div>
-              </div>
 
-              {/* Tuỳ chọn tạo thư mục con nếu chưa chọn thư mục đích riêng */}
-              {!outputHandle && (
-                <div className="pt-2 border-t border-border/50">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={createSubfolder}
-                      onChange={(e) => setCreateSubfolder(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-border text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="text-xs text-muted-foreground">
-                      Tự động gom vào thư mục con:
-                    </span>
-                    <Input
-                      type="text"
-                      value={subfolderName}
-                      onChange={(e) => setSubfolderName(e.target.value)}
-                      className="h-7 text-xs max-w-[160px]"
-                      placeholder="Ảnh Khách Chọn"
-                      disabled={!createSubfolder}
-                    />
-                  </label>
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold text-foreground">
+                    Loại ảnh cần lấy
+                  </Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={fileType === "all"}
+                      onClick={() => setFileType("all")}
+                      className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                        fileType === "all"
+                          ? "bg-blue-600 text-white shadow-2xs"
+                          : "border border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      Tất cả
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={fileType === "raw"}
+                      onClick={() => setFileType("raw")}
+                      className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                        fileType === "raw"
+                          ? "bg-blue-600 text-white shadow-2xs"
+                          : "border border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      RAW
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={fileType === "standard"}
+                      onClick={() => setFileType("standard")}
+                      className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                        fileType === "standard"
+                          ? "bg-blue-600 text-white shadow-2xs"
+                          : "border border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      JPG·PNG
+                    </button>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {/* Chế độ thao tác (Chép / Chuyển - Chuẩn s2.io.vn) */}
-            <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-foreground">
-                  Thao tác xử lý file:
-                </Label>
-                <span className="text-[11px] text-muted-foreground">
-                  {filterAction === "copy" ? "Giữ nguyên file gốc" : "Ảnh gốc sẽ bị xoá sau khi copy"}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFilterAction("copy")}
-                  className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-                    filterAction === "copy"
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "border border-border bg-background text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Chép (Copy ảnh)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilterAction("move")}
-                  className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
-                    filterAction === "move"
-                      ? "bg-amber-600 text-white shadow-2xs"
-                      : "border border-border bg-background text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <Scissors className="h-3.5 w-3.5" />
-                  <span>Chuyển (Move ảnh)</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Box 3: Định dạng file cần lọc */}
-            <div className="space-y-1.5 pt-1">
-              <Label className="text-xs font-semibold text-foreground">
-                Định dạng file cần lọc:
-              </Label>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFileType("all")}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    fileType === "all"
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "border border-border bg-background text-foreground hover:bg-muted"
-                  }`}
-                >
-                  Tất cả (RAW & JPG)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFileType("raw")}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    fileType === "raw"
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "border border-border bg-background text-foreground hover:bg-muted"
-                  }`}
-                >
-                  Chỉ lấy RAW
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFileType("standard")}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    fileType === "standard"
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "border border-border bg-background text-foreground hover:bg-muted"
-                  }`}
-                >
-                  Chỉ lấy JPG/PNG
-                </button>
+                <p className="text-[11px] text-muted-foreground">
+                  {parsed.valid.length} mã ảnh · {scannedFiles.length} file trong thư mục nguồn
+                </p>
               </div>
             </div>
           </div>
@@ -1817,8 +1788,8 @@ export function CodeFilterTool({
                 )}
                 <span>
                   {filterAction === "move"
-                    ? "BẮT ĐẦU CHUYỂN ẢNH TỪ MÁY TÍNH"
-                    : "BẮT ĐẦU CHÉP ẢNH TỪ MÁY TÍNH"}
+                    ? "Di chuyển ảnh đã chọn"
+                    : "Sao chép ảnh đã chọn"}
                 </span>
               </Button>
             )}
@@ -1833,22 +1804,10 @@ export function CodeFilterTool({
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
               <h3 className="text-base font-bold text-foreground">
-                Kết Quả Lọc Ảnh ({progress.copied} / {parsed.valid.length} file)
+                Kết quả lọc ảnh ({progress.copied} / {parsed.valid.length} file)
               </h3>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {pickerSupported && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void handleOpenOutputFolder()}
-                  className="text-xs font-medium gap-1.5 rounded-lg text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-                >
-                  <FolderOpen className="h-3.5 w-3.5" />
-                  <span>Mở Folder Ảnh Lọc</span>
-                </Button>
-              )}
               <Button
                 type="button"
                 variant="outline"
@@ -1857,7 +1816,7 @@ export function CodeFilterTool({
                 className="text-xs font-medium gap-1.5 rounded-lg"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Tải Báo Cáo CSV</span>
+                <span>Tải báo cáo CSV</span>
               </Button>
               {progress.missing > 0 && (
                 <Button
@@ -1868,7 +1827,7 @@ export function CodeFilterTool({
                   className="text-xs font-medium gap-1.5 rounded-lg text-amber-600 hover:bg-amber-50"
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Copy {progress.missing} Ảnh Thiếu</span>
+                  <span>Sao chép {progress.missing} mã ảnh thiếu</span>
                 </Button>
               )}
             </div>
@@ -1884,7 +1843,7 @@ export function CodeFilterTool({
                 <p className="font-semibold text-emerald-950 dark:text-emerald-200 truncate">
                   Đã lưu {progress.copied} ảnh vào thư mục:{" "}
                   <span className="font-mono underline font-bold">
-                    📁 {inputFolderName ? `${inputFolderName} > ` : ""}{lastTargetFolderName || subfolderName || "Ảnh Khách Chọn"}
+                    {inputFolderName ? `${inputFolderName} > ` : ""}{lastTargetFolderName || subfolderName || "Ảnh Khách Chọn"}
                   </span>
                 </p>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -1907,12 +1866,12 @@ export function CodeFilterTool({
 
           <div className="max-h-60 overflow-y-auto rounded-xl border border-border divide-y divide-border text-xs">
             {rows.map((row, idx) => (
-              <div key={idx} className="flex items-center justify-between p-2.5 hover:bg-muted/30">
-                <div className="flex items-center gap-2 truncate">
-                  <span className="font-mono font-semibold">{row.inputCode}</span>
-                  {row.filename && <span className="text-muted-foreground truncate">→ {row.filename}</span>}
+              <div key={idx} className="flex flex-wrap items-center justify-between gap-2 p-2.5 hover:bg-muted/30">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="break-all font-mono font-semibold">{row.inputCode}</span>
+                  {row.filename && <span className="min-w-0 break-all text-muted-foreground">→ {row.filename}</span>}
                   {row.message && (
-                    <span className="text-[11px] text-amber-600 dark:text-amber-400 shrink-0">
+                    <span className="text-[11px] text-amber-600 dark:text-amber-400">
                       ({row.message})
                     </span>
                   )}
