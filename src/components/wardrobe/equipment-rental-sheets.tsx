@@ -108,10 +108,8 @@ export function EquipmentRentalCreateSheet({
   function pickCustomer(id: string) {
     setCustomerId(id);
     const customer = customers.find((option) => option.id === id);
-    if (customer) {
-      setCustomerName(customer.name);
-      setCustomerPhone(customer.phone);
-    }
+    setCustomerName(customer?.name ?? "");
+    setCustomerPhone(customer?.phone ?? "");
   }
 
   return (
