@@ -155,14 +155,24 @@ export default async function ManageLayout({
   }
 
   if (
-    businessMode === "rental" &&
+    (businessMode === "rental" || businessMode === "studio_rental") &&
     hasPermission(actor.permissions, "schedule.view")
   ) {
-    groups.find((group) => group.label === "Vận hành")?.items.push({
-      href: "/manage/wardrobe/rentals",
-      label: "Phiếu thuê trang phục",
-      icon: "rentals",
-    });
+    const rentalItems: NavItem[] = [
+      {
+        href: "/manage/equipment/rentals",
+        label: "Đơn thuê thiết bị",
+        icon: "rentals",
+      },
+    ];
+    if (businessMode === "rental") {
+      rentalItems.push({
+        href: "/manage/wardrobe/rentals",
+        label: "Phiếu thuê trang phục",
+        icon: "rentals",
+      });
+    }
+    groups.find((group) => group.label === "Vận hành")?.items.push(...rentalItems);
   }
 
   if (hasPermission(actor.permissions, "settings.manage")) {

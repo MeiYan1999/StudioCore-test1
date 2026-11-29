@@ -1,6 +1,15 @@
 import { and, asc, desc, eq, isNull, like, ne, or } from "drizzle-orm";
 import type { AppDb } from "../db/client";
-import { appointments, branches, equipment, equipmentUsages, orders, staff } from "../db/schema";
+import {
+  appointments,
+  branches,
+  equipment,
+  equipmentRentalItems,
+  equipmentRentals,
+  equipmentUsages,
+  orders,
+  staff,
+} from "../db/schema";
 import type { ActorContext } from "../auth/types";
 import { assertBranchAccess, assertPermission, getBranchScope } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
@@ -14,6 +23,7 @@ export type EquipmentItem = {
   category: string;
   serialNumber: string;
   status: string;
+  dailyRate: number;
   notes: string | null;
 };
 
@@ -39,6 +49,7 @@ export type EquipmentInput = {
   category: string;
   serialNumber: string;
   status: string;
+  dailyRate?: number;
   notes: string;
 };
 
@@ -87,6 +98,7 @@ export function listEquipment(
       category: equipment.category,
       serialNumber: equipment.serialNumber,
       status: equipment.status,
+      dailyRate: equipment.dailyRate,
       notes: equipment.notes,
     })
     .from(equipment)
@@ -150,6 +162,7 @@ export function getEquipmentDetail(
     category: row.item.category,
     serialNumber: row.item.serialNumber,
     status: row.item.status,
+    dailyRate: row.item.dailyRate,
     notes: row.item.notes,
     usages,
   };
@@ -185,6 +198,7 @@ export function createEquipment(
       category: input.category,
       serialNumber,
       status: input.status,
+      dailyRate: input.dailyRate ?? 0,
       notes: input.notes.trim() || null,
     })
     .run();
@@ -242,9 +256,24 @@ export function updateEquipment(
       ),
     )
     .get();
-  if (openUsage && (input.status !== "in_use" || input.branchId !== existing.branchId)) {
+  const openRental = db
+    .select({ id: equipmentRentalItems.id })
+    .from(equipmentRentalItems)
+    .innerJoin(equipmentRentals, eq(equipmentRentalItems.rentalId, equipmentRentals.id))
+    .where(
+      and(
+        eq(equipmentRentalItems.tenantId, actor.tenantId),
+        eq(equipmentRentalItems.equipmentId, equipmentId),
+        eq(equipmentRentals.status, "checked_out"),
+      ),
+    )
+    .get();
+  if (
+    (openUsage || openRental) &&
+    (input.status !== "in_use" || input.branchId !== existing.branchId)
+  ) {
     throw new ValidationError(
-      "Thiết bị đang được mượn. Hãy nhận lại thiết bị trước khi đổi trạng thái hoặc chi nhánh.",
+      "Thiết bị đang được mượn hoặc cho thuê. Hãy nhận lại thiết bị trước khi đổi trạng thái hoặc chi nhánh.",
     );
   }
 
@@ -255,6 +284,7 @@ export function updateEquipment(
       category: input.category,
       serialNumber,
       status: input.status,
+      ...(input.dailyRate === undefined ? {} : { dailyRate: input.dailyRate }),
       notes: input.notes.trim() || null,
       updatedAt: new Date(),
     })

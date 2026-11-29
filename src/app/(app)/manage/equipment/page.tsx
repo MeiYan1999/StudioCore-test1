@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
+import { Money } from "@/components/shared/money";
 import { EquipmentSheet } from "@/components/wardrobe/equipment-sheet";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
@@ -80,6 +81,16 @@ export default async function EquipmentPage({
       ),
     },
     {
+      key: "dailyRate",
+      header: "Giá thuê / ngày",
+      cell: (row) =>
+        row.dailyRate > 0 ? (
+          <Money value={row.dailyRate} className="text-sm" />
+        ) : (
+          <span className="text-sm text-muted-foreground">Chưa đặt</span>
+        ),
+    },
+    {
       key: "notes",
       header: "Ghi chú",
       cell: (row) => (
@@ -108,7 +119,14 @@ export default async function EquipmentPage({
       <PageHeader
         title="Thiết bị"
         description="Máy ảnh, ống kính, đèn và phụ kiện theo chi nhánh; lịch sử sử dụng được lưu cùng đơn/buổi chụp."
-        actions={canManage ? <EquipmentSheet branches={actor.branches} /> : null}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/manage/equipment/rentals">Đơn thuê</Link>
+            </Button>
+            {canManage ? <EquipmentSheet branches={actor.branches} /> : null}
+          </div>
+        }
       />
 
       <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">

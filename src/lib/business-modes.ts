@@ -130,6 +130,7 @@ export const BUSINESS_MODE_NAV_RULES: Record<
     labelOverrides: {},
     priorityHrefs: [
       "/manage/equipment",
+      "/manage/equipment/rentals",
       "/manage/wardrobe",
       "/manage/wardrobe/rentals",
     ],
@@ -137,7 +138,7 @@ export const BUSINESS_MODE_NAV_RULES: Record<
   studio_rental: {
     hiddenHrefs: new Set(),
     labelOverrides: {},
-    priorityHrefs: [],
+    priorityHrefs: ["/manage/equipment", "/manage/equipment/rentals"],
   },
 };
 

@@ -15,8 +15,8 @@ const DETAIL_ROUTES: { pattern: RegExp; lookup: DetailLookup }[] = [
   { pattern: /^\/manage\/orders\/([^/]+)$/, lookup: getOrderDetail },
   { pattern: /^\/manage\/customers\/([^/]+)$/, lookup: getCustomerDetail },
   { pattern: /^\/manage\/albums\/([^/]+)(?:\/(?:filter|notes))?$/, lookup: getAlbumDetail },
-  { pattern: /^\/manage\/equipment\/([^/]+)$/, lookup: getEquipmentDetail },
-  // `rentals` is a static sibling route of wardrobe/[id].
+  // `rentals` is a static sibling route of equipment/[id] and wardrobe/[id].
+  { pattern: /^\/manage\/equipment\/(?!rentals$)([^/]+)$/, lookup: getEquipmentDetail },
   { pattern: /^\/manage\/wardrobe\/(?!rentals$)([^/]+)$/, lookup: getWardrobeItemDetail },
   { pattern: /^\/manage\/calendar\/([^/]+)$/, lookup: getAppointmentDetail },
   { pattern: /^\/manage\/settings\/users\/([^/]+)$/, lookup: getStaffDetail },

@@ -42,6 +42,7 @@ describe("isMissingDetailRecord", () => {
     expect(isMissingDetailRecord(db, owner, "/manage/orders")).toBe(false);
     expect(isMissingDetailRecord(db, owner, "/manage/dashboard")).toBe(false);
     expect(isMissingDetailRecord(db, owner, "/manage/wardrobe/rentals")).toBe(false);
+    expect(isMissingDetailRecord(db, owner, "/manage/equipment/rentals")).toBe(false);
     expect(isMissingDetailRecord(db, owner, "/manage/wardrobe/missing")).toBe(true);
   });
 

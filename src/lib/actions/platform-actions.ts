@@ -260,6 +260,8 @@ export async function deleteTenantFromPlatformAction(formData: FormData): Promis
     "service_addons",
     "vouchers",
     "appointments",
+    "equipment_rental_items",
+    "equipment_rentals",
     "equipment",
     "equipment_usages",
     "leave_requests",

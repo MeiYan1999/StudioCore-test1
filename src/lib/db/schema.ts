@@ -813,6 +813,7 @@ export const equipment = sqliteTable(
     category: text("category").notNull(),
     serialNumber: text("serial_number").notNull(),
     status: text("status").notNull().default("available"),
+    dailyRate: integer("daily_rate").notNull().default(0),
     notes: text("notes"),
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn(),
@@ -853,6 +854,77 @@ export const equipmentUsages = sqliteTable(
     index("equipment_usages_equipment_idx").on(
       table.equipmentId,
       table.checkedOutAt,
+    ),
+  ],
+);
+
+export const equipmentRentals = sqliteTable(
+  "equipment_rentals",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    branchId: text("branch_id")
+      .notNull()
+      .references(() => branches.id),
+    code: text("code").notNull(),
+    customerId: text("customer_id").references(() => customers.id),
+    customerName: text("customer_name").notNull(),
+    customerPhone: text("customer_phone"),
+    startAt: integer("start_at", { mode: "timestamp_ms" }).notNull(),
+    endAt: integer("end_at", { mode: "timestamp_ms" }).notNull(),
+    status: text("status").notNull().default("reserved"),
+    rentalDays: integer("rental_days").notNull().default(1),
+    totalAmount: integer("total_amount").notNull().default(0),
+    deposit: integer("deposit").notNull().default(0),
+    extraFee: integer("extra_fee").notNull().default(0),
+    checkedOutAt: integer("checked_out_at", { mode: "timestamp_ms" }),
+    returnedAt: integer("returned_at", { mode: "timestamp_ms" }),
+    notes: text("notes"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    uniqueIndex("equipment_rentals_tenant_code_unique").on(
+      table.tenantId,
+      table.code,
+    ),
+    index("equipment_rentals_tenant_status_idx").on(
+      table.tenantId,
+      table.status,
+      table.startAt,
+    ),
+  ],
+);
+
+export const equipmentRentalItems = sqliteTable(
+  "equipment_rental_items",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    rentalId: text("rental_id")
+      .notNull()
+      .references(() => equipmentRentals.id),
+    equipmentId: text("equipment_id")
+      .notNull()
+      .references(() => equipment.id),
+    dailyRate: integer("daily_rate").notNull().default(0),
+    conditionIn: text("condition_in"),
+  },
+  (table) => [
+    uniqueIndex("equipment_rental_items_rental_equipment_unique").on(
+      table.rentalId,
+      table.equipmentId,
+    ),
+    index("equipment_rental_items_equipment_idx").on(
+      table.tenantId,
+      table.equipmentId,
     ),
   ],
 );
