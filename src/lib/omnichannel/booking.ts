@@ -198,7 +198,7 @@ export function book(db: AppDb, input: BookingInput, actor?: ActorContext) {
       }
       if (actor) {
         assertPermission(actor, "lichchup.sua");
-        assertPermission(actor, "orders.manage");
+        assertPermission(actor, "hopdong.sua");
         if (actor.tenantId !== offer.tenantId)
           throw new Error("Gói chụp không thuộc studio.");
         assertBranchAccess(actor, service.branchId);
