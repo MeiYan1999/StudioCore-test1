@@ -70,6 +70,8 @@ export function EquipmentRentalCreateSheet({
   const [startAt, setStartAt] = useState(defaultStartAt);
   const [endAt, setEndAt] = useState(defaultEndAt);
   const [selected, setSelected] = useState<string[]>([]);
+  const [deposit, setDeposit] = useState("0");
+  const [notes, setNotes] = useState("");
 
   const [state, formAction] = useActionState(
     async (previousState: ActionState, formData: FormData) => {
@@ -81,6 +83,8 @@ export function EquipmentRentalCreateSheet({
         setCustomerId("");
         setCustomerName("");
         setCustomerPhone("");
+        setDeposit("0");
+        setNotes("");
         router.refresh();
       }
       return result;
@@ -290,7 +294,8 @@ export function EquipmentRentalCreateSheet({
               min={0}
               step={1000}
               inputMode="numeric"
-              defaultValue="0"
+              value={deposit}
+              onChange={(event) => setDeposit(event.target.value)}
               className="mt-1.5"
             />
           </div>
@@ -299,6 +304,8 @@ export function EquipmentRentalCreateSheet({
             <textarea
               id="rental-notes"
               name="notes"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
               rows={2}
               maxLength={1000}
               placeholder="Phụ kiện đi kèm, giấy tờ giữ lại..."
@@ -323,6 +330,9 @@ export function EquipmentRentalCreateSheet({
 function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [damaged, setDamaged] = useState<string[]>([]);
+  const [extraFee, setExtraFee] = useState("0");
+  const [notes, setNotes] = useState(rental.notes ?? "");
   const [state, formAction] = useActionState(
     async (previousState: ActionState, formData: FormData) => {
       const result = await returnEquipmentRentalAction(previousState, formData);
@@ -363,6 +373,14 @@ function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
                       type="checkbox"
                       name="damagedEquipmentIds"
                       value={item.equipmentId}
+                      checked={damaged.includes(item.equipmentId)}
+                      onChange={(event) =>
+                        setDamaged((current) =>
+                          event.target.checked
+                            ? [...current, item.equipmentId]
+                            : current.filter((id) => id !== item.equipmentId),
+                        )
+                      }
                       className="h-4 w-4"
                     />
                     <span className="min-w-0 flex-1 truncate">{item.name}</span>
@@ -383,7 +401,8 @@ function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
               min={0}
               step={1000}
               inputMode="numeric"
-              defaultValue="0"
+              value={extraFee}
+              onChange={(event) => setExtraFee(event.target.value)}
               className="mt-1.5"
             />
           </div>
@@ -394,7 +413,8 @@ function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
               name="notes"
               rows={2}
               maxLength={1000}
-              defaultValue={rental.notes ?? ""}
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
               className={textareaClass}
             />
           </div>
