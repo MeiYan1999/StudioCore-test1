@@ -50,6 +50,7 @@ export default async function ManageLayout({
   if (hasPermission(actor.permissions, "orders.view")) {
     const businessItems = [
       { href: "/manage/orders", label: "Đơn hàng", icon: "orders" as const },
+      { href: "/crm/de-xuat", label: "Đề xuất báo giá", icon: "documents" as const },
       { href: "/manage/services", label: "Dịch vụ", icon: "services" as const },
       { href: "/manage/vouchers", label: "Voucher", icon: "vouchers" as const },
       { href: "/manage/products", label: "Sản phẩm", icon: "products" as const },
@@ -68,6 +69,9 @@ export default async function ManageLayout({
       label: "Sản xuất",
       items: [
         { href: "/manage/calendar", label: "Lịch chụp", icon: "calendar" },
+        ...(businessMode !== "rental"
+          ? [{ href: "/crm/hau-ky", label: "Hậu kỳ", icon: "tasks" as const }]
+          : []),
         ...(hasPermission(actor.permissions, "lichchup.sua")
           ? [
               {
