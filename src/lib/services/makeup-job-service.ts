@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNull, like, lt, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, like, lt, ne, or, sql } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
   branches,
@@ -413,7 +413,8 @@ export function listMakeupJobs(
     .from(makeupJobs)
     .innerJoin(branches, eq(makeupJobs.branchId, branches.id))
     .where(and(...conditions))
-    .orderBy(desc(makeupJobs.createdAt))
+    // Open jobs are never pushed out of the list by newer finished ones.
+    .orderBy(sql`case when ${makeupJobs.status} = 'booked' then 0 else 1 end`, desc(makeupJobs.createdAt))
     .limit(200)
     .all();
   if (rows.length === 0) return [];
