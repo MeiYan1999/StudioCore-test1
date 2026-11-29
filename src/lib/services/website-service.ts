@@ -239,9 +239,17 @@ export function isPublishedWebsiteDerivative(
     )
     .all();
 
-  return rows.some(({ config, albumId }) =>
-    parseWebsiteConfig(config).featuredAlbumIds.includes(albumId),
-  );
+  return rows.some(({ config, albumId }) => {
+    const websiteConfig = parseWebsiteConfig(config);
+    const hasVisiblePhotoSection = websiteConfig.sections.some(
+      ({ key, visible }) =>
+        visible && (key === "highlights" || key === "albums"),
+    );
+    return (
+      hasVisiblePhotoSection &&
+      websiteConfig.featuredAlbumIds.includes(albumId)
+    );
+  });
 }
 
 export function saveWebsiteConfig(

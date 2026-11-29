@@ -4,12 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import * as storage from "@/lib/adapters/storage";
 import type { StorageAdapter } from "@/lib/adapters/storage";
 import { GET as getPublicFile } from "@/app/api/files/[...key]/route";
+import WebsitePage from "@/app/s/[slug]/page";
+import { getActorContext } from "@/lib/auth/session";
+import type { ActorContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db/client";
 import {
   albums,
   appointments,
   photos,
   studioWebsites,
+  websiteEvents,
   websiteLeads,
 } from "@/lib/db/schema";
 import { isLiveShareDerivative } from "@/lib/services/share-service";
@@ -27,6 +31,30 @@ import { defaultWebsiteConfig } from "@/lib/website/config";
 import { signedFileUrl } from "@/lib/storage/signed-url";
 import { DEMO_SECONDARY_TENANT, DEMO_TENANT } from "@/lib/demo-accounts";
 import { createTestDb } from "../helpers/test-db";
+
+vi.mock("@/components/website/website-renderer", () => ({
+  WebsiteRenderer: vi.fn(),
+}));
+
+function websitePreviewActor(tenantId: string): ActorContext {
+  return {
+    sessionId: "website-preview-session",
+    staffId: "website-preview-staff",
+    tenantId,
+    tenantName: "Website preview",
+    tenantSlug: "website-preview",
+    tenantPlan: "trial",
+    staffName: "Website preview",
+    staffCode: "WEBSITE-PREVIEW",
+    staffEmail: null,
+    role: "owner",
+    permissions: [],
+    branches: [],
+    activeBranchId: null,
+    readOnly: false,
+    canChangePassword: false,
+  };
+}
 
 vi.mock("@/lib/db/client", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/db/client")>(),
@@ -52,6 +80,56 @@ describe("website service", () => {
     expect(getPublicWebsite(db, website.slug, DEMO_TENANT.id)?.tenantId).toBe(
       DEMO_TENANT.id,
     );
+  });
+
+  it("only renders a preview for a member of that website's tenant", async () => {
+    const db = createTestDb();
+    const website = getOrCreateWebsite(
+      db,
+      DEMO_TENANT.id,
+      DEMO_TENANT.slug,
+      DEMO_TENANT.name,
+    );
+    db.update(studioWebsites)
+      .set({ enabled: true })
+      .where(eq(studioWebsites.id, website.id))
+      .run();
+    vi.mocked(getDb).mockReturnValue(db);
+
+    const viewCount = () =>
+      db
+        .select({ id: websiteEvents.id })
+        .from(websiteEvents)
+        .where(
+          and(
+            eq(websiteEvents.tenantId, DEMO_TENANT.id),
+            eq(websiteEvents.type, "view"),
+          ),
+        )
+        .all().length;
+    const pageProps = {
+      params: Promise.resolve({ slug: website.slug }),
+      searchParams: Promise.resolve({ preview: "1" }),
+    };
+
+    vi.mocked(getActorContext).mockResolvedValue(null);
+    const anonymousRender = await WebsitePage(pageProps);
+    expect(anonymousRender).toMatchObject({ props: { preview: false } });
+    expect(viewCount()).toBe(1);
+
+    vi.mocked(getActorContext).mockResolvedValue(
+      websitePreviewActor(DEMO_TENANT.id),
+    );
+    const tenantRender = await WebsitePage(pageProps);
+    expect(tenantRender).toMatchObject({ props: { preview: true } });
+    expect(viewCount()).toBe(1);
+
+    vi.mocked(getActorContext).mockResolvedValue(
+      websitePreviewActor(DEMO_SECONDARY_TENANT.id),
+    );
+    const foreignTenantRender = await WebsitePage(pageProps);
+    expect(foreignTenantRender).toMatchObject({ props: { preview: false } });
+    expect(viewCount()).toBe(2);
   });
 
   it("stores website leads only for the website tenant", () => {
@@ -284,6 +362,24 @@ describe("website service", () => {
         .set({
           enabled: true,
           config: JSON.stringify(defaultWebsiteConfig()),
+        })
+        .where(eq(studioWebsites.id, website.id))
+        .run();
+      expect(isPublishedWebsiteDerivative(db, thumbnailKey)).toBe(false);
+      expect((await request()).status).toBe(404);
+
+      const hiddenPhotoSections = defaultWebsiteConfig();
+      hiddenPhotoSections.featuredAlbumIds = [photo.albumId];
+      hiddenPhotoSections.sections = hiddenPhotoSections.sections.map(
+        (section) =>
+          section.key === "highlights" || section.key === "albums"
+            ? { ...section, visible: false }
+            : section,
+      );
+      db.update(studioWebsites)
+        .set({
+          enabled: true,
+          config: JSON.stringify(hiddenPhotoSections),
         })
         .where(eq(studioWebsites.id, website.id))
         .run();

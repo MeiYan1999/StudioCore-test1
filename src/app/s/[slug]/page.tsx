@@ -34,12 +34,14 @@ export async function generateMetadata({
 export default async function WebsitePage({ params, searchParams }: RouteProps) {
   const { slug } = await params;
   const { preview } = await searchParams;
-  const isPreview = preview === "1";
-  const actor = isPreview ? await getActorContext() : null;
+  const requestedPreview = preview === "1";
+  const actor = requestedPreview ? await getActorContext() : null;
   const db = getDb();
   const website = getPublicWebsite(db, slug, actor?.tenantId);
   if (!website) notFound();
 
+  const isPreview =
+    requestedPreview && actor?.tenantId === website.tenantId;
   if (!isPreview) recordWebsiteEvent(db, website.tenantId, "view");
 
   return (
