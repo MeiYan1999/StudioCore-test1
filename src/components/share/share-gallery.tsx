@@ -52,7 +52,7 @@ import type {
   SharePhotoView,
   ShareSelectionSummary,
 } from "@/lib/services/share-service";
-import type { DriveMarkup } from "@/lib/drive/markup";
+import { DRIVE_MARKUP_PALETTE, type DriveMarkup } from "@/lib/drive/markup";
 import {
   loadShareCodesAction,
   loadSharePageAction,
@@ -1216,6 +1216,18 @@ export function ShareGallery({
                     Album này không bật ghi chú.
                   </p>
                 )}
+
+                {locked || !page.album.allowNotes
+                  ? DRIVE_MARKUP_PALETTE.map(({ color, name }) => {
+                      const note = currentPhoto.markup?.notes[color];
+                      return note ? (
+                        <p key={color} className="break-words text-sm">
+                          <span aria-hidden className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: color }} />
+                          Màu {name}: <span className="whitespace-pre-wrap">{note}</span>
+                        </p>
+                      ) : null;
+                    })
+                  : null}
 
                 <p className="text-xs text-muted-foreground">
                   Dùng phím ←/→ để chuyển ảnh, Esc để đóng. Hình ảnh hiển thị là

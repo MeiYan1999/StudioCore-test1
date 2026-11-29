@@ -1,4 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import Database from "better-sqlite3";
+import { resolveDbFilename } from "../src/lib/db/client";
 
 const slug = "demo-share-album-01";
 const red = "#ef4444";
@@ -40,6 +42,27 @@ test("PhotoShare restores page scrolling when the last annotation is cleared fro
     await expect(dialog).toHaveCount(0);
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
   } finally {
+    await annotate(request, code, []);
+  }
+});
+
+test("PhotoShare displays saved color notes when selections are locked", async ({ page, request }) => {
+  const code = "ANH-002";
+  const note = "Làm sáng vùng được tô đỏ";
+  await annotate(request, code, [redStroke], { [red]: note });
+  const db = new Database(resolveDbFilename(process.env.DATABASE_URL ?? "./data/studiocore.db"), { fileMustExist: true });
+  const albumId = "album-demo-01";
+  const { selection_status: previousStatus } = db.prepare("SELECT selection_status FROM albums WHERE id = ?").get(albumId) as { selection_status: string };
+  const setStatus = db.prepare("UPDATE albums SET selection_status = ? WHERE id = ?");
+  try {
+    setStatus.run("locked", albumId);
+    await page.goto(`/share/${slug}`);
+    const dialog = await openPhoto(page, code);
+    await expect(dialog.getByRole("button", { name: "Bút vẽ" })).toHaveCount(0);
+    await expect(dialog.getByText(note, { exact: true })).toBeVisible();
+  } finally {
+    setStatus.run(previousStatus, albumId);
+    db.close();
     await annotate(request, code, []);
   }
 });
