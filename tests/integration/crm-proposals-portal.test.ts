@@ -135,7 +135,7 @@ describe("Báo giá và cổng khách", () => {
     cancelAppointment(db, owner, session.id, "Đổi ngày chụp");
     expect(getCustomerPortal(db, token)).toMatchObject({ clientNotes: "Ảnh gia đình trước", sessions: [] });
     const { appointmentId } = await createAppointment(db, owner, {
-      branchId: quote.branchId, orderId, roomId: null, photographerId: null, editorId: null, makeupId: null,
+      branchId: quote.branchId, orderId, roomId: "", photographerId: null, editorId: null, makeupId: null,
       notes: "", idempotencyKey: "replacement-crm", startAt: "2030-09-03T02:00:00Z", endAt: "2030-09-03T04:00:00Z",
     });
     expect(listProductionBookings(db, owner, appointmentId)[0].clientNotes).toBe("Ảnh gia đình trước");
@@ -157,7 +157,7 @@ describe("Hậu kỳ theo lịch chụp", () => {
     expect(getCustomerPortal(db, token)).not.toBeNull();
 
     const input = {
-      branchId: quote.branchId, orderId: sourceId, roomId: null, photographerId: null,
+      branchId: quote.branchId, orderId: sourceId, roomId: "", photographerId: null,
       editorId: null, makeupId: null, startAt: session.startAt.toISOString(), endAt: session.endAt.toISOString(), notes: "",
     };
     await updateAppointment(db, owner, session.id, input);
