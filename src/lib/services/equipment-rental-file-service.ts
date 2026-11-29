@@ -93,7 +93,12 @@ async function removeStored(key: string): Promise<void> {
   const full = localPath(key);
   if (fs.existsSync(full)) fs.unlinkSync(full);
   if (getStorageProvider() === "r2") {
-    await getStorageAdapter().remove?.(`rental-files/${key}`);
+    // The database row is already gone; a failed cleanup must not fail the request.
+    await getStorageAdapter()
+      .remove?.(`rental-files/${key}`)
+      .catch((error) => {
+        console.error("Không xóa được ảnh đơn thuê trên R2", key, error);
+      });
   }
 }
 
