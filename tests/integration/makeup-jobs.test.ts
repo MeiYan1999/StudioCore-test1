@@ -33,7 +33,8 @@ async function actorFor(email: string, ip: string): Promise<ActorContext> {
   return actor;
 }
 
-const at = (dayOfMonth: number, hour: number) => new Date(Date.UTC(2031, 2, dayOfMonth, hour));
+const at = (dayOfMonth: number, hour: number) =>
+  new Date(Date.UTC(2031, 2, dayOfMonth, hour));
 
 function jobInput(overrides: Partial<MakeupJobInput> = {}): MakeupJobInput {
   return {
@@ -44,7 +45,13 @@ function jobInput(overrides: Partial<MakeupJobInput> = {}): MakeupJobInput {
     deposit: 1_000_000,
     sessions: [
       { label: "Rước dâu", startAt: at(2, 2), durationMinutes: 120, artistId },
-      { label: "Đám hỏi", startAt: at(1, 3), durationMinutes: 120, artistId, location: "Nhà gái" },
+      {
+        label: "Đám hỏi",
+        startAt: at(1, 3),
+        durationMinutes: 120,
+        artistId,
+        location: "Nhà gái",
+      },
     ],
     fees: [{ label: "Đi sớm", amount: 300_000 }],
     ...overrides,
@@ -53,7 +60,10 @@ function jobInput(overrides: Partial<MakeupJobInput> = {}): MakeupJobInput {
 
 beforeAll(async () => {
   db = createTestDb();
-  owner = { ...(await actorFor("owner@studiocore.demo", "10.9.1.1")), activeBranchId: null };
+  owner = {
+    ...(await actorFor("owner@studiocore.demo", "10.9.1.1")),
+    activeBranchId: null,
+  };
   secondaryOwner = await actorFor("owner@studiobinhminh.demo", "10.9.1.2");
   branchId = owner.branches[0].id;
   artistId = db
@@ -75,7 +85,10 @@ describe("job makeup", () => {
     const id = createMakeupJob(db, owner, jobInput());
     const job = listMakeupJobs(db, owner).find((row) => row.id === id)!;
     expect(job.code).toBe("MK-0001");
-    expect(job.sessions.map((session) => session.label)).toEqual(["Đám hỏi", "Rước dâu"]);
+    expect(job.sessions.map((session) => session.label)).toEqual([
+      "Đám hỏi",
+      "Rước dâu",
+    ]);
     expect(job.sessions[0].location).toBe("Nhà gái");
     expect(job.sessions[0].artistName).toBeTruthy();
     expect(job.totalAmount).toBe(3_300_000);
@@ -87,9 +100,13 @@ describe("job makeup", () => {
   it("chặn trùng giờ của cùng một thợ", () => {
     const overlapping = jobInput({
       customerName: "Khách trùng",
-      sessions: [{ label: "Tiệc tối", startAt: at(1, 4), durationMinutes: 60, artistId }],
+      sessions: [
+        { label: "Tiệc tối", startAt: at(1, 4), durationMinutes: 60, artistId },
+      ],
     });
-    expect(() => createMakeupJob(db, owner, overlapping)).toThrow(/Trùng lịch thợ/);
+    expect(() => createMakeupJob(db, owner, overlapping)).toThrow(
+      /Trùng lịch thợ/,
+    );
 
     // Unassigned sessions and back-to-back sessions do not conflict.
     createMakeupJob(db, owner, {
@@ -112,11 +129,21 @@ describe("job makeup", () => {
   });
 
   it("từ chối dữ liệu không hợp lệ", () => {
-    expect(() => createMakeupJob(db, owner, jobInput({ sessions: [] }))).toThrow(/ít nhất một buổi/);
-    expect(() => createMakeupJob(db, owner, jobInput({ customerName: " " }))).toThrow(/tên khách/);
-    expect(() => createMakeupJob(db, owner, jobInput({ deposit: 9_000_000 }))).toThrow(/Tiền cọc/);
     expect(() =>
-      createMakeupJob(db, owner, jobInput({ fees: [{ label: "Làm tóc", amount: -1 }] })),
+      createMakeupJob(db, owner, jobInput({ sessions: [] })),
+    ).toThrow(/ít nhất một buổi/);
+    expect(() =>
+      createMakeupJob(db, owner, jobInput({ customerName: " " })),
+    ).toThrow(/tên khách/);
+    expect(() =>
+      createMakeupJob(db, owner, jobInput({ deposit: 9_000_000 })),
+    ).toThrow(/Tiền cọc/);
+    expect(() =>
+      createMakeupJob(
+        db,
+        owner,
+        jobInput({ fees: [{ label: "Làm tóc", amount: -1 }] }),
+      ),
     ).toThrow(/không hợp lệ/);
     expect(() =>
       createMakeupJob(
@@ -124,7 +151,12 @@ describe("job makeup", () => {
         owner,
         jobInput({
           sessions: [
-            { label: "Ngoài chi nhánh", startAt: at(20, 3), durationMinutes: 60, artistId: "nope" },
+            {
+              label: "Ngoài chi nhánh",
+              startAt: at(20, 3),
+              durationMinutes: 60,
+              artistId: "nope",
+            },
           ],
         }),
       ),
@@ -136,7 +168,9 @@ describe("job makeup", () => {
       db,
       owner,
       jobInput({
-        sessions: [{ label: "Chụp cưới", startAt: at(12, 3), durationMinutes: 60 }],
+        sessions: [
+          { label: "Chụp cưới", startAt: at(12, 3), durationMinutes: 60 },
+        ],
         fees: [
           { label: "Đi sớm", amount: 500_000 },
           { label: "Nối mi", amount: 150_000 },
@@ -144,16 +178,45 @@ describe("job makeup", () => {
       }),
     );
     const presets = listMakeupFeePresets(db, owner);
-    expect(presets.find((preset) => preset.label === "Đi sớm")?.amount).toBeGreaterThan(0);
-    expect(presets.find((preset) => preset.label === "Nối mi")?.amount).toBe(150_000);
-    expect(presets.find((preset) => preset.label === "Dặm phấn")?.amount).toBe(0);
-    expect(listMakeupFeePresets(db, secondaryOwner).every((preset) => preset.amount === 0)).toBe(
-      true,
+    expect(
+      presets.find((preset) => preset.label === "Đi sớm")?.amount,
+    ).toBeGreaterThan(0);
+    expect(presets.find((preset) => preset.label === "Nối mi")?.amount).toBe(
+      150_000,
     );
+    expect(presets.find((preset) => preset.label === "Dặm phấn")?.amount).toBe(
+      0,
+    );
+    createMakeupJob(
+      db,
+      owner,
+      jobInput({
+        sessions: [
+          { label: "Sự kiện", startAt: at(13, 3), durationMinutes: 60 },
+        ],
+        fees: Array.from({ length: 14 }, (_, index) => ({
+          label: `Phí riêng ${index}`,
+          amount: 1000,
+        })),
+      }),
+    );
+    const crowded = listMakeupFeePresets(db, owner).map(
+      (preset) => preset.label,
+    );
+    expect(crowded).toEqual(
+      expect.arrayContaining(["Đi sớm", "Dặm phấn", "Làm tóc", "Di chuyển xa"]),
+    );
+    expect(
+      listMakeupFeePresets(db, secondaryOwner).every(
+        (preset) => preset.amount === 0,
+      ),
+    ).toBe(true);
   });
 
   it("hoàn thành hoặc hủy job; job đã hủy không còn giữ lịch thợ", () => {
-    const [first, second] = listMakeupJobs(db, owner).filter((job) => job.status === "booked");
+    const [first, second] = listMakeupJobs(db, owner).filter(
+      (job) => job.status === "booked",
+    );
     completeMakeupJob(db, owner, first.id);
     expect(() => cancelMakeupJob(db, owner, first.id)).toThrow(/Đã nhận/);
 
@@ -176,7 +239,9 @@ describe("job makeup", () => {
   it("cô lập theo tenant", () => {
     const job = listMakeupJobs(db, owner)[0];
     expect(listMakeupJobs(db, secondaryOwner)).toHaveLength(0);
-    expect(() => completeMakeupJob(db, secondaryOwner, job.id)).toThrow(/Không tìm thấy/);
+    expect(() => completeMakeupJob(db, secondaryOwner, job.id)).toThrow(
+      /Không tìm thấy/,
+    );
     expect(() =>
       createMakeupJob(db, secondaryOwner, {
         ...jobInput(),
