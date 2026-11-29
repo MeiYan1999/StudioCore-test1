@@ -612,7 +612,9 @@ export function listRentalCustomerOptions(
 export type RentalRisk = RentalRiskCounts & { level: RentalRiskLevel };
 
 function phoneDigits(phone: string): string {
-  return phone.replace(/\D/g, "");
+  const digits = phone.replace(/\D/g, "");
+  // +84 912 345 678 and 0912 345 678 are the same Vietnamese number.
+  return digits.startsWith("84") && digits.length >= 11 ? `0${digits.slice(2)}` : digits;
 }
 
 /**
