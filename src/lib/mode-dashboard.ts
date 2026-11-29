@@ -127,7 +127,13 @@ export function summarizeEquipmentRentals(
       at: rental.endAt,
     })),
   ]
-    .sort((left, right) => left.at.getTime() - right.at.getTime())
+    // Overdue returns always lead; the rest follow by time.
+    .sort(
+      (left, right) =>
+        Number(right.kind === "return" && right.rental.overdue) -
+          Number(left.kind === "return" && left.rental.overdue) ||
+        left.at.getTime() - right.at.getTime(),
+    )
     .slice(0, UPCOMING_LIMIT)
     .map(({ rental, kind, at }) => ({
       id: rental.id,

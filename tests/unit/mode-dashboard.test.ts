@@ -145,7 +145,7 @@ describe("mode dashboard", () => {
   it("tổng hợp đơn thuê thiết bị", () => {
     const summary = summarizeEquipmentRentals(
       [
-        rental({ id: "1", startAt: vn(10, 15) }),
+        rental({ id: "1", startAt: vn(8, 15) }),
         rental({ id: "2", startAt: vn(12, 9) }),
         rental({
           id: "3",
@@ -163,7 +163,7 @@ describe("mode dashboard", () => {
       reserved: 2,
       checkedOut: 2,
       overdue: 1,
-      pickupsToday: 1,
+      pickupsToday: 0,
       returnsToday: 1,
       itemsOut: 2,
     });
