@@ -92,6 +92,9 @@ export function listRentalFiles(db: AppDb, actor: ActorContext, rentalId: string
 async function removeStored(key: string): Promise<void> {
   const full = localPath(key);
   if (fs.existsSync(full)) fs.unlinkSync(full);
+  if (getStorageProvider() === "r2") {
+    await getStorageAdapter().remove?.(`rental-files/${key}`);
+  }
 }
 
 export async function uploadRentalFile(

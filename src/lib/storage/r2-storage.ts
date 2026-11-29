@@ -4,6 +4,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 import { mimeForFilename } from "../http/download";
@@ -100,6 +101,12 @@ export function createR2Adapter(): StorageAdapter {
           Body: buffer,
           ContentType: mimeForFilename(cleanKey),
         }),
+      );
+    },
+
+    async remove(key: string): Promise<void> {
+      await s3.send(
+        new DeleteObjectCommand({ Bucket: cfg.bucketName, Key: key.replace(/^\/+/, "") }),
       );
     },
 

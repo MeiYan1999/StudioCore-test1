@@ -28,6 +28,7 @@ export type StorageAdapter = {
   label: string;
   put(key: string, buffer: Buffer): Promise<void>;
   read(key: string): Promise<Buffer>;
+  remove?(key: string): Promise<void>;
   processImage(buffer: Buffer, keyBase: string): Promise<ProcessedImage>;
   publicUrl(key: string): string;
 };
