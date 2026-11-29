@@ -346,8 +346,18 @@ function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
     initialActionState,
   );
 
+  function changeOpen(next: boolean) {
+    if (next) {
+      // Start every return from the saved rental, not from edits of a dismissed attempt.
+      setDamaged([]);
+      setExtraFee("0");
+      setNotes(rental.notes ?? "");
+    }
+    setOpen(next);
+  }
+
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={changeOpen}>
       <SheetTrigger asChild>
         <Button size="sm">Nhận lại</Button>
       </SheetTrigger>
