@@ -265,7 +265,7 @@ export const websiteConfigSchema = z
           .regex(/^#[0-9a-fA-F]{6}$/)
           .optional(),
         background: z.enum(["auto", "light", "dark"]).default("auto"),
-        menuLayout: z.enum(["top", "side"]).default("top"),
+        menuLayout: z.enum(["auto", "top", "side"]).default("auto"),
       })
       .prefault({}),
   })
@@ -391,3 +391,19 @@ export function describeWebsiteVoucher(voucher: WebsiteVoucher): string {
     ? `Giảm ${Math.min(voucher.value, 100)}%`
     : `Giảm ${voucher.value.toLocaleString("vi-VN")}đ`;
 }
+
+const LIGHT_PALETTE = { bg: "#fbfaf8", surface: "#ffffff", fg: "#1c1917", muted: "#6b645d" };
+const DARK_PALETTE = { bg: "#121214", surface: "#1c1c20", fg: "#f5f3ef", muted: "#a8a29e" };
+
+export function websiteBackgroundPalette<
+  T extends { bg: string; surface: string; fg: string; muted: string },
+>(theme: WebsiteConfig["theme"], palette: T, defaultMode: "light" | "dark"): T {
+  if (theme.background === "auto" || theme.background === defaultMode) return palette;
+  return { ...palette, ...(theme.background === "dark" ? DARK_PALETTE : LIGHT_PALETTE) };
+}
+
+export const WEBSITE_SCHEDULE_STATUS_LABELS: Record<WebsiteConfig["schedule"]["status"], string> = {
+  open: "Đang nhận chụp",
+  limited: "Sắp kín lịch",
+  closed: "Tạm ngưng nhận lịch",
+};

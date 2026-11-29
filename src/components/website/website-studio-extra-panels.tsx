@@ -164,6 +164,7 @@ export function ThemeOptions({ config, update }: PanelProps) {
         label="Bố cục Menu"
         value={config.theme.menuLayout}
         options={[
+          { value: "auto", label: "Theo mẫu" },
           { value: "top", label: "Menu ngang" },
           { value: "side", label: "Menu dọc bên trái" },
         ]}

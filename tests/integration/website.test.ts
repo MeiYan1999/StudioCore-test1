@@ -461,3 +461,30 @@ describe("website service", () => {
     expect(availability[0]).toMatchObject({ date: "2026-07-15", busy: true });
   });
 });
+
+describe("website lead vouchers", () => {
+  it("records a valid voucher on the lead and rejects unknown codes", () => {
+    const db = createTestDb();
+    const website = getOrCreateWebsite(db, DEMO_TENANT.id, DEMO_TENANT.slug, DEMO_TENANT.name);
+    const config = defaultWebsiteConfig();
+    config.vouchers = [{ code: "MUACUOI10", kind: "percent", value: 10, note: "", active: true }];
+    db.update(studioWebsites)
+      .set({ enabled: true, config: JSON.stringify(config) })
+      .where(eq(studioWebsites.id, website.id))
+      .run();
+    const lead = { name: "Khách đặt lịch", phone: "0901234567", message: "Tư vấn" };
+
+    const result = createWebsiteLead(
+      db,
+      website.slug,
+      { ...lead, voucherCode: "muacuoi10" },
+      "192.0.2.50",
+    );
+    const saved = db.select().from(websiteLeads).where(eq(websiteLeads.id, result.id)).get();
+    expect(saved?.message).toBe("[Mã giảm giá MUACUOI10: Giảm 10%]\nTư vấn");
+
+    expect(() =>
+      createWebsiteLead(db, website.slug, { ...lead, voucherCode: "SAI" }, "192.0.2.50"),
+    ).toThrow("Mã giảm giá không hợp lệ");
+  });
+});

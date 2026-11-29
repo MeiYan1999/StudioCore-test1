@@ -32,6 +32,8 @@ import {
   defaultWebsiteConfig,
   parseWebsiteConfig,
   type WebsiteConfig,
+  describeWebsiteVoucher,
+  findWebsiteVoucher,
 } from "@/lib/website/config";
 import { websiteLeadSchema, websiteSaveSchema } from "@/lib/validators/website";
 import { normalizeVietnamesePhone } from "@/lib/utils/phone";
@@ -468,6 +470,19 @@ export function createWebsiteLead(
       if (!service) throw new ValidationError("Dịch vụ đã chọn không hợp lệ.");
     }
 
+    let message = parsed.data.message;
+    if (parsed.data.voucherCode) {
+      const voucher = findWebsiteVoucher(
+        parseWebsiteConfig(website.config),
+        parsed.data.voucherCode,
+      );
+      if (!voucher) {
+        throw new ValidationError("Mã giảm giá không hợp lệ hoặc đã hết hạn.");
+      }
+      const voucherNote = `[Mã giảm giá ${voucher.code}: ${describeWebsiteVoucher(voucher)}]`;
+      message = `${voucherNote}\n${message}`.trim().slice(0, 2000);
+    }
+
     const id = crypto.randomUUID();
     tx.insert(websiteLeads)
       .values({
@@ -477,7 +492,7 @@ export function createWebsiteLead(
         phone,
         preferredDate: parsed.data.preferredDate,
         serviceId: parsed.data.serviceId,
-        message: parsed.data.message,
+        message,
         status: "new",
         ip,
         createdAt: now,
@@ -617,10 +632,17 @@ export function getWebsitePublicData(
   const busyDates = new Set(
     busyRows.map((row) => localDate(row.startAt)),
   );
+  const manualBusyDates = new Set(config.schedule.busyDates);
   const availability = Array.from({ length: 30 }, (_, index) => {
     const date = new Date(start.getTime() + index * 24 * 60 * 60 * 1000);
     const dateString = localDate(date);
-    return { date: dateString, busy: busyDates.has(dateString) };
+    return {
+      date: dateString,
+      busy:
+        config.schedule.status === "closed" ||
+        busyDates.has(dateString) ||
+        manualBusyDates.has(dateString),
+    };
   });
 
   return {

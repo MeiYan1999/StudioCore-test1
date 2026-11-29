@@ -67,6 +67,7 @@ export function WebsiteLeadForm({
         preferredDate: form.get("preferredDate"),
         serviceId: form.get("serviceId"),
         message: form.get("message"),
+        voucherCode: form.get("voucherCode"),
       }),
     }).catch(() => null);
 
@@ -173,6 +174,19 @@ export function WebsiteLeadForm({
           maxLength={2000}
           placeholder="Bạn muốn studio tư vấn thêm điều gì?"
           className="w-full resize-y rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-3 py-2 text-sm text-[var(--website-fg)] placeholder:text-[var(--website-muted)]"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="website-lead-voucher" className="text-[var(--website-fg)]">
+          Mã giảm giá (nếu có)
+        </Label>
+        <input
+          id="website-lead-voucher"
+          name="voucherCode"
+          maxLength={24}
+          autoComplete="off"
+          placeholder="VD: MUACUOI10"
+          className="h-10 w-full rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-3 text-sm uppercase text-[var(--website-fg)] placeholder:normal-case placeholder:text-[var(--website-muted)]"
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
