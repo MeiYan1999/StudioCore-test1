@@ -132,7 +132,7 @@ describe("website config", () => {
     expect(applyWebsiteTemplate(config, "wedding-classic", "wedding-classic")).toBe(config);
   });
 
-  it("retains custom block content, visibility, and relative order across preset switches", () => {
+  it("preserves custom blocks and restores returning preset blocks to their preset positions", () => {
     const rental = applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house");
     const currentBlocks = rental.pageBlocks.filter((block) => isCustomBlock(block.type));
     currentBlocks[0].enabled = false;
@@ -145,7 +145,11 @@ describe("website config", () => {
     expect(weddingCustom).toHaveLength(4);
     expect(weddingCustom.slice(1)).toEqual([...currentBlocks, addedBlock]);
     const switchedBack = applyWebsiteTemplate(wedding, "rental-house", "wedding-classic");
-    expect(switchedBack.pageBlocks.filter((block) => isCustomBlock(block.type))).toEqual(weddingCustom);
+    expect(switchedBack.pageBlocks[0].type).toBe("hero");
+    expect(switchedBack.pageBlocks.slice(1, 3)).toEqual(currentBlocks);
+    expect(switchedBack.pageBlocks.filter((block) => isCustomBlock(block.type))).toEqual([
+      ...currentBlocks, weddingCustom[0], addedBlock,
+    ]);
   });
 
   it("keeps all custom blocks when applying a preset at the custom block limit", () => {

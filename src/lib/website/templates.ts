@@ -744,19 +744,24 @@ export function applyWebsiteTemplate(
   }
 
   const customBlocks = current.pageBlocks.filter((block) => isCustomBlock(block.type));
-  const existingIds = new Set(customBlocks.map((block) => block.id));
+  const remainingBlocks = new Map(customBlocks.map((block) => [block.id, block]));
   let remainingCustomSlots = MAX_CUSTOM_BLOCKS - customBlocks.length;
-  const templateBlocks = template.pageBlocks.filter((block) => {
-    if (!isCustomBlock(block.type)) return true;
-    if (existingIds.has(block.id) || remainingCustomSlots <= 0) return false;
+  const templateBlocks = template.pageBlocks.flatMap((block) => {
+    if (!isCustomBlock(block.type)) return [block];
+    const existing = remainingBlocks.get(block.id);
+    if (existing) {
+      remainingBlocks.delete(block.id);
+      return [existing];
+    }
+    if (remainingCustomSlots <= 0) return [];
     remainingCustomSlots--;
-    return true;
+    return [block];
   });
 
   const defaults = defaultWebsiteConfig();
   return {
     ...defaults,
-    pageBlocks: completePageBlocks(structuredClone([...templateBlocks, ...customBlocks])),
+    pageBlocks: completePageBlocks(structuredClone([...templateBlocks, ...remainingBlocks.values()])),
     general: {
       ...template.general,
       studioName: current.general.studioName || template.general.studioName,
