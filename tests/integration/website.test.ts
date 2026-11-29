@@ -12,6 +12,7 @@ import {
   studioWebsites,
   websiteLeads,
 } from "@/lib/db/schema";
+import { isLiveShareDerivative } from "@/lib/services/share-service";
 import {
   createWebsiteLead,
   getOrCreateWebsite,
@@ -201,6 +202,7 @@ describe("website service", () => {
     const db = createTestDb();
     const photo = db
       .select({
+        id: photos.id,
         albumId: photos.albumId,
         thumbnailKey: photos.thumbnailKey,
       })
@@ -210,9 +212,17 @@ describe("website service", () => {
     expect(photo).toBeDefined();
     if (!photo) return;
 
+    const thumbnailKey = `${DEMO_TENANT.id}/${photo.albumId}/website-access-test-thumb.jpg`;
     db.update(albums)
       .set({ shareRevokedAt: new Date() })
       .where(eq(albums.id, photo.albumId))
+      .run();
+    db.update(photos)
+      .set({
+        thumbnailKey,
+        previewKey: `${DEMO_TENANT.id}/${photo.albumId}/website-access-test-preview.jpg`,
+      })
+      .where(eq(photos.id, photo.id))
       .run();
 
     const website = getOrCreateWebsite(
@@ -249,15 +259,16 @@ describe("website service", () => {
       getPublicFile(
         new Request(
           new URL(
-            signedFileUrl(photo.thumbnailKey),
+            signedFileUrl(thumbnailKey),
             "https://studiocore.test",
           ),
         ),
-        { params: Promise.resolve({ key: photo.thumbnailKey.split("/") }) },
+        { params: Promise.resolve({ key: thumbnailKey.split("/") }) },
       );
 
     try {
-      expect(isPublishedWebsiteDerivative(db, photo.thumbnailKey)).toBe(true);
+      expect(isLiveShareDerivative(db, thumbnailKey)).toBe(false);
+      expect(isPublishedWebsiteDerivative(db, thumbnailKey)).toBe(true);
       const served = await request();
       expect(served.status).toBe(200);
       expect(await served.text()).toBe("thumbnail");
@@ -266,7 +277,7 @@ describe("website service", () => {
         .set({ enabled: false })
         .where(eq(studioWebsites.id, website.id))
         .run();
-      expect(isPublishedWebsiteDerivative(db, photo.thumbnailKey)).toBe(false);
+      expect(isPublishedWebsiteDerivative(db, thumbnailKey)).toBe(false);
       expect((await request()).status).toBe(404);
 
       db.update(studioWebsites)
@@ -276,7 +287,7 @@ describe("website service", () => {
         })
         .where(eq(studioWebsites.id, website.id))
         .run();
-      expect(isPublishedWebsiteDerivative(db, photo.thumbnailKey)).toBe(false);
+      expect(isPublishedWebsiteDerivative(db, thumbnailKey)).toBe(false);
       expect((await request()).status).toBe(404);
       expect(read).toHaveBeenCalledTimes(1);
     } finally {
