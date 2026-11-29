@@ -959,6 +959,26 @@ export const equipmentMaintenance = sqliteTable(
   ],
 );
 
+export const equipmentRentalFiles = sqliteTable(
+  "equipment_rental_files",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    rentalId: text("rental_id")
+      .notNull()
+      .references(() => equipmentRentals.id),
+    kind: text("kind").notNull(),
+    storageKey: text("storage_key").notNull(),
+    uploadedBy: text("uploaded_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [index("equipment_rental_files_rental_idx").on(table.tenantId, table.rentalId)],
+);
+
 export const makeupJobs = sqliteTable(
   "makeup_jobs",
   {

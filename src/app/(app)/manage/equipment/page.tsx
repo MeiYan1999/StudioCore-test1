@@ -12,6 +12,7 @@ import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
 import { EquipmentSheet } from "@/components/wardrobe/equipment-sheet";
 import { equipmentCategoryLabel } from "@/lib/equipment-rental-pricing";
+import { RentalHouseTabs } from "@/components/wardrobe/rental-house-tabs";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -129,6 +130,8 @@ export default async function EquipmentPage({
           </div>
         }
       />
+
+      <RentalHouseTabs current="/manage/equipment" />
 
       <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">

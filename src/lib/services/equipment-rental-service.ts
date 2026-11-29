@@ -821,3 +821,52 @@ export function deleteEquipmentBundle(db: AppDb, actor: ActorContext, bundleId: 
     entityId: bundle.id,
   });
 }
+
+export type RentalCalendarEntry = {
+  rentalId: string;
+  code: string;
+  customerName: string;
+  status: string;
+  startAt: Date;
+  endAt: Date;
+  overdue: boolean;
+  equipmentId: string;
+};
+
+/** Reserved, checked-out and returned rentals touching [from, to), one entry per item. */
+export function listRentalCalendar(
+  db: AppDb,
+  actor: ActorContext,
+  from: Date,
+  to: Date,
+  now: Date = new Date(),
+): RentalCalendarEntry[] {
+  assertPermission(actor, "schedule.view");
+  return db
+    .select({
+      rentalId: equipmentRentals.id,
+      code: equipmentRentals.code,
+      customerName: equipmentRentals.customerName,
+      status: equipmentRentals.status,
+      startAt: equipmentRentals.startAt,
+      endAt: equipmentRentals.endAt,
+      equipmentId: equipmentRentalItems.equipmentId,
+    })
+    .from(equipmentRentalItems)
+    .innerJoin(equipmentRentals, eq(equipmentRentalItems.rentalId, equipmentRentals.id))
+    .where(
+      and(
+        ...rentalScopeConditions(actor),
+        inArray(equipmentRentals.status, ["reserved", "checked_out", "returned"]),
+        lt(equipmentRentals.startAt, to),
+        // An overdue order still occupies its equipment after the planned end.
+        or(gt(equipmentRentals.endAt, from), eq(equipmentRentals.status, "checked_out")),
+      ),
+    )
+    .orderBy(asc(equipmentRentals.startAt))
+    .all()
+    .map((row) => ({
+      ...row,
+      overdue: row.status === "checked_out" && row.endAt.getTime() < now.getTime(),
+    }));
+}

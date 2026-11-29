@@ -263,6 +263,7 @@ export async function deleteTenantFromPlatformAction(formData: FormData): Promis
     "makeup_job_fees",
     "makeup_job_sessions",
     "makeup_jobs",
+    "equipment_rental_files",
     "equipment_maintenance",
     "equipment_bundles",
     "equipment_rental_items",

@@ -169,6 +169,13 @@
       "when": 1795970438906,
       "tag": "0023_complex_captain_cross",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795970726981,
+      "tag": "0024_lying_chronomancer",
+      "breakpoints": true
     }
   ]
 }

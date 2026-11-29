@@ -26,6 +26,13 @@ import {
   listEquipmentRentals,
   returnEquipmentRental,
 } from "@/lib/services/equipment-rental-service";
+import {
+  deleteRentalFile,
+  getRentalFile,
+  listRentalFiles,
+  uploadRentalFile,
+} from "@/lib/services/equipment-rental-file-service";
+import { listRentalCalendar } from "@/lib/services/equipment-rental-service";
 import { createEquipment } from "@/lib/services/equipment-service";
 import { createTestDb } from "../helpers/test-db";
 
@@ -129,6 +136,47 @@ describe("rental house", () => {
     expect(() => deleteEquipmentBundle(db, other, id)).toThrow(/Không tìm thấy/);
     deleteEquipmentBundle(db, owner, id);
     expect(listEquipmentBundles(db, owner)).toHaveLength(0);
+  });
+
+  it("lưu ảnh giao nhận và CCCD, chặn tenant khác và người chỉ có quyền xem", async () => {
+    const rental = listEquipmentRentals(db, owner).find((row) => row.customerName === "Khách dài ngày")!;
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.from("rental-house-test"),
+    ]);
+    await expect(
+      uploadRentalFile(db, owner, { rentalId: rental.id, kind: "photo_out", buffer: Buffer.from("<html>") }),
+    ).rejects.toThrow(/JPG, PNG/);
+    await expect(
+      uploadRentalFile(db, other, { rentalId: rental.id, kind: "photo_out", buffer: png }),
+    ).rejects.toThrow(/Không tìm thấy/);
+
+    const photoId = await uploadRentalFile(db, owner, { rentalId: rental.id, kind: "photo_out", buffer: png });
+    await uploadRentalFile(db, owner, { rentalId: rental.id, kind: "cccd_front", buffer: png });
+    const frontId = await uploadRentalFile(db, owner, { rentalId: rental.id, kind: "cccd_front", buffer: png });
+    const files = listRentalFiles(db, owner, rental.id);
+    expect(files.filter((file) => file.kind === "cccd_front").map((file) => file.id)).toEqual([frontId]);
+
+    const viewer: ActorContext = {
+      ...owner,
+      permissions: owner.permissions.filter((permission) => permission !== "schedule.manage"),
+    };
+    expect(listRentalFiles(db, viewer, rental.id).map((file) => file.kind)).toEqual(["photo_out"]);
+    await expect(getRentalFile(db, viewer, frontId)).rejects.toThrow();
+    await expect(getRentalFile(db, other, photoId)).rejects.toThrow(/Không tìm thấy/);
+    const loaded = await getRentalFile(db, owner, photoId);
+    expect(loaded.contentType).toBe("image/png");
+    expect(loaded.buffer.equals(png)).toBe(true);
+
+    for (const file of files) await deleteRentalFile(db, owner, file.id);
+    expect(listRentalFiles(db, owner, rental.id)).toHaveLength(0);
+  });
+
+  it("lịch thuê trả về đơn trong khoảng ngày theo từng thiết bị", () => {
+    const entries = listRentalCalendar(db, owner, day(2), day(3), day(2));
+    expect(entries.map((entry) => entry.equipmentId).sort()).toEqual([bodyId, lensId].sort());
+    expect(listRentalCalendar(db, owner, day(20), day(25), day(20))).toHaveLength(0);
+    expect(listRentalCalendar(db, other, day(2), day(3))).toHaveLength(0);
   });
 
   it("phiếu bảo trì khóa thiết bị, ghi chi phí và tính hoàn vốn", () => {
