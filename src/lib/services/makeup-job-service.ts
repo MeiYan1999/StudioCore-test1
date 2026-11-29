@@ -195,10 +195,14 @@ function findArtistConflict(
   db: AppDb,
   tenantId: string,
   session: NormalizedSession,
-): { code: string; label: string } | undefined {
+): { code: string; label: string; branchId: string } | undefined {
   if (!session.artistId) return undefined;
   return db
-    .select({ code: makeupJobs.code, label: makeupJobSessions.label })
+    .select({
+      code: makeupJobs.code,
+      label: makeupJobSessions.label,
+      branchId: makeupJobs.branchId,
+    })
     .from(makeupJobSessions)
     .innerJoin(makeupJobs, eq(makeupJobSessions.jobId, makeupJobs.id))
     .where(
@@ -271,6 +275,12 @@ export function createMakeupJob(db: AppDb, actor: ActorContext, input: MakeupJob
       }
       for (const session of sessions) {
         const conflict = findArtistConflict(txDb, actor.tenantId, session);
+        if (conflict && conflict.branchId !== input.branchId) {
+          // Do not reveal another branch's booking to this branch's staff.
+          throw new ValidationError(
+            `Trùng lịch thợ: buổi ${session.label} trùng với một job ở chi nhánh khác.`,
+          );
+        }
         if (conflict) {
           throw new ValidationError(
             `Trùng lịch thợ: buổi ${session.label} trùng với ${conflict.label} của job ${conflict.code}.`,
