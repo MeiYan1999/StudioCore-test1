@@ -1,9 +1,14 @@
 import {
   defaultWebsiteConfig,
-  SECTION_KEYS,
-  type SectionKey,
   type WebsiteConfig,
 } from "./config";
+import {
+  completePageBlocks,
+  isCustomBlock,
+  MAX_CUSTOM_BLOCKS,
+  type DefaultBlockType,
+  type PageBlock,
+} from "./page-blocks";
 import type { WebsiteStyleId } from "./styles";
 
 export const TEMPLATE_CATEGORIES = [
@@ -24,7 +29,7 @@ export type WebsiteTemplate = {
   description: string;
   styleId: WebsiteStyleId;
   blockCount: number;
-  sections: { key: SectionKey; visible: boolean }[];
+  pageBlocks: PageBlock[];
   general: WebsiteConfig["general"];
   hero: WebsiteConfig["hero"];
   about: WebsiteConfig["about"];
@@ -34,20 +39,19 @@ export type WebsiteTemplate = {
   pricing: { packages: WebsiteConfig["pricing"]["packages"] };
 };
 
-type TemplateInput = Omit<WebsiteTemplate, "sections" | "general"> & {
-  visibleSections: SectionKey[];
+type TemplateInput = Omit<WebsiteTemplate, "pageBlocks" | "blockCount" | "general"> & {
+  pageBlocks: (DefaultBlockType | PageBlock)[];
 };
 
 function createTemplate(input: TemplateInput): WebsiteTemplate {
-  const visible = new Set(input.visibleSections);
-  const sections = [
-    ...input.visibleSections,
-    ...SECTION_KEYS.filter((key) => !visible.has(key)),
-  ].map((key) => ({ key, visible: visible.has(key) }));
-
+  const pageBlocks = input.pageBlocks.map((block) =>
+    typeof block === "string"
+      ? { id: block, type: block, enabled: true }
+      : { ...block, id: `preset-${input.id}-${block.id}` },
+  );
   return {
     ...input,
-    sections,
+    pageBlocks,
     general: {
       studioName: input.name,
       slogan: input.hero.subtitle,
@@ -55,7 +59,7 @@ function createTemplate(input: TemplateInput): WebsiteTemplate {
       announcement: { enabled: false, text: "" },
       floatingContact: true,
     },
-    blockCount: input.visibleSections.length,
+    blockCount: pageBlocks.length,
   };
 }
 
@@ -78,7 +82,7 @@ function packages(
 
 export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
   createTemplate({
-    id: "wedding-photojournalism",
+    id: "wedding-classic",
     name: "Studio Ảnh Cưới Tinh Tế",
     industry: "ẢNH CƯỚI & PHÓNG SỰ",
     category: "wedding",
@@ -86,8 +90,26 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     description:
       "Lưu giữ khoảnh khắc chân thật bằng ánh sáng tự nhiên & cảm xúc điện ảnh.",
     styleId: "tinh-te",
-    blockCount: 8,
-    visibleSections: ["hero", "highlights", "albums", "pricing", "reviews", "availability", "about", "faq"],
+    pageBlocks: [
+      "hero",
+      {
+        id: "kit-stats", type: "custom_stats", enabled: true,
+        data: {
+          items: [
+            { title: "01", subtitle: "Buổi trao đổi trước khi chụp" },
+            { title: "02", subtitle: "Góc nhìn: chân dung & phóng sự" },
+            { title: "Online", subtitle: "Album để cả hai cùng chọn ảnh" },
+            { title: "Riêng tư", subtitle: "Chia sẻ với người thân qua link" },
+          ],
+        },
+      },
+      "portfolio",
+      "pricing",
+      "schedule",
+      "testimonials",
+      "about",
+      "faq",
+    ],
     hero: {
       title: "Lưu giữ những khoảnh khắc chân thật",
       subtitle:
@@ -121,9 +143,26 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     badge: "Cao cấp",
     description:
       "Nghệ thuật kể chuyện tình yêu đẳng cấp tạp chí cho những lễ cưới riêng tư.",
-    styleId: "hoang-gia-den-vang",
-    blockCount: 8,
-    visibleSections: ["hero", "albums", "highlights", "videos", "pricing", "reviews", "about", "faq"],
+    styleId: "hoang-gia",
+    pageBlocks: [
+      "hero",
+      "portfolio",
+      "videos",
+      {
+        id: "kit-cta", type: "custom_cta", enabled: true,
+        data: {
+          eyebrow: "Lên kế hoạch",
+          heading: "Cùng chuẩn bị cho ngày cưới",
+          body: "Chia sẻ địa điểm, ngày tổ chức và phong cách hai bạn yêu thích.",
+          buttonLabel: "Trao đổi với đội ngũ",
+          buttonHref: "#dat-lich",
+        },
+      },
+      "pricing",
+      "schedule",
+      "testimonials",
+      "about",
+    ],
     hero: {
       title: "Một lễ cưới, một câu chuyện vượt thời gian",
       subtitle:
@@ -150,16 +189,34 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Private Ceremony", "Destination Story", "Signature Wedding"], [18900000, 32900000, 48900000], "Ảnh cưới cao cấp") },
   }),
   createTemplate({
-    id: "prewedding-dalat",
+    id: "prewedding-film",
     name: "Pre-wedding Film Đà Lạt",
     industry: "PRE-WEDDING & NGOẠI CẢNH",
     category: "wedding",
     badge: "Màu Film",
     description:
       "Chuyến đi thanh xuân hai người — ghi lại bằng tông màu film ấm áp vượt thời gian.",
-    styleId: "mua-thu-da-lat",
-    blockCount: 8,
-    visibleSections: ["hero", "videos", "highlights", "albums", "pricing", "reviews", "about", "faq"],
+    styleId: "mua-thu",
+    pageBlocks: [
+      "hero",
+      "portfolio",
+      {
+        id: "kit-steps", type: "custom_steps", enabled: true,
+        data: {
+          heading: "Từ ý tưởng đến album",
+          items: [
+            { title: "Chọn câu chuyện", subtitle: "Xác định địa điểm, khung giờ và trang phục." },
+            { title: "Chụp ngoại cảnh", subtitle: "Dành thời gian cho từng bối cảnh và ánh sáng." },
+            { title: "Hoàn thiện", subtitle: "Chọn khung hình yêu thích để chỉnh màu." },
+          ],
+        },
+      },
+      "pricing",
+      "schedule",
+      "testimonials",
+      "about",
+      "faq",
+    ],
     hero: {
       title: "Một chuyến đi, một thước phim của riêng hai người",
       subtitle:
@@ -186,16 +243,34 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Dạo Phố Sương", "Một Ngày Thanh Xuân", "Film Trọn Chuyến"], [9900000, 17900000, 26900000], "Pre-wedding ngoại cảnh") },
   }),
   createTemplate({
-    id: "yearbook-ai",
+    id: "yearbook",
     name: "Chụp Kỷ Yếu Năng Động",
     industry: "KỶ YẾU LỚP & SINH VIÊN",
     category: "school-family",
     badge: "Nhận mặt AI",
     description:
       "Trọn thanh xuân rực rỡ — trả ảnh siêu tốc, tự tìm ảnh của mình bằng AI khuôn mặt!",
-    styleId: "ky-yeu-nang-dong",
-    blockCount: 8,
-    visibleSections: ["hero", "highlights", "albums", "videos", "pricing", "reviews", "availability", "about"],
+    styleId: "ky-yeu",
+    pageBlocks: [
+      "hero",
+      {
+        id: "kit-stats", type: "custom_stats", enabled: true,
+        data: {
+          items: [
+            { title: "Cả lớp", subtitle: "Khung hình chung" },
+            { title: "Nhóm bạn", subtitle: "Bộ ảnh theo nhóm" },
+            { title: "Cá nhân", subtitle: "Chân dung riêng" },
+            { title: "Online", subtitle: "Album chia sẻ cùng lớp" },
+          ],
+        },
+      },
+      "portfolio",
+      "pricing",
+      "schedule",
+      "testimonials",
+      "faq",
+      "about",
+    ],
     hero: {
       title: "Thanh xuân rực rỡ, lớp mình cùng lưu giữ",
       subtitle:
@@ -222,16 +297,15 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Gói Lớp Mình", "Gói Thanh Xuân", "Gói Kỷ Yếu Trọn Bộ"], [4500000, 6900000, 9900000], "Chụp ảnh kỷ yếu") },
   }),
   createTemplate({
-    id: "baby-family-studio",
+    id: "baby-family",
     name: "Chụp Bé, Newborn & Gia Đình",
     industry: "BABY & FAMILY STUDIO",
     category: "school-family",
     badge: "Ấm áp",
     description:
       "Ghi lại từng năm tháng lớn khôn của bé trong không gian studio ấm áp, an toàn.",
-    styleId: "baby-gia-dinh",
-    blockCount: 7,
-    visibleSections: ["hero", "albums", "highlights", "pricing", "reviews", "about", "faq"],
+    styleId: "baby-family",
+    pageBlocks: ["hero", "portfolio", "pricing", "schedule", "testimonials", "faq", "about"],
     hero: {
       title: "Những năm tháng lớn khôn thật đáng nhớ",
       subtitle:
@@ -266,8 +340,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     description:
       "Visual sắc nét & ánh sáng chuẩn tạp chí giúp BST thời trang bán cháy hàng.",
     styleId: "fashion-lookbook",
-    blockCount: 5,
-    visibleSections: ["hero", "highlights", "albums", "pricing", "about"],
+    pageBlocks: ["hero", "portfolio", "pricing", "testimonials", "about"],
     hero: {
       title: "Đưa bộ sưu tập của bạn lên trang bìa",
       subtitle:
@@ -295,9 +368,25 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     badge: "Tối giản",
     description:
       "Hình ảnh thương mại chuẩn xác, nâng tầm giá trị sản phẩm & thương hiệu.",
-    styleId: "toi-gian-thuy-si",
-    blockCount: 6,
-    visibleSections: ["hero", "highlights", "albums", "videos", "pricing", "about"],
+    styleId: "toi-gian",
+    pageBlocks: [
+      "hero",
+      "portfolio",
+      {
+        id: "kit-steps", type: "custom_steps", enabled: true,
+        data: {
+          heading: "Quy trình sản xuất hình ảnh",
+          items: [
+            { title: "Nhận brief", subtitle: "Xác định kênh sử dụng và danh sách sản phẩm." },
+            { title: "Duyệt bố cục", subtitle: "Thống nhất ánh sáng, phông nền và đạo cụ." },
+            { title: "Bàn giao", subtitle: "Xuất bộ ảnh theo kích thước đã thống nhất." },
+          ],
+        },
+      },
+      "pricing",
+      "about",
+      "faq",
+    ],
     hero: {
       title: "Hình ảnh thương hiệu bắt đầu từ chi tiết",
       subtitle:
@@ -318,16 +407,15 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Sản Phẩm Cơ Bản", "Bộ Sưu Tập", "Thương Hiệu Trọn Gói"], [3900000, 7900000, 14900000], "Chụp ảnh thương mại") },
   }),
   createTemplate({
-    id: "event-gala",
+    id: "event-cinema",
     name: "Quay Chụp Sự Kiện & Gala",
     industry: "EVENT & MEDIA TEAM",
     category: "events-rental",
     badge: "Đêm & Gala",
     description:
       "Ghi hình sự kiện chuyên nghiệp — trả ảnh nóng PR ngay trong buổi lễ.",
-    styleId: "su-kien-gala",
-    blockCount: 6,
-    visibleSections: ["hero", "highlights", "videos", "pricing", "reviews", "about"],
+    styleId: "event-gala",
+    pageBlocks: ["hero", "videos", "portfolio", "pricing", "schedule", "about"],
     hero: {
       title: "Bắt trọn những khoảnh khắc quan trọng",
       subtitle:
@@ -348,16 +436,15 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Sự Kiện Gọn", "Gala Đầy Đủ", "Media Trọn Gói"], [4900000, 8900000, 15900000], "Quay chụp sự kiện") },
   }),
   createTemplate({
-    id: "concept-studio",
+    id: "studio-space",
     name: "Cho Thuê Studio & Phim Trường",
     industry: "STUDIO SPACE & CONCEPT",
     category: "creative-commerce",
     badge: "Không gian",
     description:
       "Không gian ánh sáng tự nhiên & 6 góc concept thay đổi liên tục theo mùa.",
-    styleId: "concept-studio",
-    blockCount: 6,
-    visibleSections: ["hero", "highlights", "albums", "pricing", "availability", "faq"],
+    styleId: "studio-concept",
+    pageBlocks: ["hero", "portfolio", "pricing", "schedule", "faq", "about"],
     hero: {
       title: "Một không gian, nhiều câu chuyện sáng tạo",
       subtitle:
@@ -388,9 +475,34 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     badge: "Đặt kiểu GrabFood",
     description:
       "Cho thuê Sony Cinema, Lens GM, Gimbal & Đèn quay — kiểm kho online, giao Grab 30 phút.",
-    styleId: "rental-house-pro",
-    blockCount: 7,
-    visibleSections: ["hero", "albums", "highlights", "pricing", "availability", "reviews", "faq"],
+    styleId: "rental-pro",
+    pageBlocks: [
+      "hero",
+      {
+        id: "kit-cta", type: "custom_cta", enabled: true,
+        data: {
+          heading: "Kiểm tra thiết bị cho ngày quay",
+          body: "Cho chúng tôi biết lịch, máy đang dùng và phụ kiện bạn cần.",
+          buttonLabel: "Gửi danh sách thiết bị",
+          buttonHref: "#dat-lich",
+        },
+      },
+      {
+        id: "kit-stats", type: "custom_stats", enabled: true,
+        data: {
+          items: [
+            { title: "Thân máy", subtitle: "Máy ảnh và máy quay" },
+            { title: "Ống kính", subtitle: "Chọn tiêu cự theo cảnh quay" },
+            { title: "Ánh sáng", subtitle: "Đèn và phụ kiện kiểm soát sáng" },
+            { title: "Bộ kit", subtitle: "Thiết bị kết hợp theo dự án" },
+          ],
+        },
+      },
+      "pricing",
+      "testimonials",
+      "faq",
+      "about",
+    ],
     hero: {
       title: "Thiết bị sẵn sàng cho buổi quay tiếp theo",
       subtitle:
@@ -422,8 +534,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     description:
       "Kể chuyện tình yêu bằng ánh sáng sâu, bố cục tạp chí và cảm xúc chân thực nhất.",
     styleId: "editorial-noir",
-    blockCount: 9,
-    visibleSections: ["hero", "highlights", "albums", "videos", "pricing", "availability", "reviews", "about", "faq"],
+    pageBlocks: ["hero", "featured", "portfolio", "videos", "pricing", "schedule", "testimonials", "about", "faq"],
     hero: {
       title: "Những câu chuyện có chiều sâu và ánh sáng riêng",
       subtitle:
@@ -447,16 +558,15 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Noir Moments", "Editorial Story", "Signature Noir"], [12900000, 21900000, 32900000], "Phóng sự cưới") },
   }),
   createTemplate({
-    id: "bridal-atelier",
+    id: "bridal-makeup",
     name: "Bridal & Áo Cưới Atelier",
     industry: "VÁY CƯỚI & MAKEUP CÔ DÂU",
     category: "wedding",
     badge: "Đẹp tinh tế",
     description:
       "Tôn vinh vẻ đẹp thanh lịch của cô dâu với những thiết kế váy cưới và layout trang điểm trong trẻo.",
-    styleId: "hoa-dao-han-quoc",
-    blockCount: 8,
-    visibleSections: ["hero", "highlights", "albums", "pricing", "reviews", "about", "faq", "availability"],
+    styleId: "pastel-hoa-dao",
+    pageBlocks: ["hero", "featured", "portfolio", "pricing", "schedule", "testimonials", "about", "faq"],
     hero: {
       title: "Vẻ đẹp cô dâu trong ngày đáng nhớ",
       subtitle:
@@ -480,16 +590,15 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Cô Dâu Trong Trẻo", "Bridal Atelier", "Ngày Cưới Trọn Vẹn"], [3500000, 6900000, 11900000], "Dịch vụ cô dâu") },
   }),
   createTemplate({
-    id: "food-beverage",
+    id: "food-fnb",
     name: "Food & Beverage Studio",
     industry: "CHỤP ẨM THỰC, NHÀ HÀNG & CAFE",
     category: "creative-commerce",
     badge: "F&B",
     description:
       "Biến từng món ăn và thức uống thành hình ảnh đánh thức vị giác ngay từ cái nhìn đầu tiên.",
-    styleId: "am-thuc-fb",
-    blockCount: 7,
-    visibleSections: ["hero", "highlights", "albums", "videos", "pricing", "reviews", "about"],
+    styleId: "fnb-culinary",
+    pageBlocks: ["hero", "featured", "portfolio", "pricing", "testimonials", "about", "faq"],
     hero: {
       title: "Đánh thức vị giác qua từng khung hình",
       subtitle:
@@ -517,9 +626,8 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     badge: "Kiến trúc",
     description:
       "Ghi lại tỷ lệ không gian, vật liệu và ánh sáng kiến trúc chuẩn tạp chí quốc tế.",
-    styleId: "be-tong-kien-truc",
-    blockCount: 6,
-    visibleSections: ["hero", "highlights", "albums", "pricing", "reviews", "about"],
+    styleId: "betong-kien-truc",
+    pageBlocks: ["hero", "featured", "portfolio", "pricing", "testimonials", "about"],
     hero: {
       title: "Không gian được kể bằng ánh sáng và tỷ lệ",
       subtitle:
@@ -540,7 +648,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Căn Hộ Mẫu", "Villa & Homestay", "Dự Án Kiến Trúc"], [4500000, 8900000, 16900000], "Chụp kiến trúc") },
   }),
   createTemplate({
-    id: "ao-dai-tradition",
+    id: "traditional-aodai",
     name: "Áo Dài & Lễ Gia Tiên",
     industry: "ÁO DÀI, ĂN HỎI & TRUYỀN THỐNG",
     category: "wedding",
@@ -548,8 +656,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     description:
       "Gìn giữ nét đẹp trang trọng, ấm cúng và tinh hoa truyền thống Việt trong từng khung hình.",
     styleId: "ao-dai-co-dien",
-    blockCount: 7,
-    visibleSections: ["hero", "highlights", "albums", "pricing", "availability", "reviews", "about"],
+    pageBlocks: ["hero", "featured", "portfolio", "pricing", "schedule", "testimonials", "about"],
     hero: {
       title: "Nét đẹp truyền thống trong ngày sum vầy",
       subtitle:
@@ -573,16 +680,15 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     pricing: { packages: packages(["Áo Dài Thân Thương", "Lễ Gia Tiên", "Trọn Ngày Sum Vầy"], [4900000, 8900000, 14900000], "Ảnh áo dài và lễ gia tiên") },
   }),
   createTemplate({
-    id: "concert-show",
+    id: "concert-music",
     name: "Concert & Show Media",
     industry: "ÂM NHẠC, BIỂU DIỄN & NIGHTLIFE",
     category: "events-rental",
     badge: "Sân khấu",
     description:
       "Bắt trọn năng lượng bùng nổ của ánh sáng sân khấu, nghệ sĩ và hàng nghìn khán giả.",
-    styleId: "concert-neon",
-    blockCount: 7,
-    visibleSections: ["hero", "highlights", "albums", "videos", "pricing", "reviews", "about"],
+    styleId: "neon-stage",
+    pageBlocks: ["hero", "featured", "portfolio", "videos", "pricing", "testimonials", "about"],
     hero: {
       title: "Năng lượng sân khấu trong từng khoảnh khắc",
       subtitle:
@@ -607,17 +713,55 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
   }),
 ];
 
+const legacyTemplateIds: Readonly<Record<string, string>> = {
+  "wedding-photojournalism": "wedding-classic",
+  "prewedding-dalat": "prewedding-film",
+  "yearbook-ai": "yearbook",
+  "baby-family-studio": "baby-family",
+  "event-gala": "event-cinema",
+  "concept-studio": "studio-space",
+  "bridal-atelier": "bridal-makeup",
+  "food-beverage": "food-fnb",
+  "ao-dai-tradition": "traditional-aodai",
+  "concert-show": "concert-music",
+};
+
+export function getWebsiteTemplate(templateId: string) {
+  const id = Object.hasOwn(legacyTemplateIds, templateId)
+    ? legacyTemplateIds[templateId]
+    : templateId;
+  return WEBSITE_TEMPLATES.find((item) => item.id === id);
+}
+
 export function applyWebsiteTemplate(
   current: WebsiteConfig,
   templateId: string,
+  selectedTemplateId?: string | null,
 ): WebsiteConfig {
-  const template = WEBSITE_TEMPLATES.find((item) => item.id === templateId);
-  if (!template) return current;
+  const template = getWebsiteTemplate(templateId);
+  if (!template || selectedTemplateId === template.id) {
+    return current;
+  }
+
+  const customBlocks = current.pageBlocks.filter((block) => isCustomBlock(block.type));
+  const remainingBlocks = new Map(customBlocks.map((block) => [block.id, block]));
+  let remainingCustomSlots = MAX_CUSTOM_BLOCKS - customBlocks.length;
+  const templateBlocks = template.pageBlocks.flatMap((block) => {
+    if (!isCustomBlock(block.type)) return [block];
+    const existing = remainingBlocks.get(block.id);
+    if (existing) {
+      remainingBlocks.delete(block.id);
+      return [existing];
+    }
+    if (remainingCustomSlots <= 0) return [];
+    remainingCustomSlots--;
+    return [block];
+  });
 
   const defaults = defaultWebsiteConfig();
   return {
     ...defaults,
-    sections: template.sections.map((section) => ({ ...section })),
+    pageBlocks: completePageBlocks(structuredClone([...templateBlocks, ...remainingBlocks.values()])),
     general: {
       ...template.general,
       studioName: current.general.studioName || template.general.studioName,
@@ -639,6 +783,7 @@ export function applyWebsiteTemplate(
     reviews: { items: template.reviews.items.map((item) => ({ ...item })) },
     contact: { ...current.contact },
     faq: { items: template.faq.items.map((item) => ({ ...item })) },
+    blogPosts: [...current.blogPosts],
     seo: { ...template.seo },
     theme: { styleId: template.styleId },
   };

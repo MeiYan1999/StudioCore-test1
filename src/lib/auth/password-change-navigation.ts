@@ -28,9 +28,9 @@ export function passwordChangeReturnTo(
     return "/platform";
   }
 
-  if (returnTo?.startsWith("/manage/")) {
+  if (returnTo?.startsWith("/manage/") || returnTo?.startsWith("/website-studio")) {
     const url = new URL(returnTo, localOrigin);
-    if (url.origin === localOrigin && url.pathname.startsWith("/manage/")) {
+    if (url.origin === localOrigin && (url.pathname.startsWith("/manage/") || url.pathname === "/website-studio")) {
       return url.pathname + url.search;
     }
   }

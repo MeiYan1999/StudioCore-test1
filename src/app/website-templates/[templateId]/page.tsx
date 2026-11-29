@@ -3,7 +3,7 @@ import { WebsiteRenderer } from "@/components/website/website-renderer";
 import { defaultWebsiteConfig } from "@/lib/website/config";
 import {
   applyWebsiteTemplate,
-  WEBSITE_TEMPLATES,
+  getWebsiteTemplate,
 } from "@/lib/website/templates";
 import type { WebsitePublicData } from "@/lib/services/website-service";
 
@@ -15,7 +15,7 @@ export default async function WebsiteTemplatePreviewPage({
   params: Promise<{ templateId: string }>;
 }) {
   const { templateId } = await params;
-  const template = WEBSITE_TEMPLATES.find((item) => item.id === templateId);
+  const template = getWebsiteTemplate(templateId);
   if (!template) notFound();
   const config = applyWebsiteTemplate(defaultWebsiteConfig(), template.id);
   const data: WebsitePublicData = {

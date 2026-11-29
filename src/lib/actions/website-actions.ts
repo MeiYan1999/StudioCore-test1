@@ -36,6 +36,7 @@ export async function saveWebsiteAction(
   try {
     const website = saveWebsiteConfig(getDb(), actor, input);
     revalidatePath("/manage/website");
+    revalidatePath("/website-studio");
     revalidatePath(`/s/${website.slug}`);
     return {
       ok: true,
@@ -58,6 +59,7 @@ export async function setWebsiteEnabledAction(
     }
     const website = setWebsiteEnabled(getDb(), actor, enabled);
     revalidatePath("/manage/website");
+    revalidatePath("/website-studio");
     revalidatePath(`/s/${website.slug}`);
     return {
       ok: true,
