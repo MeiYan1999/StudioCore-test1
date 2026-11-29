@@ -11,8 +11,9 @@ import {
 } from "../db/schema";
 import type { ActorContext } from "../auth/types";
 import { assertBranchAccess, assertPermission } from "../auth/permissions";
-import { ValidationError } from "../errors";
+import { AuthorizationError, ValidationError } from "../errors";
 import { assertRoom, findConflict, getStaffForBranch } from "./appointment-service";
+import { canRecordPayment } from "./order-service";
 import { writeAudit } from "../audit";
 import { parseVietnamDateTimeLocal } from "../utils";
 import { normalizeVietnamesePhone } from "../utils/phone";
@@ -88,6 +89,9 @@ export function createContractWithAppointments(
   const total = Math.max(0, Math.floor(input.total || 0));
   const surcharge = Math.max(0, Math.floor(input.surcharge || 0));
   const deposit = Math.min(total, Math.max(0, Math.floor(input.deposit || 0)));
+  if (deposit > 0 && !canRecordPayment(actor)) {
+    throw new AuthorizationError("Bạn không có quyền ghi nhận thanh toán.");
+  }
   const depositMethod = input.depositMethod || "bank_transfer";
   const mappedMethod = depositMethod === "vietqr" ? "bank_transfer" : depositMethod;
 
