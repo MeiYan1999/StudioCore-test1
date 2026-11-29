@@ -14,6 +14,7 @@ import {
   EquipmentRentalCreateSheet,
   EquipmentRentalRowActions,
 } from "@/components/wardrobe/equipment-rental-sheets";
+import { RentalHouseTabs } from "@/components/wardrobe/rental-house-tabs";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -21,6 +22,7 @@ import { listEquipment } from "@/lib/services/equipment-service";
 import {
   EQUIPMENT_RENTAL_STATUSES,
   EQUIPMENT_RENTAL_STATUS_LABELS,
+  listEquipmentBundles,
   listEquipmentRentals,
   listRentalCustomerOptions,
   type EquipmentRentalView,
@@ -109,6 +111,12 @@ export default async function EquipmentRentalsPage({
           <Money value={row.totalAmount + row.extraFee} className="font-medium" />
           <p className="text-xs text-muted-foreground">
             Cọc <Money value={row.deposit} />
+            {row.discount > 0 ? (
+              <>
+                {" "}
+                · Đã giảm <Money value={row.discount} />
+              </>
+            ) : null}
             {row.extraFee > 0 ? (
               <>
                 {" "}
@@ -143,15 +151,13 @@ export default async function EquipmentRentalsPage({
         description="Đặt trước, giao và nhận lại máy ảnh, ống kính, đèn; tự chặn trùng lịch và tính tiền theo ngày."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <Link href="/manage/equipment">Kho thiết bị</Link>
-            </Button>
             {canManage ? (
               <EquipmentRentalCreateSheet
                 branches={actor.branches}
                 defaultBranchId={actor.activeBranchId}
                 equipment={listEquipment(db, actor)}
                 customers={listRentalCustomerOptions(db, actor)}
+                bundles={listEquipmentBundles(db, actor)}
                 defaultStartAt={toDateTimeLocalValue(now)}
                 defaultEndAt={toDateTimeLocalValue(new Date(now.getTime() + 24 * 60 * 60 * 1000))}
               />
@@ -159,6 +165,8 @@ export default async function EquipmentRentalsPage({
           </div>
         }
       />
+
+      <RentalHouseTabs current="/manage/equipment/rentals" />
 
       <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">

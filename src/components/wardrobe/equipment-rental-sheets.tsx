@@ -13,6 +13,12 @@ import {
 import { initialActionState, type ActionState } from "@/lib/actions/action-state";
 import type { EquipmentItem } from "@/lib/services/equipment-service";
 import type { EquipmentRentalView } from "@/lib/services/equipment-rental-service";
+import {
+  multiDayDiscount,
+  RENTAL_RISK_LABELS,
+  type RentalRiskLevel,
+} from "@/lib/equipment-rental-pricing";
+import { RentalFilesSheet } from "@/components/wardrobe/rental-house-panels";
 import { formatVnd } from "@/lib/utils";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -37,6 +43,15 @@ const textareaClass =
 
 export type RentalCustomerOption = { id: string; name: string; phone: string };
 
+type RentalRisk = {
+  level: RentalRiskLevel;
+  totalOrders: number;
+  cancelled: number;
+  lateReturns: number;
+  damaged: number;
+  overdueNow: number;
+};
+
 function rentalDays(startAt: string, endAt: string): number | null {
   const start = new Date(startAt).getTime();
   const end = new Date(endAt).getTime();
@@ -48,6 +63,7 @@ export function EquipmentRentalCreateSheet({
   branches,
   equipment,
   customers,
+  bundles = [],
   defaultBranchId,
   defaultStartAt,
   defaultEndAt,
@@ -56,6 +72,7 @@ export function EquipmentRentalCreateSheet({
   branches: { id: string; name: string }[];
   equipment: EquipmentItem[];
   customers: RentalCustomerOption[];
+  bundles?: { id: string; branchId: string; name: string; equipmentIds: string[] }[];
   defaultStartAt: string;
   defaultEndAt: string;
 }) {
@@ -72,6 +89,23 @@ export function EquipmentRentalCreateSheet({
   const [selected, setSelected] = useState<string[]>([]);
   const [deposit, setDeposit] = useState("0");
   const [notes, setNotes] = useState("");
+  const [risk, setRisk] = useState<RentalRisk | null>(null);
+  const [riskPending, setRiskPending] = useState(false);
+
+  async function checkRisk() {
+    setRiskPending(true);
+    try {
+      const response = await fetch(
+        `/api/equipment-rentals/check-risk?phone=${encodeURIComponent(customerPhone)}`,
+      );
+      if (!response.ok) throw new Error("risk");
+      setRisk((await response.json()) as RentalRisk);
+    } catch {
+      toast.error("Không kiểm tra được lịch sử thuê.");
+    } finally {
+      setRiskPending(false);
+    }
+  }
 
   const [state, formAction] = useActionState(
     async (previousState: ActionState, formData: FormData) => {
@@ -85,6 +119,7 @@ export function EquipmentRentalCreateSheet({
         setCustomerPhone("");
         setDeposit("0");
         setNotes("");
+        setRisk(null);
         router.refresh();
       }
       return result;
@@ -107,6 +142,21 @@ export function EquipmentRentalCreateSheet({
     .filter((item) => selected.includes(item.id))
     .reduce((sum, item) => sum + item.dailyRate, 0);
 
+  const baseAmount = days === null ? 0 : ratePerDay * days;
+  const discount = multiDayDiscount(baseAmount, days ?? 0);
+  const suggestedDeposit = branchEquipment
+    .filter((item) => selected.includes(item.id))
+    .reduce((sum, item) => sum + item.depositRequired, 0);
+  const branchBundles = bundles.filter((bundle) => bundle.branchId === branchId);
+
+  function addBundle(equipmentIds: string[]) {
+    const available = equipmentIds.filter((id) => branchEquipment.some((item) => item.id === id));
+    if (available.length < equipmentIds.length) {
+      toast.warning("Một số thiết bị trong combo đang bảo trì hoặc ngừng dùng nên không được chọn.");
+    }
+    setSelected((current) => [...new Set([...current, ...available])]);
+  }
+
   function toggle(id: string) {
     setSelected((current) =>
       current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
@@ -118,6 +168,7 @@ export function EquipmentRentalCreateSheet({
     const customer = customers.find((option) => option.id === id);
     setCustomerName(customer?.name ?? "");
     setCustomerPhone(customer?.phone ?? "");
+    setRisk(null);
   }
 
   return (
@@ -178,12 +229,39 @@ export function EquipmentRentalCreateSheet({
                 id="rental-customer-phone"
                 name="customerPhone"
                 value={customerPhone}
-                onChange={(event) => setCustomerPhone(event.target.value)}
+                onChange={(event) => {
+                  setCustomerPhone(event.target.value);
+                  setRisk(null);
+                }}
                 maxLength={30}
                 inputMode="tel"
                 className="mt-1.5"
               />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="mt-2"
+                disabled={riskPending || customerPhone.replace(/\D/g, "").length < 8}
+                onClick={() => void checkRisk()}
+              >
+                {riskPending ? "Đang kiểm tra..." : "Kiểm tra lịch sử thuê"}
+              </Button>
             </div>
+            {risk ? (
+              <div className="sm:col-span-2" aria-live="polite">
+                <Alert
+                  tone={
+                    risk.level === "high" ? "danger" : risk.level === "medium" ? "warning" : "info"
+                  }
+                >
+                  <strong>{RENTAL_RISK_LABELS[risk.level]}.</strong>{" "}
+                  {risk.totalOrders > 0
+                    ? `${risk.totalOrders} đơn trước đây: ${risk.lateReturns} lần trả trễ, ${risk.damaged} lần làm hư thiết bị, ${risk.cancelled} lần hủy${risk.overdueNow > 0 ? `, ${risk.overdueNow} đơn đang quá hạn chưa trả` : ""}.`
+                    : "Nên giữ cọc và giấy tờ đầy đủ."}
+                </Alert>
+              </div>
+            ) : null}
             <div>
               <Label htmlFor="rental-start">Nhận thiết bị</Label>
               <Input
@@ -235,6 +313,21 @@ export function EquipmentRentalCreateSheet({
 
           <fieldset>
             <legend className="text-sm font-medium text-foreground">Thiết bị thuê</legend>
+            {branchBundles.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {branchBundles.map((bundle) => (
+                  <Button
+                    key={bundle.id}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => addBundle(bundle.equipmentIds)}
+                  >
+                    + {bundle.name}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
             {branchEquipment.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">
                 Chi nhánh này chưa có thiết bị sẵn sàng cho thuê.
@@ -274,13 +367,25 @@ export function EquipmentRentalCreateSheet({
             {days === null ? (
               <p className="text-[var(--danger)]">Thời gian trả phải sau thời gian nhận.</p>
             ) : (
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">
-                  {selected.length} thiết bị × {days} ngày
-                </span>
-                <span className="font-semibold tabular-nums text-foreground">
-                  {formatVnd(ratePerDay * days)}
-                </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">
+                    {selected.length} thiết bị × {days} ngày
+                  </span>
+                  <span className="tabular-nums text-foreground">{formatVnd(baseAmount)}</span>
+                </div>
+                {discount.amount > 0 ? (
+                  <div className="flex items-center justify-between gap-3 text-[var(--success)]">
+                    <span>{discount.label}</span>
+                    <span className="tabular-nums">−{formatVnd(discount.amount)}</span>
+                  </div>
+                ) : null}
+                <div className="flex items-center justify-between gap-3 font-semibold">
+                  <span>Tiền thuê</span>
+                  <span className="tabular-nums text-foreground">
+                    {formatVnd(baseAmount - discount.amount)}
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -298,6 +403,15 @@ export function EquipmentRentalCreateSheet({
               onChange={(event) => setDeposit(event.target.value)}
               className="mt-1.5"
             />
+            {suggestedDeposit > 0 ? (
+              <button
+                type="button"
+                className="mt-1.5 text-sm text-primary hover:underline"
+                onClick={() => setDeposit(String(suggestedDeposit))}
+              >
+                Dùng mức cọc yêu cầu: {formatVnd(suggestedDeposit)}
+              </button>
+            ) : null}
           </div>
           <div>
             <Label htmlFor="rental-notes">Ghi chú</Label>
@@ -461,6 +575,7 @@ export function EquipmentRentalRowActions({ rental }: { rental: EquipmentRentalV
   if (rental.status === "reserved") {
     return (
       <div className="flex justify-end gap-2">
+        <RentalFilesSheet rentalId={rental.id} code={rental.code} />
         <Button size="sm" disabled={pending} onClick={() => run(checkOutEquipmentRentalAction)}>
           Giao thiết bị
         </Button>
@@ -477,10 +592,15 @@ export function EquipmentRentalRowActions({ rental }: { rental: EquipmentRentalV
   }
   if (rental.status === "checked_out") {
     return (
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <RentalFilesSheet rentalId={rental.id} code={rental.code} />
         <ReturnSheet rental={rental} />
       </div>
     );
   }
-  return null;
+  return (
+    <div className="flex justify-end">
+      <RentalFilesSheet rentalId={rental.id} code={rental.code} />
+    </div>
+  );
 }

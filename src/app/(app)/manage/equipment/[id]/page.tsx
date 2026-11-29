@@ -9,6 +9,7 @@ import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { DateTimeText } from "@/components/shared/date-time";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { EquipmentSheet } from "@/components/wardrobe/equipment-sheet";
+import { equipmentCategoryLabel } from "@/lib/equipment-rental-pricing";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -110,7 +111,7 @@ export default async function EquipmentDetailPage({
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Danh mục</span>
-              <span>{equipment.category}</span>
+              <span>{equipmentCategoryLabel(equipment.category)}</span>
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Chi nhánh</span>

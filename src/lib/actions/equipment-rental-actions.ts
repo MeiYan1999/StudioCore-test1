@@ -1,5 +1,6 @@
 "use server";
 
+import type { PaymentMethod } from "../finance/constants";
 import { revalidatePath } from "next/cache";
 import {
   getFormString,
@@ -12,9 +13,15 @@ import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors
 import {
   cancelEquipmentRental,
   checkOutEquipmentRental,
+  createEquipmentBundle,
   createEquipmentRental,
+  deleteEquipmentBundle,
   returnEquipmentRental,
 } from "@/lib/services/equipment-rental-service";
+import {
+  completeMaintenance,
+  createMaintenance,
+} from "@/lib/services/equipment-maintenance-service";
 import { parseVietnamDateTimeLocal } from "@/lib/utils";
 
 function errorMessage(error: unknown): string {
@@ -118,6 +125,83 @@ export async function returnEquipmentRentalAction(
     });
     revalidateRentals();
     return { status: "success", message: "Đã nhận lại thiết bị." };
+  } catch (error) {
+    return { status: "error", message: errorMessage(error) };
+  }
+}
+
+function revalidateRentalHouse() {
+  revalidateRentals();
+  revalidatePath("/manage/equipment/kits");
+  revalidatePath("/manage/equipment/maintenance");
+  revalidatePath("/manage/equipment/calendar");
+}
+
+export async function createEquipmentBundleAction(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actor = await getActorContext();
+  if (!actor) return { status: "error", message: "Phiên đăng nhập đã hết hạn." };
+  try {
+    const notes = getFormString(formData, "notes");
+    if (notes.length > 500) throw new ValidationError("Ghi chú tối đa 500 ký tự.");
+    createEquipmentBundle(getDb(), actor, {
+      branchId: getFormString(formData, "branchId"),
+      name: getFormString(formData, "name"),
+      equipmentIds: getFormStrings(formData, "equipmentIds"),
+      notes,
+    });
+    revalidateRentalHouse();
+    return { status: "success", message: "Đã tạo combo." };
+  } catch (error) {
+    return { status: "error", message: errorMessage(error) };
+  }
+}
+
+export async function deleteEquipmentBundleAction(bundleId: string): Promise<ActionState> {
+  const actor = await getActorContext();
+  if (!actor) return { status: "error", message: "Phiên đăng nhập đã hết hạn." };
+  try {
+    deleteEquipmentBundle(getDb(), actor, bundleId);
+    revalidateRentalHouse();
+    return { status: "success", message: "Đã xóa combo." };
+  } catch (error) {
+    return { status: "error", message: errorMessage(error) };
+  }
+}
+
+export async function createMaintenanceAction(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actor = await getActorContext();
+  if (!actor) return { status: "error", message: "Phiên đăng nhập đã hết hạn." };
+  try {
+    createMaintenance(getDb(), actor, {
+      equipmentId: getFormString(formData, "equipmentId"),
+      kind: getFormString(formData, "kind"),
+      description: getFormString(formData, "description"),
+      cost: parseMoney(getFormString(formData, "cost")),
+      lockEquipment: formData.get("lockEquipment") === "on",
+      recordExpense: formData.get("recordExpense") === "on",
+      expenseMethod: (getFormString(formData, "expenseMethod") || "cash") as PaymentMethod,
+    });
+    revalidateRentalHouse();
+    revalidatePath("/manage/finance");
+    return { status: "success", message: "Đã tạo phiếu bảo trì." };
+  } catch (error) {
+    return { status: "error", message: errorMessage(error) };
+  }
+}
+
+export async function completeMaintenanceAction(ticketId: string): Promise<ActionState> {
+  const actor = await getActorContext();
+  if (!actor) return { status: "error", message: "Phiên đăng nhập đã hết hạn." };
+  try {
+    completeMaintenance(getDb(), actor, ticketId);
+    revalidateRentalHouse();
+    return { status: "success", message: "Đã hoàn tất bảo trì." };
   } catch (error) {
     return { status: "error", message: errorMessage(error) };
   }
