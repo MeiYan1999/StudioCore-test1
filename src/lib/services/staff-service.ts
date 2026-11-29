@@ -3,7 +3,7 @@ import { assertPlanAllowsNew } from "./plan-limits";
 import type { AppDb } from "../db/client";
 import { branches, rolePermissions, sessions, staff, staffBranches } from "../db/schema";
 import type { ActorContext } from "../auth/types";
-import { assertPermission } from "../auth/permissions";
+import { assertBranchAccess, assertPermission } from "../auth/permissions";
 import {
   DEFAULT_ROLE_PERMISSIONS,
   isPermission,
@@ -299,6 +299,7 @@ export function createStaff(
   const email = input.email?.trim().toLowerCase() || null;
   const phone = normalizeOptionalPhone(input.phone);
   const branchIds = assertBranchesInTenant(db, actor.tenantId, input.branchIds);
+  for (const branchId of branchIds) assertBranchAccess(actor, branchId);
   assertUniqueStaffFields(db, actor.tenantId, code, email);
   assertPlanAllowsNew(db, actor.tenantId, "staff");
 
@@ -390,6 +391,9 @@ export function updateStaff(
   const email = input.email?.trim().toLowerCase() || null;
   const phone = normalizeOptionalPhone(input.phone);
   const branchIds = assertBranchesInTenant(db, actor.tenantId, input.branchIds);
+  const currentBranches = getBranchesByStaff(db, actor.tenantId, [staffId]).get(staffId) ?? [];
+  for (const branch of currentBranches) assertBranchAccess(actor, branch.id);
+  for (const branchId of branchIds) assertBranchAccess(actor, branchId);
   assertUniqueStaffFields(db, actor.tenantId, code, email, staffId);
 
   db.transaction((tx) => {
