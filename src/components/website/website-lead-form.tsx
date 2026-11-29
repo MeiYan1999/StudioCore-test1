@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { selectWebsiteInquiryTarget } from "@/lib/website/package-inquiry";
 
 type WebsiteLeadFormProps = {
   slug: string;
@@ -18,38 +19,37 @@ export function WebsiteLeadForm({
 }: WebsiteLeadFormProps) {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const autoFilledMessage = useRef("");
 
   useEffect(() => {
     function selectInquiryTarget(event: Event) {
-      const detail = (
+      const target = (
         event as CustomEvent<{ packageName?: string; serviceId?: string }>
       ).detail;
-      if (detail.serviceId) {
-        const serviceSelect = document.getElementById(
-          "website-lead-service",
-        ) as HTMLSelectElement | null;
-        if (
-          serviceSelect &&
-          Array.from(serviceSelect.options).some(
-            (option) => option.value === detail.serviceId,
-          )
-        ) {
-          serviceSelect.value = detail.serviceId;
-        }
-      } else if (detail.packageName) {
-        const messageField = document.getElementById(
-          "website-lead-message",
-        ) as HTMLTextAreaElement | null;
-        if (messageField) {
-          messageField.value = `Tôi muốn tư vấn gói ${detail.packageName}`;
-        }
-      }
+      const serviceSelect = document.getElementById(
+        "website-lead-service",
+      ) as HTMLSelectElement | null;
+      const messageField = document.getElementById(
+        "website-lead-message",
+      ) as HTMLTextAreaElement | null;
+      const selection = selectWebsiteInquiryTarget(
+        {
+          serviceId: serviceSelect?.value ?? "",
+          message: messageField?.value ?? "",
+          autoFilledMessage: autoFilledMessage.current,
+        },
+        target,
+        services.map((service) => service.id),
+      );
+      if (serviceSelect) serviceSelect.value = selection.serviceId;
+      if (messageField) messageField.value = selection.message;
+      autoFilledMessage.current = selection.autoFilledMessage;
     }
 
     window.addEventListener("website-package-inquiry", selectInquiryTarget);
     return () =>
       window.removeEventListener("website-package-inquiry", selectInquiryTarget);
-  }, []);
+  }, [services]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
