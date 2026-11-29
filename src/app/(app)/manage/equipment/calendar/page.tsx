@@ -57,12 +57,15 @@ export default async function EquipmentRentalCalendarPage({
 
   function cellFor(equipmentId: string, dayStart: Date) {
     const dayEnd = dayStart.getTime() + DAY_MS;
-    return entries.find((entry) => {
+    const matches = entries.filter((entry) => {
       if (entry.equipmentId !== equipmentId) return false;
       // An overdue order keeps its equipment occupied up to now.
       const end = entry.overdue ? Math.max(entry.endAt.getTime(), now.getTime()) : entry.endAt.getTime();
       return entry.startAt.getTime() < dayEnd && end > dayStart.getTime();
     });
+    // An order still open matters more than one already returned on the same day.
+    const entry = matches.find((match) => match.status !== "returned") ?? matches[0];
+    return entry ? { entry, more: matches.length - 1, codes: matches.map((match) => match.code) } : null;
   }
 
   return (
@@ -138,19 +141,21 @@ export default async function EquipmentRentalCalendarPage({
                     ) : null}
                   </th>
                   {days.map((day) => {
-                    const entry = cellFor(item.id, day);
+                    const cell = cellFor(item.id, day);
+                    const entry = cell?.entry;
                     return (
                       <td key={day.getTime()} className="border-l border-border p-0.5">
                         {entry ? (
                           <Link
                             href={`/manage/equipment/rentals?q=${entry.code}`}
-                            title={`${entry.code} · ${entry.customerName}`}
+                            title={cell && cell.more > 0 ? cell.codes.join(", ") : `${entry.code} · ${entry.customerName}`}
                             className={cn(
                               "block truncate rounded px-1 py-1.5 text-center text-xs",
                               CELL_TONE[entry.overdue ? "overdue" : entry.status],
                             )}
                           >
                             {entry.code}
+                            {cell && cell.more > 0 ? ` +${cell.more}` : ""}
                           </Link>
                         ) : (
                           <span className="block h-7" />
