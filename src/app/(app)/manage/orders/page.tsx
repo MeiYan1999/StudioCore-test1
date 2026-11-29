@@ -13,7 +13,7 @@ import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
 import { OrderCreateSheet } from "@/components/orders/order-create-sheet";
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { ORDER_STATUSES, ORDER_STATUS_META, isOrderStatus } from "@/lib/orders/status";
@@ -86,7 +86,7 @@ export default async function OrdersPage({
     accountName: tenantSettings["payment.bankAccountName"] || actor.tenantName,
   };
 
-  const createContractModal = hasPermission(actor.permissions, "hopdong.sua") ? (
+  const createContractModal = canCreateScheduledContract(actor) ? (
     <ContractCreateModal
       canCollectDeposit={canRecordPayment(actor)}
       branches={actor.branches}

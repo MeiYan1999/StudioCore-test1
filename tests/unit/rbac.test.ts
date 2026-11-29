@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth/roles";
 import {
   assertBranchAccess,
+  canCreateScheduledContract,
   canViewCustomerPhone,
   canViewOrderRevenue,
   getBranchScope,
@@ -39,6 +40,12 @@ function actor(overrides: Partial<ActorContext> = {}): ActorContext {
     ...overrides,
   };
 }
+
+it("chỉ cho hiện biểu mẫu hợp đồng có lịch chụp khi được cấp cả hai quyền", () => {
+  expect(canCreateScheduledContract(actor({ permissions: ["hopdong.sua"] }))).toBe(false);
+  expect(canCreateScheduledContract(actor({ permissions: ["lichchup.sua"] }))).toBe(false);
+  expect(canCreateScheduledContract(actor({ permissions: ["hopdong.sua", "lichchup.sua"] }))).toBe(true);
+});
 
 describe("đường dẫn quay lại từ trang đổi mật khẩu", () => {
   const receptionist = actor({ role: "receptionist", permissions: ["khachhang.xem"] });

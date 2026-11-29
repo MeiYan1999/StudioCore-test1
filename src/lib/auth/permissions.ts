@@ -24,6 +24,11 @@ export function canViewOrderRevenue(actor: ActorContext): boolean {
   return actor.role !== "photographer" || hasPermission(actor.permissions, "taichinh.xem");
 }
 
+export function canCreateScheduledContract(actor: ActorContext): boolean {
+  return hasPermission(actor.permissions, "hopdong.sua") &&
+    hasPermission(actor.permissions, "lichchup.sua");
+}
+
 export type BranchScope =
   | { mode: "all" }
   | { mode: "branch"; branchId: string }

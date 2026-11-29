@@ -12,7 +12,7 @@ import { BookingSheet } from "@/components/scheduling/booking-sheet";
 import { GoogleCalendarSyncDialog } from "@/components/scheduling/google-calendar-sync-dialog";
 import { GoogleCalendarLiveRefresh } from "@/components/scheduling/google-calendar-live-refresh";
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { disconnectGoogleCalendarAction } from "@/lib/actions/google-calendar-actions";
 import { getDb } from "@/lib/db/client";
@@ -194,7 +194,7 @@ export default async function CalendarPage({
     roomId: params.roomId,
   });
   const canManage = hasPermission(actor.permissions, "lichchup.sua");
-  const canCreateContract = hasPermission(actor.permissions, "hopdong.sua");
+  const canCreateContract = canCreateScheduledContract(actor);
   const rooms = listRooms(getDb(), actor);
   const assignees = orderAssigneeOptions(getDb(), actor, "lichchup.xem");
   const orders = canManage ? listOrderOptions(getDb(), actor, "lichchup.sua") : [];
