@@ -215,14 +215,16 @@ describe("Facebook → booking → deposit", () => {
   });
   it("expires holds and frees the slot", () => {
     const time = availableSlots(db, serviceId, date)[0];
-    const b = book(db, {
+    const input = {
       serviceId,
       date,
       time,
       name: "Expiry",
       phone: "0901234567",
       key: crypto.randomUUID(),
-    });
+    };
+    expect(() => book(db, input, { ...owner, permissions: ["lichchup.sua", "orders.manage"] })).toThrow();
+    const b = book(db, input, { ...owner, permissions: ["lichchup.sua", "hopdong.sua"] });
     db.update(inboxBookings)
       .set({ expiresAt: Date.now() - 1 })
       .where(eq(inboxBookings.id, b.id))

@@ -17,7 +17,7 @@ export const metadata = { title: "Website Studio" };
 
 export default async function WebsiteStudioPage() {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "settings.manage")) {
+  if (!hasPermission(actor.permissions, "website.sua")) {
     return (
       <ForbiddenState description="Chỉ người có quyền quản lý cấu hình mới được sửa Website Studio." />
     );

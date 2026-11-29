@@ -63,7 +63,7 @@ export function createProposal(db: AppDb, actor: ActorContext, rawInput: unknown
   if (!branch) throw new NotFoundError("Không tìm thấy chi nhánh.");
   findQuoteCustomer(db, actor.tenantId, input.clientPhone, scope.mode === "all" ? null : input.branchId);
   if (input.startTime) {
-    assertPermission(actor, "schedule.manage");
+    assertPermission(actor, "lichchup.sua");
     proposedSession(input, branch.workingHours);
   }
   const { tokenHash, tokenEncrypted } = createShareTokenRecord();

@@ -107,11 +107,11 @@ export default async function DashboardPage({
   const data = getDashboardData(db, actor);
   const overview = getDashboardOverview(db, actor);
   const canFinance =
-    hasPermission(actor.permissions, "finance.view") &&
+    hasPermission(actor.permissions, "taichinh.xem") &&
     hasPermission(actor.permissions, "reports.view");
   const canTasks = hasPermission(actor.permissions, "tasks.view");
   const canOrders = hasPermission(actor.permissions, "orders.view");
-  const canCalendar = hasPermission(actor.permissions, "schedule.view");
+  const canCalendar = hasPermission(actor.permissions, "lichchup.xem");
   const layout = dashboardLayoutForMode(getBusinessMode(db, actor.tenantId));
   const now = new Date();
   // Only open work is summarised, so finished rows never crowd it out of the lists' row limit.
@@ -120,7 +120,7 @@ export default async function DashboardPage({
       ? summarizeMakeupJobs(listMakeupJobs(db, actor, { status: "booked" }), now)
       : null;
   const rentals =
-    layout.showRentals && canCalendar
+    layout.showRentals && hasPermission(actor.permissions, "thietbi.xem")
       ? summarizeEquipmentRentals(
           [
             ...listEquipmentRentals(db, actor, { status: "reserved" }, now),

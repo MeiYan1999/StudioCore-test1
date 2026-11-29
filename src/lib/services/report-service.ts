@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { AppDb } from "../db/client";
 import {
@@ -123,9 +123,11 @@ export function getRevenueReport(
   filters: ReportFilters,
 ): RevenueReport {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const txConditions: SQL[] = [
     eq(transactions.tenantId, actor.tenantId),
+    ne(transactions.method, "accrual"),
     gte(transactions.occurredAt, range.start),
     lte(transactions.occurredAt, range.end),
     ...branchConditions(actor, transactions.branchId, filters.branchId),
@@ -234,6 +236,7 @@ export function getRevenueReport(
   const monthlyMap = new Map<string, { income: number; expense: number }>();
   const monthlyConditions: SQL[] = [
     eq(transactions.tenantId, actor.tenantId),
+    ne(transactions.method, "accrual"),
     gte(transactions.occurredAt, new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)),
     ...branchConditions(actor, transactions.branchId, filters.branchId),
   ];
@@ -291,6 +294,7 @@ export function getTaxReport(
   filters: ReportFilters,
 ): TaxReport {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const conditions: SQL[] = [
     eq(invoices.tenantId, actor.tenantId),
@@ -444,6 +448,7 @@ function performanceOrders(db: AppDb, actor: ActorContext, filters: ReportFilter
 
 export function getPhotographerPerformance(db: AppDb, actor: ActorContext, filters: ReportFilters) {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const people = performanceStaff(db, actor, filters.branchId, eq(staff.role, "photographer"));
   const sales = performanceOrders(db, actor, filters, orders.photographerId);
@@ -460,6 +465,7 @@ export function getPhotographerPerformance(db: AppDb, actor: ActorContext, filte
 
 export function getSalesPerformance(db: AppDb, actor: ActorContext, filters: ReportFilters) {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const people = performanceStaff(db, actor, filters.branchId, sql`${staff.role} in ('receptionist','manager','owner')`);
   const sales = performanceOrders(db, actor, filters, orders.createdBy);
@@ -516,7 +522,7 @@ export function getDashboardOverview(
 ): DashboardOverview {
   assertPermission(actor, "dashboard.view");
   const canFinance =
-    hasPermission(actor.permissions, "finance.view") &&
+    hasPermission(actor.permissions, "taichinh.xem") &&
     hasPermission(actor.permissions, "reports.view");
   const emptyReport: RevenueReport = {
     from: "",

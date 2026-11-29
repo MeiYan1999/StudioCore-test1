@@ -42,7 +42,7 @@ export default async function PayrollPage({
   searchParams: Promise<{ period?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "payroll.view")) {
+  if (!hasPermission(actor.permissions, "luong.xem")) {
     return (
       <ForbiddenState description="Chỉ chủ studio hoặc kế toán được xem bảng lương." />
     );
@@ -51,7 +51,7 @@ export default async function PayrollPage({
   const period = params.period || currentPeriod();
   const sources=payrollSources(getDb(),actor,period);
   const rows = listPayrolls(getDb(), actor, period);
-  const canManage = hasPermission(actor.permissions, "payroll.manage");
+  const canManage = hasPermission(actor.permissions, "luong.duyet");
   const totalNet = rows.reduce((sum, row) => sum + row.net, 0);
   const locked = rows.some((row) => row.status === "approved" || row.status === "paid");
 

@@ -31,7 +31,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
       {canManage && branches.length > 0 && (
         <details className="rounded-xl border border-border bg-surface p-4">
           <summary className="cursor-pointer font-semibold">Tạo đề xuất mới</summary>
-          <div className="mt-4"><ProposalForm branches={branches} canSchedule={hasPermission(actor.permissions, "schedule.manage")} /></div>
+          <div className="mt-4"><ProposalForm branches={branches} canSchedule={hasPermission(actor.permissions, "lichchup.sua")} /></div>
         </details>
       )}
       {proposals.length === 0 && <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">Chưa có đề xuất báo giá ở chi nhánh này.</p>}

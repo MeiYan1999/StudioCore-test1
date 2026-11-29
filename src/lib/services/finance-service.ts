@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { normalizeIdempotencyKey } from "../finance/idempotency";
-import { and, asc, count, desc, eq, gte, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
   branches,
@@ -151,7 +151,7 @@ export function listTransactions(
   actor: ActorContext,
   filters: FinanceFilters,
 ): { items: TransactionView[]; total: number; page: number; pageSize: number } {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "soquy.xem");
   const scoped = scopedConditions(actor, filters.branchId);
   if (scoped.none) {
     return { items: [], total: 0, page: filters.page, pageSize: filters.pageSize };
@@ -225,7 +225,7 @@ export function getFinanceSummary(
   actor: ActorContext,
   filters: { branchId?: string; from?: string; to?: string },
 ): FinanceSummary {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "soquy.xem");
   const scoped = scopedConditions(actor, filters.branchId);
   if (scoped.none) {
     return { income: 0, expense: 0, refund: 0, net: 0, orderPayments: 0, transactionCount: 0 };
@@ -241,6 +241,7 @@ export function getFinanceSummary(
     .where(
       and(
         ...scoped.conditions,
+        ne(transactions.method, "accrual"),
         gte(transactions.occurredAt, range.start),
         lte(transactions.occurredAt, range.end),
       ),
@@ -286,7 +287,7 @@ export function createManualTransaction(
   actor: ActorContext,
   input: ManualTransactionInput,
 ): string {
-  assertPermission(actor, "finance.manage");
+  assertPermission(actor, "soquy.ghi");
   assertBranchAccess(actor, input.branchId);
   if (!TRANSACTION_TYPES.includes(input.type)) {
     throw new ValidationError("Loại giao dịch không hợp lệ.");
@@ -349,7 +350,7 @@ export function listExpenses(
   actor: ActorContext,
   filters: { branchId?: string; from?: string; to?: string },
 ): ExpenseView[] {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "soquy.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [eq(expenses.tenantId, actor.tenantId)];
@@ -390,7 +391,7 @@ export function createExpense(
     method: PaymentMethod;
   },
 ): string {
-  assertPermission(actor, "finance.manage");
+  assertPermission(actor, "soquy.ghi");
   assertBranchAccess(actor, input.branchId);
   if (!Number.isInteger(input.amount) || input.amount <= 0) {
     throw new ValidationError("Số tiền chi phải là số nguyên dương.");
@@ -457,7 +458,7 @@ export function listBudgets(
   branchName: string | null;
   period: string;
 }[] {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [eq(budgets.tenantId, actor.tenantId), eq(budgets.period, period)];
@@ -485,6 +486,7 @@ export function listBudgets(
     const spentConditions: SQL[] = [
       eq(transactions.tenantId, actor.tenantId),
       eq(transactions.type, "expense"),
+      ne(transactions.method, "accrual"),
       eq(transactions.category, row.category),
       gte(transactions.occurredAt, rangeStart),
       lte(transactions.occurredAt, rangeEnd),
@@ -575,7 +577,7 @@ export function listInvoices(
   actor: ActorContext,
   filters: { q?: string; status?: string; branchId?: string },
 ): InvoiceView[] {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [eq(invoices.tenantId, actor.tenantId)];
@@ -736,7 +738,7 @@ export function getInvoiceDetail(
   actor: ActorContext,
   invoiceId: string,
 ): InvoiceDetail {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const row = db
     .select({
       invoice: invoices,
@@ -886,7 +888,7 @@ export function listDebtors(
   buckets: Record<"0-30" | "31-60" | "61-90" | "90+", number>;
   total: number;
 } {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") {
     return { rows: [], buckets: { "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 }, total: 0 };
@@ -953,7 +955,7 @@ export function remindDebt(
   actor: ActorContext,
   orderId: string,
 ): void {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const row = db
     .select({ order: orders, customerName: customers.name })
     .from(orders)
@@ -1149,7 +1151,7 @@ export function buildVietQrForOrder(
   orderCode: string;
   provider: "manual" | "vietqr";
 } {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const order = db
     .select({ id: orders.id, code: orders.code, remaining: orders.remaining, branchId: orders.branchId })
     .from(orders)
@@ -1359,7 +1361,7 @@ export function validatePaymentWebhookOrder(
 }
 
 export function listFinanceOrderOptions(db: AppDb, actor: ActorContext) {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "soquy.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [
@@ -1399,7 +1401,7 @@ export function listFinanceOrderOptions(db: AppDb, actor: ActorContext) {
 }
 
 export function listInvoiceOrderOptions(db: AppDb, actor: ActorContext) {
-  assertPermission(actor, "finance.view");
+  assertPermission(actor, "taichinh.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [

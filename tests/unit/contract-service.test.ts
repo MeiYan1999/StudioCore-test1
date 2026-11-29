@@ -8,6 +8,7 @@ import {
 } from "@/lib/services/contract-service";
 import { createTestDb } from "../helpers/test-db";
 import type { ActorContext } from "@/lib/auth/types";
+import { AuthorizationError } from "@/lib/errors";
 
 let db: AppDb;
 const TEST_TENANT = "tenant-contract-test";
@@ -23,7 +24,7 @@ const testActor: ActorContext = {
   tenantName: "Studio Test",
   activeBranchId: TEST_BRANCH,
   role: "manager",
-  permissions: ["orders.manage", "orders.view", "schedule.manage"],
+  permissions: ["orders.manage", "orders.view", "hopdong.sua", "lichchup.sua"],
   branches: [{ id: TEST_BRANCH, name: "Chi nhánh chính" }],
 };
 
@@ -65,6 +66,20 @@ beforeAll(() => {
 });
 
 describe("Contract Service - Lên Hợp Đồng Studio & Kế Hoạch Chụp", () => {
+  it("không ghi nhận cọc khi chỉ được phép sửa hợp đồng", () => {
+    expect(() => createContractWithAppointments(db, {
+      ...testActor, permissions: ["hopdong.sua", "lichchup.sua"],
+    }, {
+      customerName: "Khách thử quyền thu cọc",
+      customerPhone: "0900000012",
+      branchId: TEST_BRANCH,
+      packageName: "Gói chụp",
+      total: 1_000_000,
+      deposit: 500_000,
+      sessions: [],
+    })).toThrow(AuthorizationError);
+  });
+
   it("tự sinh mã hợp đồng bắt đầu bằng HD00001", () => {
     const code = getNextContractCode(db, TEST_TENANT);
     expect(code).toBe("HD00001");

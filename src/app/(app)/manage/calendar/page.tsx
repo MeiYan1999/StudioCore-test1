@@ -12,7 +12,7 @@ import { BookingSheet } from "@/components/scheduling/booking-sheet";
 import { GoogleCalendarSyncDialog } from "@/components/scheduling/google-calendar-sync-dialog";
 import { GoogleCalendarLiveRefresh } from "@/components/scheduling/google-calendar-live-refresh";
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { disconnectGoogleCalendarAction } from "@/lib/actions/google-calendar-actions";
 import { getDb } from "@/lib/db/client";
@@ -39,7 +39,7 @@ import {
   type CalendarAppointment,
   type CalendarView,
 } from "@/lib/services/appointment-service";
-import { orderAssigneeOptions, listOrderOptions } from "@/lib/services/order-service";
+import { canRecordPayment, orderAssigneeOptions, listOrderOptions } from "@/lib/services/order-service";
 import { listRooms } from "@/lib/services/room-service";
 import { listServices } from "@/lib/services/catalog-service";
 import { getTenantSettings } from "@/lib/services/settings-service";
@@ -175,7 +175,7 @@ export default async function CalendarPage({
   searchParams: Promise<SearchParams>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "lichchup.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem lịch chụp." />;
   }
 
@@ -193,12 +193,13 @@ export default async function CalendarPage({
     photographerId: params.photographerId,
     roomId: params.roomId,
   });
+  const canManage = hasPermission(actor.permissions, "lichchup.sua");
+  const canCreateContract = canCreateScheduledContract(actor);
   const rooms = listRooms(getDb(), actor);
-  const assignees = orderAssigneeOptions(getDb(), actor);
-  const orders = listOrderOptions(getDb(), actor);
-  const services = listServices(getDb(), actor);
+  const assignees = orderAssigneeOptions(getDb(), actor, "lichchup.xem");
+  const orders = canManage ? listOrderOptions(getDb(), actor, "lichchup.sua") : [];
+  const services = canCreateContract && hasPermission(actor.permissions, "orders.view") ? listServices(getDb(), actor) : [];
   const tenantSettings = getTenantSettings(getDb(), actor.tenantId);
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
   const defaultBranchId = actor.activeBranchId ?? actor.branches[0]?.id ?? "";
   const feedToken = getOrCreateCalendarFeedToken(getDb(), actor.tenantId);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://studiocore.io.vn";
@@ -224,6 +225,7 @@ export default async function CalendarPage({
   };
 
   const contractModalProps = {
+    canCollectDeposit: canRecordPayment(actor),
     branches: actor.branches,
     services,
     rooms,
@@ -267,7 +269,7 @@ export default async function CalendarPage({
                 </Link>
               </Button>
             ) : null}
-            {canManage ? (
+            {canCreateContract ? (
               <ContractCreateModal
                 {...contractModalProps}
                 defaultDate={data.dateKey}
@@ -281,13 +283,14 @@ export default async function CalendarPage({
             ) : null}
             {canManage ? (
               <BookingSheet
+                canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                 orders={orders}
                 rooms={rooms}
                 assignees={assignees}
                 branches={actor.branches}
                 defaultBranchId={defaultBranchId}
                 defaultDate={data.dateKey}
-                contractModalProps={contractModalProps}
+                contractModalProps={canCreateContract ? contractModalProps : undefined}
               />
             ) : null}
           </>
@@ -435,7 +438,7 @@ export default async function CalendarPage({
               action={
                 canManage ? (
                   <div className="flex flex-wrap items-center justify-center gap-2.5">
-                    <ContractCreateModal
+                    {canCreateContract ? <ContractCreateModal
                       {...contractModalProps}
                       defaultDate={data.dateKey}
                       trigger={
@@ -444,15 +447,16 @@ export default async function CalendarPage({
                           + Thêm hợp đồng mới
                         </Button>
                       }
-                    />
+                    /> : null}
                     <BookingSheet
+                      canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                       orders={orders}
                       rooms={rooms}
                       assignees={assignees}
                       branches={actor.branches}
                       defaultBranchId={defaultBranchId}
                       defaultDate={data.dateKey}
-                      contractModalProps={contractModalProps}
+                      contractModalProps={canCreateContract ? contractModalProps : undefined}
                       trigger={
                         <Button size="sm" variant="outline">
                           <CalendarPlus className="mr-1.5 h-4 w-4" />
@@ -468,7 +472,7 @@ export default async function CalendarPage({
             <>
               {canManage ? (
                 <div className="pt-2 flex items-center gap-2">
-                  <ContractCreateModal
+                  {canCreateContract ? <ContractCreateModal
                     {...contractModalProps}
                     defaultDate={data.dateKey}
                     trigger={
@@ -477,15 +481,16 @@ export default async function CalendarPage({
                         + Thêm hợp đồng ngày này
                       </Button>
                     }
-                  />
+                  /> : null}
                   <BookingSheet
+                    canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                     orders={orders}
                     rooms={rooms}
                     assignees={assignees}
                     branches={actor.branches}
                     defaultBranchId={defaultBranchId}
                     defaultDate={data.dateKey}
-                    contractModalProps={contractModalProps}
+                    contractModalProps={canCreateContract ? contractModalProps : undefined}
                     trigger={
                       <Button variant="outline" size="sm" className="gap-1.5">
                         <CalendarPlus className="h-4 w-4" />
@@ -516,7 +521,7 @@ export default async function CalendarPage({
                       <span className="font-medium">{day.weekdayLabel}</span>
                       <span className="tabular-nums">{day.label.slice(0, 5)}</span>
                     </div>
-                    {canManage ? (
+                    {canCreateContract ? (
                       <ContractCreateModal
                         {...contractModalProps}
                         defaultDate={day.dateKey}
@@ -539,7 +544,7 @@ export default async function CalendarPage({
                     {day.appointments.length === 0 ? (
                       canManage ? (
                         <div className="flex flex-col gap-1.5 rounded-lg border border-dashed border-border/80 p-3 text-center">
-                          <ContractCreateModal
+                          {canCreateContract ? <ContractCreateModal
                             {...contractModalProps}
                             defaultDate={day.dateKey}
                             trigger={
@@ -551,15 +556,16 @@ export default async function CalendarPage({
                                 <span>+ Thêm hợp đồng</span>
                               </button>
                             }
-                          />
+                          /> : null}
                           <BookingSheet
+                            canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                             orders={orders}
                             rooms={rooms}
                             assignees={assignees}
                             branches={actor.branches}
                             defaultBranchId={defaultBranchId}
                             defaultDate={day.dateKey}
-                            contractModalProps={contractModalProps}
+                            contractModalProps={canCreateContract ? contractModalProps : undefined}
                             trigger={
                               <button
                                 type="button"
@@ -579,7 +585,7 @@ export default async function CalendarPage({
                 </div>
                 {canManage && day.appointments.length > 0 ? (
                   <div className="pt-2 flex items-center gap-1">
-                    <ContractCreateModal
+                    {canCreateContract ? <ContractCreateModal
                       {...contractModalProps}
                       defaultDate={day.dateKey}
                       trigger={
@@ -591,15 +597,16 @@ export default async function CalendarPage({
                           <span>+ HĐ</span>
                         </button>
                       }
-                    />
+                    /> : null}
                     <BookingSheet
+                      canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                       orders={orders}
                       rooms={rooms}
                       assignees={assignees}
                       branches={actor.branches}
                       defaultBranchId={defaultBranchId}
                       defaultDate={day.dateKey}
-                      contractModalProps={contractModalProps}
+                      contractModalProps={canCreateContract ? contractModalProps : undefined}
                       trigger={
                         <button
                           type="button"
@@ -644,7 +651,7 @@ export default async function CalendarPage({
                   >
                     {day.dateKey.slice(8)}
                   </Link>
-                  {canManage ? (
+                  {canCreateContract ? (
                     <ContractCreateModal
                       {...contractModalProps}
                       defaultDate={day.dateKey}

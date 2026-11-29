@@ -27,11 +27,11 @@ export const metadata = { title: "Bảo trì & hoàn vốn thiết bị" };
 
 export default async function EquipmentMaintenancePage() {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "thietbi.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem bảo trì thiết bị." />;
   }
   const db = getDb();
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
+  const canManage = hasPermission(actor.permissions, "thietbi.sua");
   const overview = getMaintenanceOverview(db, actor);
 
   const ticketColumns: DataTableColumn<MaintenanceView>[] = [
@@ -138,7 +138,7 @@ export default async function EquipmentMaintenancePage() {
           canManage ? (
             <MaintenanceCreateSheet
               equipment={listEquipment(db, actor).filter((item) => item.status !== "retired")}
-              canRecordExpense={hasPermission(actor.permissions, "finance.manage")}
+              canRecordExpense={hasPermission(actor.permissions, "soquy.ghi")}
             />
           ) : null
         }

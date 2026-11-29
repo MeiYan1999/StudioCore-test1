@@ -46,7 +46,7 @@ export function listBranchOptions(actor: ActorContext): { id: string; name: stri
 }
 
 export function canUseBranchScope(actor: ActorContext): boolean {
-  return hasPermission(actor.permissions, "customers.view");
+  return hasPermission(actor.permissions, "khachhang.xem");
 }
 
 export function assertCustomerScope(actor: ActorContext): void {

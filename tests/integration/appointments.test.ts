@@ -4,7 +4,7 @@ import { authenticate } from "@/lib/auth/login-service";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
-import { appointments, notifications, wardrobeRentals } from "@/lib/db/schema";
+import { appointments, expenses, notifications, transactions, wardrobeRentals } from "@/lib/db/schema";
 import { BookingConflictError, AuthorizationError } from "@/lib/errors";
 import {
   checkInAppointment,
@@ -16,6 +16,7 @@ import {
   updateAppointment,
 } from "@/lib/services/appointment-service";
 import { listUnreturnedRentalItems } from "@/lib/services/wardrobe-service";
+import { createExpense, getFinanceSummary } from "@/lib/services/finance-service";
 import { createTestDb } from "../helpers/test-db";
 
 let db: AppDb;
@@ -79,6 +80,53 @@ const baseAppointment = {
 };
 
 describe("booking và chống trùng lịch", () => {
+  it("đồng bộ tiền công theo booking, không nhân đôi và gỡ khỏi sổ quỹ khi hủy", async () => {
+    const input = {
+      ...baseAppointment,
+      startAt: iso("2026-11-30T10:00:00+07:00"),
+      endAt: iso("2026-11-30T12:00:00+07:00"),
+      crewWages: { photographer: 350_000 },
+      idempotencyKey: crypto.randomUUID(),
+    };
+    const filters = { branchId: input.branchId, from: "2026-11-30", to: "2026-11-30" };
+    const cashBefore = getFinanceSummary(db, owner, filters);
+    const { appointmentId } = await createAppointment(db, owner, input);
+    expect(await createAppointment(db, owner, input)).toEqual({ appointmentId, created: false });
+    const ledger = () => db.select().from(transactions).where(and(
+      eq(transactions.tenantId, owner.tenantId), eq(transactions.reference, appointmentId),
+    )).all();
+    expect(ledger()).toMatchObject([{ type: "expense", amount: 350_000, staffId: input.photographerId }]);
+    const transactionId = ledger()[0].id;
+    const expense = () => db.select().from(expenses).where(eq(expenses.transactionId, transactionId)).get();
+    expect(expense()?.amount).toBe(350_000);
+
+    await expect(updateAppointment(db, {
+      ...owner,
+      permissions: owner.permissions.filter((permission) => permission !== "luong.caidat"),
+    }, appointmentId, input)).rejects.toBeInstanceOf(AuthorizationError);
+    const startAt = iso("2026-11-30T13:00:00+07:00");
+    await updateAppointment(db, owner, appointmentId, {
+      ...input, startAt, endAt: iso("2026-11-30T15:00:00+07:00"), crewWages: { photographer: 450_000 },
+    });
+    expect(ledger()).toMatchObject([{ id: transactionId, amount: 450_000, occurredAt: new Date(startAt) }]);
+    expect(expense()?.amount).toBe(450_000);
+    expect(getFinanceSummary(db, owner, filters)).toEqual(cashBefore);
+    createExpense(db, owner, {
+      branchId: input.branchId,
+      category: "salary",
+      amount: 450_000,
+      vendor: "",
+      description: "Thanh toán tiền công",
+      occurredAt: "2026-11-30T16:00",
+      method: "cash",
+    });
+    expect(getFinanceSummary(db, owner, filters).expense - cashBefore.expense).toBe(450_000);
+
+    cancelAppointment(db, owner, appointmentId, "Hủy kiểm thử");
+    expect(ledger()).toEqual([]);
+    expect(expense()).toBeUndefined();
+  });
+
   it("hai request đồng thời cùng slot: một thành công, một bị chặn", async () => {
     const results = await Promise.allSettled([
       createAppointment(db, owner, { ...baseAppointment, idempotencyKey: crypto.randomUUID() }),

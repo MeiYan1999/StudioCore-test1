@@ -13,13 +13,13 @@ import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
 import { OrderCreateSheet } from "@/components/orders/order-create-sheet";
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { ORDER_STATUSES, ORDER_STATUS_META, isOrderStatus } from "@/lib/orders/status";
 import { listCatalogOptions, listServices } from "@/lib/services/catalog-service";
 import { listCustomerOptions } from "@/lib/services/customer-service";
-import { listOrders, orderAssigneeOptions, type OrderListItem } from "@/lib/services/order-service";
+import { canRecordPayment, listOrders, orderAssigneeOptions, type OrderListItem } from "@/lib/services/order-service";
 import { listRooms } from "@/lib/services/room-service";
 import { getTenantSettings } from "@/lib/services/settings-service";
 
@@ -77,7 +77,7 @@ export default async function OrdersPage({
   const defaultBranchId = actor.activeBranchId ?? actor.branches[0]?.id ?? "";
 
   const services = listServices(getDb(), actor);
-  const rooms = listRooms(getDb(), actor);
+  const rooms = hasPermission(actor.permissions, "lichchup.xem") ? listRooms(getDb(), actor) : [];
   const tenantSettings = getTenantSettings(getDb(), actor.tenantId);
   const studioBankConfig = {
     bankBin: tenantSettings["payment.bankBin"] || "970422",
@@ -86,8 +86,9 @@ export default async function OrdersPage({
     accountName: tenantSettings["payment.bankAccountName"] || actor.tenantName,
   };
 
-  const createContractModal = canManage ? (
+  const createContractModal = canCreateScheduledContract(actor) ? (
     <ContractCreateModal
+      canCollectDeposit={canRecordPayment(actor)}
       branches={actor.branches}
       services={services}
       rooms={rooms}

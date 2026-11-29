@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { looksLikeDerivativeKey, resolveFileAccess } from "@/lib/storage/file-access";
 
-const staffA = { tenantId: "tenant-a", permissions: ["albums.view"] as never };
-const staffB = { tenantId: "tenant-b", permissions: ["albums.view"] as never };
+const staffA = { tenantId: "tenant-a", permissions: ["album.xem"] as never };
+const staffB = { tenantId: "tenant-b", permissions: ["album.xem"] as never };
 const platformAdmin = { tenantId: "platform", permissions: ["tenants.manage"] as never };
 const original = "tenant-a/album-1/upload-1a2b3c4d-anh.webp";
 

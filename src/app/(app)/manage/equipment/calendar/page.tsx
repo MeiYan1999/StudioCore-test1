@@ -37,7 +37,7 @@ export default async function EquipmentRentalCalendarPage({
   searchParams: Promise<{ from?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "thietbi.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem lịch thuê thiết bị." />;
   }
   const params = await searchParams;

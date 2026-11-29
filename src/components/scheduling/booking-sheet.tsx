@@ -52,6 +52,7 @@ export function BookingSheet({
   defaultBranchId,
   defaultDate,
   appointment,
+  canSetCrewWages = false,
   contractModalProps,
   trigger,
 }: {
@@ -66,6 +67,7 @@ export function BookingSheet({
   defaultBranchId: string;
   defaultDate: string;
   appointment?: AppointmentDetail;
+  canSetCrewWages?: boolean;
   contractModalProps?: {
     branches: { id: string; name: string }[];
     services?: ServiceItem[];
@@ -77,6 +79,7 @@ export function BookingSheet({
     };
     defaultBranchId?: string;
     studioBankConfig?: StudioBankConfig;
+    canCollectDeposit: boolean;
   };
   trigger?: React.ReactNode;
 }) {
@@ -388,6 +391,38 @@ export function BookingSheet({
                 ))}
               </Select>
             </div>
+            {canSetCrewWages && (
+              <fieldset className="grid gap-3 rounded-lg border border-border p-3 sm:col-span-2 sm:grid-cols-3">
+                <legend className="px-1 text-sm font-medium">Tiền công ê-kíp (₫)</legend>
+                {([
+                  ["photographer", "Chụp ảnh", photographerId],
+                  ["editor", "Hậu kỳ", editorId],
+                  ["makeup", "Trang điểm", makeupId],
+                ] as const).map(([role, label, staffId]) => {
+                  const field = `${role}Wage`;
+                  const previous = appointment?.crew?.find((member) => member.role === role && member.staffId === staffId);
+                  return (
+                    <label key={role} className="block text-sm">
+                      {label}
+                      <Input
+                        key={staffId}
+                        name={field}
+                        type="number"
+                        min={0}
+                        step={1}
+                        disabled={!staffId}
+                        defaultValue={state.status === "error" ? state.values?.[field] ?? previous?.wage : previous?.wage}
+                        placeholder="0"
+                        className="mt-1.5"
+                      />
+                    </label>
+                  );
+                })}
+                <p className="text-xs text-muted-foreground sm:col-span-3">
+                  Khoản này tự ghi vào Sổ quỹ theo ngày chụp, chưa xác nhận đã thanh toán.
+                </p>
+              </fieldset>
+            )}
             <div className="sm:col-span-2">
               <Label htmlFor="booking-notes">Ghi chú</Label>
               <textarea

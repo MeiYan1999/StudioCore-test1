@@ -36,7 +36,7 @@ export default async function EquipmentPage({
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "thietbi.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem thiết bị." />;
   }
 
@@ -45,7 +45,7 @@ export default async function EquipmentPage({
     q: params.q,
     status: params.status,
   });
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
+  const canManage = hasPermission(actor.permissions, "thietbi.sua");
 
   const columns: DataTableColumn<EquipmentItem>[] = [
     {

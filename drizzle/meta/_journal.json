@@ -183,6 +183,13 @@
       "when": 1795973470517,
       "tag": "0025_rental_house",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1795974571286,
+      "tag": "0026_booking_crew_payroll",
+      "breakpoints": true
     }
   ]
 }

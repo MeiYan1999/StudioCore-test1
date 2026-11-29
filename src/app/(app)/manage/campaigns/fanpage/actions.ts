@@ -17,7 +17,7 @@ export async function marketingForm(form: FormData) {
   const path = "/manage/campaigns/fanpage";
   let message = "Đã lưu.";
   try {
-    assertPermission(actor, "customers.manage");
+    assertPermission(actor, "khachhang.sua");
     switch (value("action")) {
       case "draft": {
         const drafts = value("batch").split(/\r?\n/).filter(Boolean).map(line => {

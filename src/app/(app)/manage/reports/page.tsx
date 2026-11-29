@@ -70,7 +70,7 @@ export default async function ReportsPage({
   searchParams: Promise<{ from?: string; to?: string; branchId?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "reports.view")) {
+  if (!hasPermission(actor.permissions, "reports.view") || !hasPermission(actor.permissions, "taichinh.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem báo cáo." />;
   }
   const params = await searchParams;

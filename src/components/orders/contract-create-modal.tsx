@@ -144,6 +144,7 @@ export function ContractCreateModal({
   defaultDate,
   defaultTime = "09:00",
   studioBankConfig,
+  canCollectDeposit,
   trigger,
   onSuccess,
 }: {
@@ -159,6 +160,7 @@ export function ContractCreateModal({
   defaultDate?: string;
   defaultTime?: string;
   studioBankConfig?: StudioBankConfig;
+  canCollectDeposit: boolean;
   trigger?: React.ReactNode;
   onSuccess?: (orderId: string) => void;
 }) {
@@ -186,7 +188,7 @@ export function ContractCreateModal({
   const [surcharge, setSurcharge] = useState<number>(0);
   const [surchargeNote, setSurchargeNote] = useState("");
   const [total, setTotal] = useState<number>(5000000);
-  const [deposit, setDeposit] = useState<number>(500000);
+  const [deposit, setDeposit] = useState<number>(canCollectDeposit ? 500000 : 0);
   const [depositMethod, setDepositMethod] = useState<
     "bank_transfer" | "cash" | "vietqr"
   >("bank_transfer");
@@ -340,7 +342,7 @@ export function ContractCreateModal({
     formData.set("surcharge", String(surcharge));
     formData.set("surchargeNote", surchargeNote);
     formData.set("total", String(total));
-    formData.set("deposit", String(deposit));
+    formData.set("deposit", String(canCollectDeposit ? deposit : 0));
     formData.set("depositMethod", depositMethod);
     formData.set("notes", notes);
     formData.set("sessions", JSON.stringify(sessions));
@@ -635,7 +637,7 @@ export function ContractCreateModal({
                   </div>
 
                   {/* Tiền cọc đợt 1 */}
-                  <div>
+                  {canCollectDeposit ? <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-xs font-semibold text-foreground">
                         Tiền cọc đợt 1 (đ)
@@ -658,7 +660,7 @@ export function ContractCreateModal({
                         đ
                       </span>
                     </div>
-                  </div>
+                  </div> : null}
                 </div>
               </section>
 
@@ -925,7 +927,7 @@ export function ContractCreateModal({
                   />
                 </div>
 
-                <div>
+                {canCollectDeposit ? <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-xs font-semibold text-foreground">
                       Hình thức thu cọc đợt 1:
@@ -980,7 +982,7 @@ export function ContractCreateModal({
                       VietQR Tự Động
                     </button>
                   </div>
-                </div>
+                </div> : null}
               </section>
 
               {/* Modal Footer */}

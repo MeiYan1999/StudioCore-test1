@@ -46,7 +46,7 @@ export function listActivityLogs(
   actor: ActorContext,
   filters: AuditFilters,
 ): { items: AuditView[]; total: number; page: number; pageSize: number } {
-  assertPermission(actor, "audit.view");
+  assertPermission(actor, "nhatky.xem");
   const conditions: SQL[] = [eq(activityLogs.tenantId, actor.tenantId), ...auditBranchConditions(actor)];
   if (filters.action) conditions.push(eq(activityLogs.action, filters.action));
   if (filters.entity) conditions.push(eq(activityLogs.entity, filters.entity));
@@ -89,7 +89,7 @@ export function listActivityLogs(
 }
 
 export function listAuditActions(db: AppDb, actor: ActorContext): string[] {
-  assertPermission(actor, "audit.view");
+  assertPermission(actor, "nhatky.xem");
   return db
     .selectDistinct({ action: activityLogs.action })
     .from(activityLogs)

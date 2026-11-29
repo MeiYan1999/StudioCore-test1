@@ -109,12 +109,18 @@ function StatusForm({
 export function AlbumStatusActions({
   albumId,
   status,
+  canEdit,
+  canArchive,
 }: {
   albumId: string;
   status: string;
+  canEdit: boolean;
+  canArchive: boolean;
 }) {
   const current = status as AlbumStatus;
-  const targets = ALBUM_STATUS_TRANSITIONS[current] ?? [];
+  const targets = (ALBUM_STATUS_TRANSITIONS[current] ?? []).filter(
+    (target) => target === "archived" ? canArchive : canEdit,
+  );
   if (targets.length === 0) {
     return (
       <span className="text-xs text-muted-foreground">

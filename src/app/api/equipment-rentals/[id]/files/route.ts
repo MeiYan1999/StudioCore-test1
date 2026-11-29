@@ -48,7 +48,7 @@ export async function POST(
   try {
     assertSameOrigin(request);
     // Reject before the body is parsed into memory.
-    assertPermission(actor, "schedule.manage");
+    assertPermission(actor, "thietbi.sua");
     if (Number(request.headers.get("content-length") ?? 0) > 9 * 1024 * 1024) {
       throw new ValidationError("Ảnh vượt quá 8MB.");
     }

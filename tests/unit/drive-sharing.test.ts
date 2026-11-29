@@ -106,7 +106,7 @@ describe("Đồng bộ quyền chia sẻ Google Drive theo link album", () => {
       activeBranchId: first.branchId,
       readOnly: false,
       canChangePassword: false,
-      permissions: ["albums.manage", "albums.view"],
+      permissions: ["album.sua", "album.xoa", "album.xem"],
     };
   });
 

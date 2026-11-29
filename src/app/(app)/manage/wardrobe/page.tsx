@@ -34,7 +34,7 @@ export default async function WardrobePage({
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "lichchup.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem kho trang phục." />;
   }
 
@@ -43,7 +43,7 @@ export default async function WardrobePage({
     q: params.q,
     status: params.status,
   });
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
+  const canManage = hasPermission(actor.permissions, "lichchup.sua");
 
   const columns: DataTableColumn<WardrobeItemView>[] = [
     {

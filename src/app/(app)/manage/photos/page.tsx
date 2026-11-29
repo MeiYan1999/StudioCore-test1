@@ -61,7 +61,7 @@ export default async function AlbumsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "albums.view")) {
+  if (!hasPermission(actor.permissions, "album.xem")) {
     return (
       <ForbiddenState description="Vai trò của bạn không có quyền xem album ảnh." />
     );
@@ -77,7 +77,7 @@ export default async function AlbumsPage({
     page,
     pageSize: 20,
   });
-  const canManage = hasPermission(actor.permissions, "albums.manage");
+  const canManage = hasPermission(actor.permissions, "album.tao");
   const customers = listAlbumCustomerOptions(getDb(), actor);
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
 

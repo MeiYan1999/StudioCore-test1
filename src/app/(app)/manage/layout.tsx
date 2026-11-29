@@ -36,7 +36,7 @@ export default async function ManageLayout({
     });
   }
 
-  if (hasPermission(actor.permissions, "customers.view")) {
+  if (hasPermission(actor.permissions, "khachhang.xem")) {
     groups.push({
       label: "Kinh doanh",
       items: [
@@ -64,7 +64,7 @@ export default async function ManageLayout({
     }
   }
 
-  if (hasPermission(actor.permissions, "schedule.view")) {
+  if (hasPermission(actor.permissions, "lichchup.xem")) {
     groups.push({
       label: "Sản xuất",
       items: [
@@ -72,7 +72,7 @@ export default async function ManageLayout({
         ...(businessMode !== "rental"
           ? [{ href: "/crm/hau-ky", label: "Hậu kỳ", icon: "tasks" as const }]
           : []),
-        ...(hasPermission(actor.permissions, "schedule.manage")
+        ...(hasPermission(actor.permissions, "lichchup.sua")
           ? [
               {
                 href: "/manage/settings/rooms",
@@ -88,7 +88,6 @@ export default async function ManageLayout({
       label: "Vận hành",
       items: [
         { href: "/manage/wardrobe", label: "Kho trang phục", icon: "wardrobe" },
-        { href: "/manage/equipment", label: "Thiết bị", icon: "equipment" },
       ],
     });
   }
@@ -118,34 +117,26 @@ export default async function ManageLayout({
     });
   }
 
-  if (hasPermission(actor.permissions, "finance.view")) {
-    groups.push({
-      label: "Tài chính",
-      items: [
-        { href: "/manage/finance", label: "Sổ quỹ", icon: "finance" },
-        { href: "/manage/finance/invoices", label: "Hóa đơn", icon: "invoices" },
-        { href: "/manage/finance/debts", label: "Công nợ", icon: "debts" },
-        {
-          href: "/manage/finance/commissions",
-          label: "Hoa hồng",
-          icon: "commissions",
-        },
-        ...(hasPermission(actor.permissions, "payroll.view")
-          ? [{ href: "/manage/payroll", label: "Bảng lương", icon: "payroll" as const }]
-          : []),
-        ...(hasPermission(actor.permissions, "reports.view")
-          ? [{ href: "/manage/reports", label: "Báo cáo", icon: "reports" as const }]
-          : []),
-      ],
-    });
-  } else if (hasPermission(actor.permissions, "payroll.view")) {
-    groups.push({
-      label: "Tài chính",
-      items: [{ href: "/manage/payroll", label: "Bảng lương", icon: "payroll" }],
-    });
-  }
+  const financeItems: NavItem[] = [];
+  if (hasPermission(actor.permissions, "soquy.xem")) financeItems.push(
+    { href: "/crm/so-quy", label: "Sổ quỹ", icon: "finance" },
+  );
+  if (hasPermission(actor.permissions, "taichinh.xem")) financeItems.push(
+    { href: "/manage/finance/invoices", label: "Hóa đơn", icon: "invoices" },
+    { href: "/manage/finance/debts", label: "Công nợ", icon: "debts" },
+  );
+  if (hasPermission(actor.permissions, "finance.view")) financeItems.push(
+    { href: "/manage/finance/commissions", label: "Hoa hồng", icon: "commissions" },
+  );
+  if (hasPermission(actor.permissions, "luong.xem")) financeItems.push(
+    { href: "/manage/payroll", label: "Bảng lương", icon: "payroll" },
+  );
+  if (hasPermission(actor.permissions, "reports.view") && hasPermission(actor.permissions, "taichinh.xem")) financeItems.push(
+    { href: "/manage/reports", label: "Báo cáo", icon: "reports" },
+  );
+  if (financeItems.length) groups.push({ label: "Tài chính", items: financeItems });
 
-  if (hasPermission(actor.permissions, "albums.view")) {
+  if (hasPermission(actor.permissions, "album.xem")) {
     let productionGroup = groups.find((group) => group.label === "Sản xuất");
     if (!productionGroup) {
       productionGroup = { label: "Sản xuất", items: [] };
@@ -158,34 +149,36 @@ export default async function ManageLayout({
     );
   }
 
-  if (
-    (businessMode === "rental" || businessMode === "studio_rental") &&
-    hasPermission(actor.permissions, "schedule.view")
-  ) {
+  if (hasPermission(actor.permissions, "thietbi.xem")) {
     const rentalItems: NavItem[] = [
-      {
+      { href: "/manage/equipment", label: "Thiết bị", icon: "equipment" },
+    ];
+    if (businessMode === "rental" || businessMode === "studio_rental") {
+      rentalItems.push({
         href: "/manage/equipment/rentals",
         label: "Đơn thuê thiết bị",
         icon: "rentals",
-      },
-    ];
-    if (businessMode === "rental") {
+      });
+    }
+    if (businessMode === "rental" && hasPermission(actor.permissions, "lichchup.xem")) {
       rentalItems.push({
         href: "/manage/wardrobe/rentals",
         label: "Phiếu thuê trang phục",
         icon: "rentals",
       });
     }
-    groups.find((group) => group.label === "Vận hành")?.items.push(...rentalItems);
+    const group = groups.find((group) => group.label === "Vận hành");
+    if (group) group.items.push(...rentalItems);
+    else groups.push({ label: "Vận hành", items: rentalItems });
   }
 
-  if (businessMode === "makeup" && hasPermission(actor.permissions, "schedule.view")) {
+  if (businessMode === "makeup" && hasPermission(actor.permissions, "lichchup.xem")) {
     groups
       .find((group) => group.label === "Sản xuất")
       ?.items.push({ href: "/manage/makeup-jobs", label: "Job makeup", icon: "tasks" });
   }
 
-  if (hasPermission(actor.permissions, "settings.manage")) {
+  if (hasPermission(actor.permissions, "website.sua")) {
     groups.push({
       label: "Website & tăng trưởng",
       items: [
@@ -201,10 +194,17 @@ export default async function ManageLayout({
   const canManageSettings =
     hasPermission(actor.permissions, "settings.manage") ||
     hasPermission(actor.permissions, "settings.view");
-  const canViewAudit = hasPermission(actor.permissions, "audit.view");
+  const canViewAudit = hasPermission(actor.permissions, "nhatky.xem");
+  const canManageRoles = hasPermission(actor.permissions, "vaitro.quanly");
+  const canManageStaff = hasPermission(actor.permissions, "nhansu.quanly");
+  const canEditStudio = hasPermission(actor.permissions, "caidat.sua");
 
-  if (canManageSettings || canViewAudit) {
+  if (canManageSettings || canViewAudit || canManageRoles || canManageStaff || canEditStudio) {
     const systemItems: NavItem[] = [];
+
+    if (canManageRoles) systemItems.push({ href: "/manage/settings/roles", label: "Vai trò & quyền", icon: "settings" });
+    if (canManageStaff) systemItems.push({ href: "/manage/settings/users", label: "Tài khoản nhân sự", icon: "staff" });
+    if (canEditStudio && !canManageSettings) systemItems.push({ href: "/manage/settings/studio", label: "Thông tin Studio", icon: "settings" });
 
     if (canViewAudit) {
       systemItems.push({

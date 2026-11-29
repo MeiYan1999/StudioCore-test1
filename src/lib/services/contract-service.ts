@@ -11,8 +11,9 @@ import {
 } from "../db/schema";
 import type { ActorContext } from "../auth/types";
 import { assertBranchAccess, assertPermission } from "../auth/permissions";
-import { ValidationError } from "../errors";
+import { AuthorizationError, ValidationError } from "../errors";
 import { assertRoom, findConflict, getStaffForBranch } from "./appointment-service";
+import { canRecordPayment } from "./order-service";
 import { writeAudit } from "../audit";
 import { parseVietnamDateTimeLocal } from "../utils";
 import { normalizeVietnamesePhone } from "../utils/phone";
@@ -73,7 +74,7 @@ export function createContractWithAppointments(
   actor: ActorContext,
   input: ContractCreateInput,
 ): { orderId: string; code: string; customerId: string; appointmentIds: string[] } {
-  assertPermission(actor, "orders.manage");
+  assertPermission(actor, "hopdong.sua");
   assertBranchAccess(actor, input.branchId);
 
   const customerName = input.customerName.trim();
@@ -88,7 +89,13 @@ export function createContractWithAppointments(
   const total = Math.max(0, Math.floor(input.total || 0));
   const surcharge = Math.max(0, Math.floor(input.surcharge || 0));
   const deposit = Math.min(total, Math.max(0, Math.floor(input.deposit || 0)));
+  if (deposit > 0 && !canRecordPayment(actor)) {
+    throw new AuthorizationError("Bạn không có quyền ghi nhận thanh toán.");
+  }
   const depositMethod = input.depositMethod || "bank_transfer";
+  if (!["bank_transfer", "cash", "vietqr", "card"].includes(depositMethod)) {
+    throw new ValidationError("Phương thức thanh toán cọc không hợp lệ.");
+  }
   const mappedMethod = depositMethod === "vietqr" ? "bank_transfer" : depositMethod;
 
   const now = new Date();
@@ -156,7 +163,7 @@ export function createContractWithAppointments(
 
     // 2. Prepare shoot sessions & scheduling
     const validSessions = input.sessions || [];
-    if (validSessions.length) assertPermission(actor, "schedule.manage");
+    if (validSessions.length) assertPermission(actor, "lichchup.sua");
     if (input.serviceId && !tx.select({ id: services.id }).from(services).where(and(eq(services.id, input.serviceId),
       eq(services.tenantId, actor.tenantId), eq(services.branchId, input.branchId), eq(services.active, true))).get()) {
       throw new ValidationError("Dịch vụ không thuộc chi nhánh hoặc đã ngừng kinh doanh.");

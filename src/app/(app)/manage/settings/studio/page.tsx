@@ -15,7 +15,7 @@ export const metadata = { title: "Cài đặt studio" };
 
 export default async function StudioSettingsPage() {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "settings.manage")) {
+  if (!hasPermission(actor.permissions, "caidat.sua")) {
     return <ForbiddenState description="Chỉ chủ studio được sửa cấu hình studio." />;
   }
   const settings = getTenantSettings(getDb(), actor.tenantId);

@@ -20,7 +20,7 @@ function studioPage(db: AppDb, actor: ActorContext, pageId: string) {
 }
 
 export function draftPosts(db: AppDb, actor: ActorContext, pageId: string, drafts: { content: string; publishAt: Date }[]) {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   studioPage(db, actor, pageId);
   const rows = z.array(z.object({ content: z.string().trim().min(1).max(10000), publishAt: z.date() })).min(1).max(50).parse(drafts);
   db.transaction(tx => {
@@ -153,7 +153,7 @@ export async function resolveAssistantReply(db:AppDb,tenantId:string,content:str
 }
 
 export async function writePostDraft(db:AppDb,actor:ActorContext,pageId:string,brief:string,publishAt:Date) {
-  assertPermission(actor,"customers.manage");
+  assertPermission(actor,"khachhang.sua");
   const page=studioPage(db,actor,pageId);
   const input=z.object({brief:z.string().trim().min(5).max(1000),publishAt:z.date().refine(d=>!Number.isNaN(d.getTime()))}).parse({brief,publishAt});
   const id=crypto.randomUUID();

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { confirmContractAction } from "@/lib/actions/order-actions";
 import { PrintButton } from "@/components/orders/print-button";
 import { SubmitButton } from "@/components/shared/submit-button";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canViewOrderRevenue, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { getOrderDetail } from "@/lib/services/order-service";
@@ -25,19 +25,19 @@ export default async function ContractPage({
   searchParams: Promise<{ confirmed?: string; error?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "orders.view")) {
+  if (!hasPermission(actor.permissions, "hopdong.xem") || !canViewOrderRevenue(actor)) {
     return <div className="p-8 text-sm">Bạn không có quyền xem hợp đồng.</div>;
   }
 
   const { id } = await params;
   const query = await searchParams;
-  const order = getOrderDetail(getDb(), actor, id);
+  const order = getOrderDetail(getDb(), actor, id, "hopdong.xem");
   if (!order) {
     notFound();
   }
 
   const settings = getTenantSettings(getDb(), actor.tenantId);
-  const canConfirm = hasPermission(actor.permissions, "orders.manage");
+  const canConfirm = hasPermission(actor.permissions, "hopdong.sua");
   const studioName = settings["studio.name"] ?? actor.tenantName;
   const studioAddress = settings["studio.address"] ?? "";
   const studioPhone = settings["studio.phone"] ?? "";

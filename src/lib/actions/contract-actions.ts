@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActorContext } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db/client";
 import {
   createContractWithAppointments,
@@ -20,7 +21,7 @@ export interface CreateContractActionResult {
 
 export async function getNextContractCodeAction(): Promise<{ code: string }> {
   const actor = await getActorContext();
-  if (!actor) {
+  if (!actor || !hasPermission(actor.permissions, "hopdong.sua")) {
     return { code: "HD00001" };
   }
   const db = getDb();

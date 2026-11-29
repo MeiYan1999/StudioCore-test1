@@ -145,7 +145,7 @@ function isMoney(value: number): boolean {
 
 function canPickCustomers(actor: ActorContext): boolean {
   return (
-    hasPermission(actor.permissions, "customers.view") &&
+    hasPermission(actor.permissions, "khachhang.xem") &&
     getBranchScope(actor).mode !== "none"
   );
 }
@@ -276,7 +276,7 @@ export function createMakeupJob(
   actor: ActorContext,
   input: MakeupJobInput,
 ): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   assertBranchAccess(actor, input.branchId);
 
   if (!isMoney(input.basePrice))
@@ -426,7 +426,7 @@ function setJobStatus(
   jobId: string,
   status: "done" | "cancelled",
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   const job = db
     .select()
     .from(makeupJobs)
@@ -478,7 +478,7 @@ export function listMakeupJobs(
   actor: ActorContext,
   filters: { q?: string; status?: string } = {},
 ): MakeupJobView[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const conditions = jobScopeConditions(actor);
   if (filters.status && filters.status in MAKEUP_JOB_STATUS_LABELS) {
     conditions.push(eq(makeupJobs.status, filters.status));
@@ -595,7 +595,7 @@ export function listMakeupFeePresets(
   db: AppDb,
   actor: ActorContext,
 ): MakeupFeePreset[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const rows = db
     .select({ label: makeupJobFees.label, amount: makeupJobFees.amount })
     .from(makeupJobFees)
@@ -634,7 +634,7 @@ export function listMakeupArtistOptions(
   db: AppDb,
   actor: ActorContext,
 ): MakeupArtistOption[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const branchIds = actor.branches.map((branch) => branch.id);
   if (branchIds.length === 0) return [];
   const rows = db

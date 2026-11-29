@@ -67,9 +67,9 @@ function loadRental(db: AppDb, actor: ActorContext, rentalId: string) {
 
 /** Identity documents are listed only for staff who may manage rentals. */
 export function listRentalFiles(db: AppDb, actor: ActorContext, rentalId: string): RentalFileView[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   loadRental(db, actor, rentalId);
-  const canSeeIdentity = hasPermission(actor.permissions, "schedule.manage");
+  const canSeeIdentity = hasPermission(actor.permissions, "thietbi.sua");
   return db
     .select({
       id: equipmentRentalFiles.id,
@@ -107,7 +107,7 @@ export async function uploadRentalFile(
   actor: ActorContext,
   input: { rentalId: string; kind: string; buffer: Buffer },
 ): Promise<string> {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   if (!(RENTAL_FILE_KINDS as readonly string[]).includes(input.kind)) {
     throw new ValidationError("Loại ảnh không hợp lệ.");
   }
@@ -186,10 +186,10 @@ export async function getRentalFile(
   actor: ActorContext,
   fileId: string,
 ): Promise<{ buffer: Buffer; contentType: string }> {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   const { file, rental } = loadFile(db, actor, fileId);
   if (isIdentityKind(file.kind)) {
-    assertPermission(actor, "schedule.manage");
+    assertPermission(actor, "thietbi.sua");
     writeAudit(db, {
       tenantId: actor.tenantId,
       actorId: actor.staffId,
@@ -213,7 +213,7 @@ export async function getRentalFile(
 }
 
 export async function deleteRentalFile(db: AppDb, actor: ActorContext, fileId: string): Promise<void> {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const { file, rental } = loadFile(db, actor, fileId);
   db.delete(equipmentRentalFiles).where(eq(equipmentRentalFiles.id, file.id)).run();
   await removeStored(file.storageKey);

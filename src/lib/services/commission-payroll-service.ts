@@ -429,7 +429,7 @@ export function listPayrolls(
   actor: ActorContext,
   period: string,
 ): PayrollView[] {
-  assertPermission(actor, "payroll.view");
+  assertPermission(actor, "luong.xem");
   return db
     .select({
       id: payrolls.id,
@@ -474,7 +474,7 @@ export function generatePayrolls(
   actor: ActorContext,
   period: string,
 ): { created: number; skipped: number } {
-  assertPermission(actor, "payroll.manage");
+  assertPermission(actor, "luong.duyet");
   const range = payrollPeriodRange(period);
   return db.transaction((tx) => {
     const locked = tx
@@ -613,7 +613,7 @@ export function updatePayroll(
   payrollId: string,
   input: { bonus: number; deduction: number },
 ): void {
-  assertPermission(actor, "payroll.manage");
+  assertPermission(actor, "luong.duyet");
   const row = db
     .select()
     .from(payrolls)
@@ -657,7 +657,7 @@ export function setPayrollStatus(
   payrollId: string,
   status: "pending" | "approved" | "paid",
 ): void {
-  assertPermission(actor, "payroll.manage");
+  assertPermission(actor, "luong.duyet");
   const row = db
     .select()
     .from(payrolls)
@@ -792,7 +792,7 @@ export function listHrStaff(db: AppDb, actor: ActorContext): HrStaffView[] {
 }
 
 export function payrollSources(db:AppDb,actor:ActorContext,period:string) {
-  assertPermission(actor,"payroll.view");
+  assertPermission(actor,"luong.xem");
   const range=payrollPeriodRange(period);
   const earned=db.select({payrollId:payrolls.id,orderId:orders.id,code:orders.code,role:commissions.role,amount:commissions.amount})
     .from(commissions).innerJoin(payrolls,eq(payrolls.id,commissions.payrollId)).innerJoin(orders,eq(orders.id,commissions.orderId))

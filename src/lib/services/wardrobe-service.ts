@@ -111,7 +111,7 @@ export function listWardrobeItems(
   actor: ActorContext,
   filters: { q?: string; status?: string; branchId?: string } = {},
 ): WardrobeItemView[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const conditions = itemScopeConditions(actor);
 
   if (filters.branchId) {
@@ -199,7 +199,7 @@ export function getWardrobeItemDetail(
   actor: ActorContext,
   itemId: string,
 ): WardrobeItemDetail | null {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const row = db
     .select({
       item: wardrobeItems,
@@ -259,7 +259,7 @@ export function createWardrobeItem(
   actor: ActorContext,
   input: WardrobeItemInput,
 ): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   assertBranchAccess(actor, input.branchId);
   if (["reserved", "rented"].includes(input.status)) {
     throw new ValidationError("Tạo phiếu giữ hoặc thuê để ghi nhận người giữ trang phục.");
@@ -321,7 +321,7 @@ export function updateWardrobeItem(
   itemId: string,
   input: WardrobeItemInput,
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   assertBranchAccess(actor, input.branchId);
   const item = db
     .select()
@@ -404,7 +404,7 @@ export async function createRental(
   actor: ActorContext,
   input: RentalInput,
 ): Promise<string> {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
 
   const item = db
     .select()
@@ -560,7 +560,7 @@ export function returnRental(
   rentalId: string,
   input: RentalReturnInput,
 ): { rentalId: string; totalFee: number } {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
 
   const row = db
     .select({
@@ -722,7 +722,7 @@ export function listRentals(
   actor: ActorContext,
   filters: { status?: string; q?: string } = {},
 ): RentalView[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
 
@@ -769,7 +769,7 @@ export function activeRentalForItem(
   actor: ActorContext,
   itemId: string,
 ): RentalView | null {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const row = db
     .select({
       rental: wardrobeRentals,
@@ -849,7 +849,7 @@ export function notifyUnreturnedRentals(
 }
 
 export function resolveReservation(db: AppDb, actor: ActorContext, id: string, release: boolean) {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   db.transaction(tx => {
     const row = tx.select().from(wardrobeRentals).where(and(eq(wardrobeRentals.id, id),
       eq(wardrobeRentals.tenantId, actor.tenantId))).get();

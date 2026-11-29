@@ -54,6 +54,7 @@ type Props = {
   devices: DriveDeviceView[];
   shares: DriveShareSummary[];
   canManage: boolean;
+  canDelete: boolean;
   siteUrl: string;
 };
 
@@ -75,7 +76,7 @@ async function copyText(text: string, message: string) {
   }
 }
 
-export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
+export function DriveManager({ devices, shares, canManage, canDelete, siteUrl }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [pairing, setPairing] = useState<{ code: string; expiresAt: number } | null>(null);
@@ -379,20 +380,22 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
                               )}
                               {share.status === "active" ? "Tạm dừng" : "Mở lại"}
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={pending}
-                              aria-label="Xóa link"
-                              onClick={() => {
-                                if (window.confirm(`Xóa link “${share.title}”? Ảnh trên máy tính không bị ảnh hưởng.`)) {
-                                  run(() => deleteDriveShareAction(share.id), "Đã xóa link.");
-                                }
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden />
-                            </Button>
                           </>
+                        ) : null}
+                        {canDelete ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={pending}
+                            aria-label="Xóa link"
+                            onClick={() => {
+                              if (window.confirm(`Xóa link “${share.title}”? Ảnh trên máy tính không bị ảnh hưởng.`)) {
+                                run(() => deleteDriveShareAction(share.id), "Đã xóa link.");
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-[var(--danger)]" aria-hidden />
+                          </Button>
                         ) : null}
                       </div>
                     </div>

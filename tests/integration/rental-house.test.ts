@@ -159,7 +159,7 @@ describe("rental house", () => {
 
     const viewer: ActorContext = {
       ...owner,
-      permissions: owner.permissions.filter((permission) => permission !== "schedule.manage"),
+      permissions: owner.permissions.filter((permission) => permission !== "thietbi.sua"),
     };
     expect(listRentalFiles(db, viewer, rental.id).map((file) => file.kind)).toEqual(["photo_out"]);
     await expect(getRentalFile(db, viewer, frontId)).rejects.toThrow();

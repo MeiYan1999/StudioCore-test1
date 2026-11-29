@@ -19,7 +19,7 @@ import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
 import { CancelOrderDialog, OrderStatusForm } from "@/components/orders/order-status";
 import { PaymentSheet } from "@/components/orders/payment-sheet";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canViewOrderRevenue, hasPermission } from "@/lib/auth/permissions";
 import { setOrderCampaignAction } from "@/lib/actions/operations-actions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -56,6 +56,8 @@ export default async function OrderDetailPage({
   searchParams: Promise<{ error?: string; statusUpdated?: string; payment?: string }>;
 }) {
   const actor = await requireActor();
+  const canPrintReceipt = canViewOrderRevenue(actor);
+  const canPrintContract = canPrintReceipt && hasPermission(actor.permissions, "hopdong.xem");
 
   if (!hasPermission(actor.permissions, "orders.view")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem đơn hàng." />;
@@ -81,14 +83,14 @@ export default async function OrderDetailPage({
     .from(tasks)
     .where(and(eq(tasks.orderId, order.id), eq(tasks.tenantId, actor.tenantId)))
     .all();
-  const linkedInvoices = hasPermission(actor.permissions, "finance.view")
+  const linkedInvoices = hasPermission(actor.permissions, "taichinh.xem")
     ? db
         .select({ id: invoices.id, invoiceNo: invoices.invoiceNo, status: invoices.status })
         .from(invoices)
         .where(and(eq(invoices.orderId, order.id), eq(invoices.tenantId, actor.tenantId)))
         .all()
     : [];
-  const linkedTransactions = hasPermission(actor.permissions, "finance.view")
+  const linkedTransactions = canViewOrderRevenue(actor) && hasPermission(actor.permissions, "soquy.xem")
     ? db
         .select({
           id: transactions.id,
@@ -136,18 +138,18 @@ export default async function OrderDetailPage({
         description={`${order.customer.name} · ${order.branchName} · Tạo ${formatDateTime(order.createdAt)}`}
         actions={
           <>
-            <Button asChild variant="outline">
+            {canPrintContract ? <Button asChild variant="outline">
               <Link href={`/manage/orders/${order.id}/contract`}>
                 <FileText className="h-4 w-4" aria-hidden="true" />
                 Hợp đồng
               </Link>
-            </Button>
-            <Button asChild variant="outline">
+            </Button> : null}
+            {canPrintReceipt ? <Button asChild variant="outline">
               <Link href={`/manage/orders/${order.id}/receipt`}>
                 <ReceiptText className="h-4 w-4" aria-hidden="true" />
                 Phiếu thu
               </Link>
-            </Button>
+            </Button> : null}
           </>
         }
       />
@@ -451,15 +453,15 @@ export default async function OrderDetailPage({
                   : "Hợp đồng chưa được xác nhận nội bộ."}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button asChild variant="outline" size="sm">
+                {canPrintContract ? <Button asChild variant="outline" size="sm">
                   <Link href={`/manage/orders/${order.id}/contract`}>
                     <Printer className="h-4 w-4" aria-hidden="true" />
                     In hợp đồng
                   </Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
+                </Button> : null}
+                {canPrintReceipt ? <Button asChild variant="outline" size="sm">
                   <Link href={`/manage/orders/${order.id}/receipt`}>In phiếu thu</Link>
-                </Button>
+                </Button> : null}
               </div>
             </CardContent>
           </Card>
@@ -515,7 +517,7 @@ export default async function OrderDetailPage({
                   </Link>
                 ) : null}
               </div>
-              {hasPermission(actor.permissions, "finance.view") ? (
+              {hasPermission(actor.permissions, "taichinh.xem") ? (
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Hóa đơn / giao dịch</p>
                   {linkedInvoices.length === 0 ? (

@@ -1,0 +1,1 @@
+ALTER TABLE `appointments` ADD `crew` text DEFAULT '[]' NOT NULL;

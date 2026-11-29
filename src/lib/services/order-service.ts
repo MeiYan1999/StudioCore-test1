@@ -33,6 +33,8 @@ import type { ActorContext } from "../auth/types";
 import {
   assertBranchAccess,
   assertPermission,
+  canViewCustomerPhone,
+  canViewOrderRevenue,
   getBranchScope,
   hasPermission,
 } from "../auth/permissions";
@@ -211,7 +213,7 @@ function buildOrderConditions(actor: ActorContext, filters: OrderListFilters): S
     const search = or(
       like(orders.code, term),
       like(customers.name, term),
-      like(customers.phone, term),
+      canViewCustomerPhone(actor) ? like(customers.phone, term) : undefined,
     );
     if (search) {
       conditions.push(search);
@@ -240,6 +242,7 @@ export function listOrders(
       .where(where)
       .get()?.value ?? 0;
 
+  const canViewRevenue = canViewOrderRevenue(actor);
   const rows = db
     .select({
       id: orders.id,
@@ -264,6 +267,10 @@ export function listOrders(
     .all()
     .map((row) => ({
       ...row,
+      customerPhone: canViewCustomerPhone(actor) ? row.customerPhone : "",
+      total: canViewRevenue ? row.total : 0,
+      paid: canViewRevenue ? row.paid : 0,
+      remaining: canViewRevenue ? row.remaining : 0,
       branchName: row.branchName ?? "Không xác định",
     }));
 
@@ -290,8 +297,10 @@ export function getOrderDetail(
   db: AppDb,
   actor: ActorContext,
   orderId: string,
+  permission: "orders.view" | "hopdong.xem" = "orders.view",
 ): OrderDetail | null {
-  assertPermission(actor, "orders.view");
+  assertPermission(actor, permission);
+  const canViewRevenue = canViewOrderRevenue(actor);
 
   const row = db
     .select({
@@ -396,7 +405,7 @@ export function getOrderDetail(
     customer: {
       id: row.customer.id,
       name: row.customer.name,
-      phone: row.customer.phone,
+      phone: canViewCustomerPhone(actor) ? row.customer.phone : "",
       email: row.customer.email,
       address: row.customer.address,
       branchId: row.customer.branchId,
@@ -406,15 +415,15 @@ export function getOrderDetail(
     makeup: getAssigneeName(db, actor.tenantId, row.order.makeupId),
     scheduledAt: row.order.scheduledAt,
     location: row.order.location,
-    subtotal: row.order.subtotal,
-    surcharge: row.order.surcharge,
-    discount: row.order.discount,
-    voucherCode: row.order.voucherCode,
-    voucherDiscount: row.order.voucherDiscount,
-    total: row.order.total,
-    deposit: row.order.deposit,
-    paid: row.order.paid,
-    remaining: row.order.remaining,
+    subtotal: canViewRevenue ? row.order.subtotal : 0,
+    surcharge: canViewRevenue ? row.order.surcharge : 0,
+    discount: canViewRevenue ? row.order.discount : 0,
+    voucherCode: canViewRevenue ? row.order.voucherCode : null,
+    voucherDiscount: canViewRevenue ? row.order.voucherDiscount : 0,
+    total: canViewRevenue ? row.order.total : 0,
+    deposit: canViewRevenue ? row.order.deposit : 0,
+    paid: canViewRevenue ? row.order.paid : 0,
+    remaining: canViewRevenue ? row.order.remaining : 0,
     notes: row.order.notes,
     cancelReason: row.order.cancelReason,
     campaignId: row.order.campaignId,
@@ -425,8 +434,8 @@ export function getOrderDetail(
     updatedAt: row.order.updatedAt,
     scheduleOverdue,
     upcoming,
-    items: itemRows,
-    payments: paymentRows,
+    items: canViewRevenue ? itemRows : itemRows.map((item) => ({ ...item, unitPrice: 0, total: 0 })),
+    payments: canViewRevenue ? paymentRows : [],
     history: historyRows,
   };
 }
@@ -1163,7 +1172,7 @@ export function confirmOrderContract(
   actor: ActorContext,
   orderId: string,
 ): void {
-  assertPermission(actor, "orders.manage");
+  assertPermission(actor, "hopdong.sua");
 
   const order = db
     .select({ id: orders.id, contractConfirmedAt: orders.contractConfirmedAt })
@@ -1220,8 +1229,10 @@ export type OrderOption = {
   branchId: string;
 };
 
-export function listOrderOptions(db: AppDb, actor: ActorContext): OrderOption[] {
-  assertPermission(actor, "orders.view");
+export function listOrderOptions(
+  db: AppDb, actor: ActorContext, permission: "orders.view" | "lichchup.sua" = "orders.view",
+): OrderOption[] {
+  assertPermission(actor, permission);
   const scope = getBranchScope(actor);
   if (scope.mode === "none") {
     return [];
@@ -1252,12 +1263,13 @@ export function listOrderOptions(db: AppDb, actor: ActorContext): OrderOption[] 
 export function orderAssigneeOptions(
   db: AppDb,
   actor: ActorContext,
+  permission: "orders.view" | "lichchup.xem" | "lichchup.sua" = "orders.view",
 ): {
   photographers: AssigneeOption[];
   editors: AssigneeOption[];
   makeup: AssigneeOption[];
 } {
-  assertPermission(actor, "orders.view");
+  assertPermission(actor, permission);
   const allowedBranchIds = actor.branches.map((branch) => branch.id);
   if (allowedBranchIds.length === 0) {
     return { photographers: [], editors: [], makeup: [] };

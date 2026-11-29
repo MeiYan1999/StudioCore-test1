@@ -46,7 +46,7 @@ type Connection = typeof googleCalendarConnections.$inferSelect;
 
 export function canManageGoogleCalendar(actor: ActorContext | null): actor is ActorContext {
   return !!actor && actor.role === "owner" && !(actor.readOnly || actor.planLapsed) &&
-    hasPermission(actor.permissions, "schedule.manage") && hasPermission(actor.permissions, "schedule.view");
+    hasPermission(actor.permissions, "lichchup.sua") && hasPermission(actor.permissions, "lichchup.xem");
 }
 
 export function getGoogleCalendarConnection(db: AppDb, tenantId: string) {
@@ -59,7 +59,7 @@ export function canViewGoogleCalendar(
   connection: Pick<Connection, "tenantId" | "branchId">,
   filterBranchId: string | null,
 ) {
-  if (actor.tenantId !== connection.tenantId || !hasPermission(actor.permissions, "schedule.view") ||
+  if (actor.tenantId !== connection.tenantId || !hasPermission(actor.permissions, "lichchup.xem") ||
     !actor.branches.some(({ id }) => id === connection.branchId)) return false;
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return false;

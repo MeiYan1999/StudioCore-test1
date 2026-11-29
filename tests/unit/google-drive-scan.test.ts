@@ -29,7 +29,7 @@ describe("Google Drive Public & Connected Folder Scan", () => {
     activeBranchId: "branch-demo-q1",
     readOnly: false,
     canChangePassword: false,
-    permissions: ["albums.manage", "albums.view"],
+    permissions: ["album.tao", "album.dongbo", "album.xem"],
   };
 
   beforeEach(() => {

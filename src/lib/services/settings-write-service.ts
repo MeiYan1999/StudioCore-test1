@@ -69,7 +69,7 @@ export function saveStudioSettings(
   actor: ActorContext,
   input: StudioSettingsInput,
 ): void {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "caidat.sua");
   if (!input.name.trim()) throw new ValidationError("Tên studio là bắt buộc.");
   if (input.bankBin && !/^\d{6}$/.test(input.bankBin)) {
     throw new ValidationError("Bank BIN phải gồm 6 chữ số.");

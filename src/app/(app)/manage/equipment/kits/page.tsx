@@ -22,11 +22,11 @@ export const metadata = { title: "Combo Kit" };
 
 export default async function EquipmentKitsPage() {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "thietbi.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem combo thiết bị." />;
   }
   const db = getDb();
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
+  const canManage = hasPermission(actor.permissions, "thietbi.sua");
   const columns: DataTableColumn<EquipmentBundleView>[] = [
     {
       key: "name",

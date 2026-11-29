@@ -76,7 +76,7 @@ export function createMaintenance(
   actor: ActorContext,
   input: MaintenanceInput,
 ): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   if (!(input.kind in MAINTENANCE_KIND_LABELS)) {
     throw new ValidationError("Loại bảo trì không hợp lệ.");
   }
@@ -90,7 +90,7 @@ export function createMaintenance(
   if (input.recordExpense && input.cost <= 0) {
     throw new ValidationError("Nhập chi phí lớn hơn 0 để ghi vào sổ quỹ.");
   }
-  if (input.recordExpense && !hasPermission(actor.permissions, "finance.manage")) {
+  if (input.recordExpense && !hasPermission(actor.permissions, "soquy.ghi")) {
     throw new ValidationError("Bạn không có quyền ghi chi phí vào sổ quỹ.");
   }
   const item = db
@@ -155,7 +155,7 @@ export function createMaintenance(
 }
 
 export function completeMaintenance(db: AppDb, actor: ActorContext, id: string): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const ticket = db
     .select()
     .from(equipmentMaintenance)
@@ -211,7 +211,7 @@ export function completeMaintenance(db: AppDb, actor: ActorContext, id: string):
 }
 
 export function getMaintenanceOverview(db: AppDb, actor: ActorContext): MaintenanceOverview {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   const items = db
     .select()
     .from(equipment)

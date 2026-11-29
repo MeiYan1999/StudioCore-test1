@@ -39,7 +39,7 @@ export async function GET(request: Request) {
   if (!actor)
     return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
   try {
-    assertPermission(actor, "customers.view");
+    assertPermission(actor, "khachhang.xem");
     const db = getDb();
     expireHolds(db);
     const pageRows = db
@@ -355,7 +355,7 @@ export async function POST(request: Request) {
         entityId: service.id,
       });
     } else if (input.action === "reply") {
-      assertPermission(actor, "customers.manage");
+      assertPermission(actor, "khachhang.sua");
       db.insert(inboxReplies)
         .values({
           id: crypto.randomUUID(),

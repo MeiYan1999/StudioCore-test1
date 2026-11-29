@@ -104,7 +104,7 @@ function cleanTextWithNewlines(value: unknown, max: number): string {
 // ---------------------------------------------------------------- pairing
 
 export function createDrivePairingCode(db: AppDb, actor: ActorContext): { code: string; expiresAt: number } {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   const code = randomToken("scd-", 18);
   const expiresAt = Date.now() + DRIVE_PAIRING_TTL_MS;
   db.insert(drivePairingCodes)
@@ -246,7 +246,7 @@ export type DriveDeviceView = {
 };
 
 export function listDriveDevices(db: AppDb, actor: ActorContext): DriveDeviceView[] {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const rows = db
     .select()
     .from(driveDevices)
@@ -275,7 +275,7 @@ export function listDriveDevices(db: AppDb, actor: ActorContext): DriveDeviceVie
 }
 
 export function revokeDriveDevice(db: AppDb, actor: ActorContext, deviceId: string): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   const result = db
     .update(driveDevices)
     .set({ revokedAt: new Date() })
@@ -499,7 +499,7 @@ function getTenantShare(db: AppDb, actor: ActorContext, shareId: string): DriveS
 }
 
 export function updateDriveShareByActor(db: AppDb, actor: ActorContext, shareId: string, patch: DriveSharePatch): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   applySharePatch(db, getTenantShare(db, actor, shareId), patch);
   writeAudit(db, {
     tenantId: actor.tenantId,
@@ -512,7 +512,7 @@ export function updateDriveShareByActor(db: AppDb, actor: ActorContext, shareId:
 }
 
 export function deleteDriveShareByActor(db: AppDb, actor: ActorContext, shareId: string): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.xoa");
   const share = getTenantShare(db, actor, shareId);
   db.delete(driveShares).where(eq(driveShares.id, share.id)).run();
   writeAudit(db, {
@@ -578,7 +578,7 @@ export function listDriveSharesForDevice(db: AppDb, device: DriveDevice): DriveS
 }
 
 export function listDriveSharesForTenant(db: AppDb, actor: ActorContext): DriveShareSummary[] {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   return summarize(
     db,
     db
@@ -622,7 +622,7 @@ export function getDrivePicksForActor(db: AppDb, actor: ActorContext, shareId: s
 }
 
 export function getDriveShareForActor(db: AppDb, actor: ActorContext, shareId: string): DriveShareRow {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   return getTenantShare(db, actor, shareId);
 }
 

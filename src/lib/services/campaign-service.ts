@@ -48,7 +48,7 @@ export function listCampaigns(
   actor: ActorContext,
   filters: { branchId?: string; status?: string; from?: string; to?: string } = {},
 ): CampaignView[] {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [eq(campaigns.tenantId, actor.tenantId)];
@@ -119,7 +119,7 @@ export function saveCampaign(
   actor: ActorContext,
   input: CampaignInput,
 ): string {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   assertBranchAccess(actor, input.branchId);
   if (!input.name.trim()) throw new ValidationError("Tên chiến dịch là bắt buộc.");
   if (!(CAMPAIGN_SOURCES as readonly string[]).includes(input.source)) {

@@ -1,15 +1,21 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { count, eq } from "drizzle-orm";
 import JSZip from "jszip";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { authenticate } from "@/lib/auth/login-service";
-import { getActorContext } from "@/lib/auth/session";
+import { getActorContext, requireActor } from "@/lib/auth/session";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import { getDb, type AppDb } from "@/lib/db/client";
 import { albums, customers, documents, photos } from "@/lib/db/schema";
 import { createTestDb } from "../helpers/test-db";
 
-vi.mock("@/lib/auth/session", () => ({ getActorContext: vi.fn() }));
+vi.mock("@/lib/auth/session", () => ({ getActorContext: vi.fn(), requireActor: vi.fn() }));
+vi.mock("@/components/drive/drive-manager", () => ({
+  DriveManager: ({ canManage, canDelete }: { canManage: boolean; canDelete: boolean }) =>
+    createElement("div", { "data-edit": canManage, "data-delete": canDelete }),
+}));
 vi.mock("@/lib/db/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/db/client")>()),
   getDb: vi.fn(),
@@ -54,6 +60,30 @@ beforeEach(() => {
 });
 
 describe("route handler: cô lập tenant", () => {
+  it("tách quyền sửa và xóa link Drive", async () => {
+    const { default: DrivePage } = await import("@/app/(app)/manage/drive/page");
+    vi.mocked(requireActor).mockResolvedValue({ ...demoOwner, permissions: ["album.xem", "album.sua"] });
+    expect(renderToStaticMarkup(await DrivePage())).toContain('data-edit="true" data-delete="false"');
+    vi.mocked(requireActor).mockResolvedValue({ ...demoOwner, permissions: ["album.xem", "album.xoa"] });
+    expect(renderToStaticMarkup(await DrivePage())).toContain('data-edit="false" data-delete="true"');
+  });
+
+  it("không in hợp đồng hoặc phiếu thu có số tiền bị ẩn", async () => {
+    const { default: ContractPage } = await import("@/app/(print)/manage/orders/[id]/contract/page");
+    const { default: ReceiptPage } = await import("@/app/(print)/manage/orders/[id]/receipt/page");
+    vi.mocked(requireActor).mockResolvedValue({
+      ...demoOwner,
+      role: "photographer",
+      activeBranchId: "branch-demo-q1",
+      permissions: ["hopdong.xem", "orders.view"],
+    });
+    const props = idParams("order-demo-01");
+    expect(renderToStaticMarkup(await ContractPage({ ...props, searchParams: Promise.resolve({}) })))
+      .toContain("Bạn không có quyền xem hợp đồng.");
+    expect(renderToStaticMarkup(await ReceiptPage(props)))
+      .toContain("Bạn không có quyền xem phiếu thu.");
+  });
+
   it("hai studio demo là hai tenant khác nhau", () => {
     expect(otherOwner.tenantId).not.toBe(demoOwner.tenantId);
   });

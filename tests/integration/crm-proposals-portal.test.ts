@@ -179,7 +179,7 @@ describe("Hậu kỳ theo lịch chụp", () => {
     const orderId = "order-demo-01";
     expect(() => updateProduction(db, otherOwner, id, { printLab: { status: "printing" } })).toThrow(NotFoundError);
     expect(() => updateProduction(db, { ...owner, activeBranchId: "branch-demo-thu-duc" }, id, { printLab: { status: "printing" } })).toThrow(NotFoundError);
-    expect(() => updateProduction(db, { ...owner, permissions: ["schedule.manage"] }, id, { salesCommission: { paid: true } })).toThrow(AuthorizationError);
+    expect(() => updateProduction(db, { ...owner, permissions: ["lichchup.sua"] }, id, { salesCommission: { paid: true } })).toThrow(AuthorizationError);
     expect(() => updateProduction(db, owner, id, { printLab: { status: "invalid" } })).toThrow(ValidationError);
     expect(() => updateProduction(db, owner, id, { clientNotes: "unexpected" })).toThrow(ValidationError);
     setBookingPortal(db, owner, id, true);

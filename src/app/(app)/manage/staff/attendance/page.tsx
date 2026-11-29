@@ -43,7 +43,7 @@ export default async function AttendancePage({
   const rows = listAttendance(getDb(), actor, params);
   const canManage =
     hasPermission(actor.permissions, "staff.manage") ||
-    hasPermission(actor.permissions, "schedule.manage");
+    hasPermission(actor.permissions, "lichchup.sua");
   const staff = listHrStaff(getDb(), actor);
   const defaultBranchId = actor.activeBranchId ?? actor.branches[0]?.id ?? "";
 

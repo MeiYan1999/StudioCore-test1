@@ -21,6 +21,8 @@ import {
   createAppointment,
   updateAppointment,
 } from "@/lib/services/appointment-service";
+import { BOOKING_CREW_ROLES, type BookingCrewWages } from "@/lib/services/booking-crew-payroll";
+import type { BookingCrewRole } from "@/lib/db/schema";
 import { checkInEquipment, checkOutEquipment } from "@/lib/services/equipment-service";
 import { regenerateCalendarFeedToken } from "@/lib/services/ical-service";
 import { createRoom, updateRoom } from "@/lib/services/room-service";
@@ -55,8 +57,21 @@ function appointmentValues(formData: FormData): Record<string, string> {
     "endAt",
     "notes",
     "idempotencyKey",
+    "photographerWage",
+    "makeupWage",
+    "editorWage",
   ];
   return Object.fromEntries(keys.map((key) => [key, getFormString(formData, key)]));
+}
+
+function appointmentCrewWages(formData: FormData, values: Record<string, string>): BookingCrewWages | undefined {
+  const wages: BookingCrewWages = {};
+  for (const role of Object.keys(BOOKING_CREW_ROLES) as BookingCrewRole[]) {
+    const field = `${role}Wage`;
+    if (!formData.has(field)) continue;
+    wages[role] = /^\d*$/.test(values[field]) ? Number(values[field]) : NaN;
+  }
+  return Object.keys(wages).length ? wages : undefined;
 }
 
 function parseAppointmentDates(values: Record<string, string>): {
@@ -178,6 +193,7 @@ export async function createAppointmentAction(
       photographerId: parsed.data.photographerId || null,
       makeupId: parsed.data.makeupId || null,
       editorId: parsed.data.editorId || null,
+      crewWages: appointmentCrewWages(formData, values),
       startAt: dates.startAt,
       endAt: dates.endAt,
       notes: parsed.data.notes || "",
@@ -237,6 +253,7 @@ export async function updateAppointmentAction(
       photographerId: parsed.data.photographerId || null,
       makeupId: parsed.data.makeupId || null,
       editorId: parsed.data.editorId || null,
+      crewWages: appointmentCrewWages(formData, values),
       startAt: dates.startAt,
       endAt: dates.endAt,
       notes: parsed.data.notes || "",
@@ -279,6 +296,8 @@ export async function cancelAppointmentAction(formData: FormData): Promise<void>
 
   revalidatePath("/manage/calendar");
   revalidatePath(`/manage/calendar/${appointmentId}`);
+  revalidatePath("/crm/so-quy");
+  revalidatePath("/manage/finance");
   redirect(`/manage/calendar/${appointmentId}?cancelled=1`);
 }
 
@@ -370,4 +389,3 @@ export async function regenerateCalendarFeedTokenAction(): Promise<{
     return { ok: false, error: errorMessage(error) };
   }
 }
-

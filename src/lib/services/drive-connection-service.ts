@@ -4,7 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { AppDb } from "../db/client";
 import { driveConnections, settings, tenants } from "../db/schema";
 import type { ActorContext } from "../auth/types";
-import { assertPermission } from "../auth/permissions";
+import { assertPermission, hasPermission } from "../auth/permissions";
 import { AuthorizationError, ValidationError } from "../errors";
 import { writeAudit } from "../audit";
 import { getEnv } from "../env";
@@ -528,7 +528,7 @@ export async function scanGoogleDriveFolder(
   folderId: string,
   options: { recursive?: boolean; force?: boolean } = {},
 ): Promise<GoogleDriveScan> {
-  assertPermission(actor, "albums.manage");
+  if (!hasPermission(actor.permissions, "album.tao")) assertPermission(actor, "album.dongbo");
   const cacheKey = `${actor.tenantId}:${folderId}:${options.recursive !== false}`;
   const cached = scanCache.get(cacheKey);
   if (!options.force && cached && cached.expiresAt > Date.now()) {

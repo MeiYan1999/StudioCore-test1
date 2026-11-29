@@ -4,6 +4,7 @@ import { getActorFromToken } from "@/lib/auth/session-core";
 import { DEFAULT_ROLE_PERMISSIONS } from "@/lib/auth/roles";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
+import { AuthorizationError } from "@/lib/errors";
 import {
   createStaff,
   getStaffDetail,
@@ -113,6 +114,27 @@ describe("quản lý nhân sự", () => {
     expect(updated?.role).toBe("manager");
     expect(updated?.phone).toBe("0900000077");
     expect(updated?.branchIds).toEqual(["branch-demo-thu-duc"]);
+
+    const manager: ActorContext = {
+      ...owner,
+      role: "manager",
+      staffId: createdId,
+      permissions: [...DEFAULT_ROLE_PERMISSIONS.manager, "nhansu.quanly"],
+      branches: owner.branches.filter((branch) => branch.id === "branch-demo-thu-duc"),
+      activeBranchId: "branch-demo-thu-duc",
+    };
+    expect(() => updateStaff(db, manager, createdId, {
+      name: "QA Nhân Sự Cập Nhật",
+      code: "QA-001",
+      email: "qa001@studiocore.demo",
+      phone: "0900000077",
+      role: "manager",
+      pin: null,
+      password: null,
+      branchIds: ["branch-demo-thu-duc", "branch-demo-q1"],
+      active: true,
+    })).toThrow(AuthorizationError);
+    expect(getStaffDetail(db, owner, createdId)?.branchIds).toEqual(["branch-demo-thu-duc"]);
   });
 
   it("không cho hạ quyền hoặc khóa chủ studio", () => {

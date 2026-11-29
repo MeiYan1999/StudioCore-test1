@@ -25,7 +25,7 @@ import {
   staff,
 } from "../db/schema";
 import type { ActorContext } from "../auth/types";
-import { assertPermission, assertBranchAccess, getBranchScope } from "../auth/permissions";
+import { assertPermission, assertBranchAccess, canViewCustomerPhone, canViewOrderRevenue, getBranchScope } from "../auth/permissions";
 import { AuthorizationError, NotFoundError, ValidationError } from "../errors";
 import { writeAudit } from "../audit";
 import { normalizeVietnamesePhone } from "../utils/phone";
@@ -228,7 +228,7 @@ function buildCustomerConditions(
     const term = `%${filters.q.trim()}%`;
     const search = or(
       like(customers.name, term),
-      like(customers.phone, term),
+      canViewCustomerPhone(actor) ? like(customers.phone, term) : undefined,
       like(customers.email, term),
       like(customers.tags, term),
       like(customers.notes, term),
@@ -283,7 +283,7 @@ function assertOwnerInTenant(
   }
 }
 
-function customerListRow(row: {
+function customerListRow(actor: ActorContext, row: {
   customer: typeof customers.$inferSelect;
   branchName: string | null;
   ownerName: string | null;
@@ -291,7 +291,7 @@ function customerListRow(row: {
   return {
     id: row.customer.id,
     name: row.customer.name,
-    phone: row.customer.phone,
+    phone: canViewCustomerPhone(actor) ? row.customer.phone : "",
     email: row.customer.email,
     branchId: row.customer.branchId,
     branchName: row.branchName ?? "Không xác định",
@@ -315,7 +315,7 @@ export function listCustomers(
   actor: ActorContext,
   filters: CustomerFilters,
 ): { items: CustomerListItem[]; total: number; page: number; pageSize: number } {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
 
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = Math.min(5000, Math.max(1, filters.pageSize ?? 20));
@@ -341,7 +341,7 @@ export function listCustomers(
     .all();
 
   return {
-    items: rows.map(customerListRow),
+    items: rows.map((row) => customerListRow(actor, row)),
     total,
     page,
     pageSize,
@@ -353,7 +353,7 @@ export function getCustomerDetail(
   actor: ActorContext,
   customerId: string,
 ): CustomerDetail | null {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
 
   const row = db
     .select({
@@ -438,21 +438,22 @@ export function getCustomerDetail(
 
   const lastOrder = recentOrders[0];
   const orderCount = stats?.orderCount ?? 0;
-  const ltv = Number(stats?.total ?? 0);
-  const totalPaid = Number(stats?.paid ?? 0);
-  const debt = Number(stats?.remaining ?? 0);
+  const canViewRevenue = canViewOrderRevenue(actor);
+  const ltv = canViewRevenue ? Number(stats?.total ?? 0) : 0;
+  const totalPaid = canViewRevenue ? Number(stats?.paid ?? 0) : 0;
+  const debt = canViewRevenue ? Number(stats?.remaining ?? 0) : 0;
 
   return {
-    ...customerListRow(row),
+    ...customerListRow(actor, row),
     address: row.customer.address,
     birthday: row.customer.birthday,
     measurements: safeJson<Record<string, string>>(row.customer.measurements, {}),
     notes: row.customer.notes,
     interactions: interactionRows,
-    appointments: actor.permissions.includes("schedule.view") ? db.select({id:appointments.id,startAt:appointments.startAt,status:appointments.status,code:orders.code}).from(appointments)
+    appointments: actor.permissions.includes("lichchup.xem") ? db.select({id:appointments.id,startAt:appointments.startAt,status:appointments.status,code:orders.code}).from(appointments)
       .innerJoin(orders,eq(orders.id,appointments.orderId)).where(and(eq(orders.customerId,customerId),eq(orders.tenantId,actor.tenantId),eq(appointments.tenantId,actor.tenantId),scope.mode==="branch"?eq(appointments.branchId,scope.branchId):undefined))
       .orderBy(desc(appointments.startAt)).all() : [],
-    orders: recentOrders,
+    orders: canViewRevenue ? recentOrders : recentOrders.map((order) => ({ ...order, total: 0, paid: 0, remaining: 0 })),
     metrics: {
       ltv,
       totalPaid,
@@ -478,7 +479,7 @@ export function createCustomer(
   actor: ActorContext,
   input: CustomerCreateData,
 ): string {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   assertBranchAccess(actor, input.branchId);
 
   const phone = normalizeVietnamesePhone(input.phone);
@@ -540,7 +541,7 @@ export function updateCustomer(
   customerId: string,
   input: CustomerUpdateData,
 ): void {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   assertBranchAccess(actor, input.branchId);
 
   const existing = db
@@ -624,7 +625,7 @@ export function addCustomerInteraction(
     followUpAt: string;
   },
 ): void {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
 
   const customer = db
     .select({ id: customers.id })
@@ -688,7 +689,7 @@ export function customerCsvRows(
   actor: ActorContext,
   filters: CustomerFilters,
 ): CustomerListItem[] {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
   return listCustomers(db, actor, { ...filters, page: 1, pageSize: 5000 }).items;
 }
 
@@ -713,7 +714,8 @@ export function listCustomerOptions(
     .where(and(...conditions))
     .orderBy(asc(customers.name))
     .limit(500)
-    .all();
+    .all()
+    .map((row) => canViewCustomerPhone(actor) ? row : { ...row, phone: "" });
 }
 
 export function ensureBranchAccess(actor: ActorContext, branchId: string): void {

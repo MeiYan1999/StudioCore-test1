@@ -50,7 +50,7 @@ export type LeaveView = {
 function canManageHr(actor: ActorContext): boolean {
   return (
     hasPermission(actor.permissions, "staff.manage") ||
-    hasPermission(actor.permissions, "schedule.manage")
+    hasPermission(actor.permissions, "lichchup.sua")
   );
 }
 

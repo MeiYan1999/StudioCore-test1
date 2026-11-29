@@ -21,7 +21,7 @@ export default async function StaffDetailPage({
 }) {
   const actor = await requireActor();
 
-  if (!hasPermission(actor.permissions, "settings.manage")) {
+  if (!hasPermission(actor.permissions, "nhansu.quanly")) {
     return (
       <ForbiddenState description="Chỉ chủ studio có quyền cập nhật người dùng." />
     );

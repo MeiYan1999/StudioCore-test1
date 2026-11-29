@@ -42,12 +42,12 @@ function listBookings(db: AppDb, actor: ActorContext, bookingId?: string) {
 }
 
 export function listProductionBookings(db: AppDb, actor: ActorContext, bookingId?: string) {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   return listBookings(db, actor, bookingId);
 }
 
 export function updateProduction(db: AppDb, actor: ActorContext, id: string, input: unknown) {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   if (actor.readOnly || actor.planLapsed) throw new AuthorizationError();
   const parsed = productionPatchSchema.safeParse(input);
   if (!parsed.success) throw new ValidationError("Dữ liệu hậu kỳ không hợp lệ.");
@@ -80,7 +80,7 @@ export function updateProduction(db: AppDb, actor: ActorContext, id: string, inp
 }
 
 export function setBookingPortal(db: AppDb, actor: ActorContext, id: string, enabled: boolean) {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   assertPermission(actor, "orders.manage");
   if (actor.readOnly || actor.planLapsed) throw new AuthorizationError();
   const [booking] = listBookings(db, actor, id);

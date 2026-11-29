@@ -37,7 +37,7 @@ export default async function ActivityLogPage({
   }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "audit.view")) {
+  if (!hasPermission(actor.permissions, "nhatky.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem nhật ký." />;
   }
   const params = await searchParams;
