@@ -24,8 +24,7 @@ export async function GET(
 ): Promise<Response> {
   const { key } = await params;
   const storageKey = key.join("/");
-  // A thumbnail/preview is served without a session only through a URL signed
-  // for a share gallery, and only while that album's link is still live.
+  // A signed derivative is public only while its share or website is enabled.
   const query = new URL(request.url).searchParams;
   const signedMs = isSafeStorageKey(storageKey)
     ? signedFileUrlRemainingMs(storageKey, query.get("exp"), query.get("sig"))

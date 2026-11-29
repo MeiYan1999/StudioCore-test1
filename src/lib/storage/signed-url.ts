@@ -12,10 +12,10 @@ function signature(key: string, expiresAt: number): string {
 }
 
 /**
- * URL for a thumbnail/preview shown to a share-link visitor. It stops working
- * within two hours, or at `notAfter` (the link's own expiry) if that is sooner,
- * so a revoked or expired link cannot keep serving images. The expiry is
- * rounded to the hour so the URL stays stable for browser caching.
+ * URL for a thumbnail/preview shown to a public visitor. It stops working
+ * within two hours, or at `notAfter` (the share link's own expiry) if that is
+ * sooner. The expiry is rounded to the hour so the URL stays stable for browser
+ * caching.
  */
 export function signedFileUrl(
   key: string,
