@@ -281,6 +281,19 @@ describe("website studio extras", () => {
     expect(findWebsiteVoucher(config, "")).toBeNull();
   });
 
+  it("drops only invalid or duplicate vouchers", () => {
+    const config = parseWebsiteConfig({
+      vouchers: [
+        { code: "TET", kind: "percent", value: 5 },
+        { code: "X", kind: "percent", value: 5 },
+        { code: "tet", kind: "amount", value: 1000 },
+      ],
+    });
+    expect(config.vouchers.map((voucher) => [voucher.code, voucher.kind])).toEqual([
+      ["TET", "percent"],
+    ]);
+  });
+
   it("drops an invalid custom domain without losing the rest of the config", () => {
     const config = parseWebsiteConfig({
       general: { studioName: "Studio A", customDomain: "not a domain" },

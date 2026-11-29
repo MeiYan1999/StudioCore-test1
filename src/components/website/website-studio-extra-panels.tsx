@@ -106,7 +106,12 @@ function Segmented<T extends string>({
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">{label}</legend>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      <div
+        className="grid gap-2"
+        style={{
+          gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
+        }}
+      >
         {options.map((option) => (
           <button
             key={option.value}
@@ -129,7 +134,10 @@ function Segmented<T extends string>({
 
 export function ThemeOptions({ config, update }: PanelProps) {
   const setTheme = (patch: Partial<WebsiteConfig["theme"]>) =>
-    update((current) => ({ ...current, theme: { ...current.theme, ...patch } }));
+    update((current) => ({
+      ...current,
+      theme: { ...current.theme, ...patch },
+    }));
   return (
     <div className="space-y-4">
       <fieldset className="space-y-2">
@@ -143,7 +151,9 @@ export function ThemeOptions({ config, update }: PanelProps) {
               aria-pressed={config.theme.accentOverride === color}
               onClick={() => setTheme({ accentOverride: color })}
               className={`h-7 w-7 rounded-full border-2 ${
-                config.theme.accentOverride === color ? "border-foreground" : "border-transparent"
+                config.theme.accentOverride === color
+                  ? "border-foreground"
+                  : "border-transparent"
               }`}
               style={{ backgroundColor: color }}
             />
@@ -200,7 +210,10 @@ export function SchedulePanel({ config, update }: PanelProps) {
       else dates.add(key);
       return {
         ...current,
-        schedule: { ...current.schedule, busyDates: [...dates].sort().slice(0, 366) },
+        schedule: {
+          ...current.schedule,
+          busyDates: [...dates].sort().slice(0, 366),
+        },
       };
     });
 
@@ -221,7 +234,8 @@ export function SchedulePanel({ config, update }: PanelProps) {
               ...current,
               schedule: {
                 ...current.schedule,
-                status: event.target.value as WebsiteConfig["schedule"]["status"],
+                status: event.target
+                  .value as WebsiteConfig["schedule"]["status"],
               },
             }))
           }
@@ -238,10 +252,20 @@ export function SchedulePanel({ config, update }: PanelProps) {
             Tháng {cursor.month + 1} năm {cursor.year}
           </p>
           <div className="flex gap-1">
-            <Button variant="outline" size="sm" aria-label="Tháng trước" onClick={() => move(-1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Tháng trước"
+              onClick={() => move(-1)}
+            >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="sm" aria-label="Tháng sau" onClick={() => move(1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Tháng sau"
+              onClick={() => move(1)}
+            >
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -286,16 +310,23 @@ export function SchedulePanel({ config, update }: PanelProps) {
 }
 
 export function VoucherEditor({ config, update }: PanelProps) {
-  const setVoucher = (index: number, patch: Partial<WebsiteConfig["vouchers"][number]>) =>
+  const setVoucher = (
+    index: number,
+    patch: Partial<WebsiteConfig["vouchers"][number]>,
+  ) =>
     update((current) => ({
       ...current,
-      vouchers: current.vouchers.map((item, i) => (i === index ? { ...item, ...patch } : item)),
+      vouchers: current.vouchers.map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
     }));
   return (
     <div className="space-y-3 border-t border-border pt-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold">Mã giảm giá / Voucher khuyến mãi</h3>
+          <h3 className="text-base font-semibold">
+            Mã giảm giá / Voucher khuyến mãi
+          </h3>
           <p className="text-sm text-muted-foreground">
             Khách nhập mã trong form đặt lịch trên website.
           </p>
@@ -305,19 +336,24 @@ export function VoucherEditor({ config, update }: PanelProps) {
           size="sm"
           disabled={config.vouchers.length >= 20}
           onClick={() =>
-            update((current) => ({
-              ...current,
-              vouchers: [
-                ...current.vouchers,
-                {
-                  code: `MA${current.vouchers.length + 1}`,
-                  kind: "percent" as const,
-                  value: 10,
-                  note: "",
-                  active: true,
-                },
-              ],
-            }))
+            update((current) => {
+              const used = new Set(current.vouchers.map((item) => item.code));
+              let next = current.vouchers.length + 1;
+              while (used.has(`MA${next}`)) next++;
+              return {
+                ...current,
+                vouchers: [
+                  ...current.vouchers,
+                  {
+                    code: `MA${next}`,
+                    kind: "percent" as const,
+                    value: 10,
+                    note: "",
+                    active: true,
+                  },
+                ],
+              };
+            })
           }
         >
           <Plus className="h-4 w-4" /> Tạo mã
@@ -325,11 +361,15 @@ export function VoucherEditor({ config, update }: PanelProps) {
       </div>
       {config.vouchers.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-          Chưa có mã giảm giá nào (VD: MUACUOI10 giảm 10% hoặc GIAM200K giảm 200.000đ).
+          Chưa có mã giảm giá nào (VD: MUACUOI10 giảm 10% hoặc GIAM200K giảm
+          200.000đ).
         </p>
       ) : (
         config.vouchers.map((voucher, index) => (
-          <div key={index} className="space-y-2 rounded-xl border border-border p-3">
+          <div
+            key={index}
+            className="space-y-2 rounded-xl border border-border p-3"
+          >
             <div className="flex items-center gap-2">
               <Input
                 aria-label={`Mã giảm giá ${index + 1}`}
@@ -337,7 +377,9 @@ export function VoucherEditor({ config, update }: PanelProps) {
                 maxLength={24}
                 onChange={(event) =>
                   setVoucher(index, {
-                    code: event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""),
+                    code: event.target.value
+                      .toUpperCase()
+                      .replace(/[^A-Z0-9_-]/g, ""),
                   })
                 }
               />
@@ -360,7 +402,9 @@ export function VoucherEditor({ config, update }: PanelProps) {
                 aria-label={`Loại giảm của mã ${voucher.code}`}
                 value={voucher.kind}
                 onChange={(event) =>
-                  setVoucher(index, { kind: event.target.value as "percent" | "amount" })
+                  setVoucher(index, {
+                    kind: event.target.value as "percent" | "amount",
+                  })
                 }
                 className="h-10 rounded-lg border border-border bg-background px-3 text-sm"
               >
@@ -374,7 +418,10 @@ export function VoucherEditor({ config, update }: PanelProps) {
                 value={voucher.value}
                 onChange={(event) =>
                   setVoucher(index, {
-                    value: Math.max(1, Math.round(Number(event.target.value) || 1)),
+                    value: Math.max(
+                      1,
+                      Math.round(Number(event.target.value) || 1),
+                    ),
                   })
                 }
               />
@@ -386,7 +433,9 @@ export function VoucherEditor({ config, update }: PanelProps) {
                   type="checkbox"
                   className="h-4 w-4 accent-primary"
                   checked={voucher.active}
-                  onChange={(event) => setVoucher(index, { active: event.target.checked })}
+                  onChange={(event) =>
+                    setVoucher(index, { active: event.target.checked })
+                  }
                 />
                 Đang áp dụng
               </span>
@@ -399,7 +448,11 @@ export function VoucherEditor({ config, update }: PanelProps) {
 }
 
 const SOCIAL_FIELDS = [
-  { key: "instagram", label: "Instagram", placeholder: "https://instagram.com/..." },
+  {
+    key: "instagram",
+    label: "Instagram",
+    placeholder: "https://instagram.com/...",
+  },
   { key: "tiktok", label: "TikTok", placeholder: "https://tiktok.com/@..." },
   { key: "youtube", label: "YouTube", placeholder: "https://youtube.com/@..." },
   { key: "messenger", label: "Messenger", placeholder: "https://m.me/..." },
@@ -407,22 +460,35 @@ const SOCIAL_FIELDS = [
 
 export function ContactExtras({ config, update }: PanelProps) {
   const setContact = (patch: Partial<WebsiteConfig["contact"]>) =>
-    update((current) => ({ ...current, contact: { ...current.contact, ...patch } }));
-  const setBranch = (index: number, patch: Partial<WebsiteConfig["contact"]["branches"][number]>) =>
+    update((current) => ({
+      ...current,
+      contact: { ...current.contact, ...patch },
+    }));
+  const setBranch = (
+    index: number,
+    patch: Partial<WebsiteConfig["contact"]["branches"][number]>,
+  ) =>
     setContact({
-      branches: config.contact.branches.map((item, i) => (i === index ? { ...item, ...patch } : item)),
+      branches: config.contact.branches.map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
     });
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         {SOCIAL_FIELDS.map((field) => (
-          <label key={field.key} className="block space-y-1.5 text-sm font-medium">
+          <label
+            key={field.key}
+            className="block space-y-1.5 text-sm font-medium"
+          >
             {field.label}
             <Input
               value={config.contact[field.key]}
               placeholder={field.placeholder}
               maxLength={500}
-              onChange={(event) => setContact({ [field.key]: event.target.value })}
+              onChange={(event) =>
+                setContact({ [field.key]: event.target.value })
+              }
             />
           </label>
         ))}
@@ -448,7 +514,10 @@ export function ContactExtras({ config, update }: PanelProps) {
             disabled={config.contact.branches.length >= 8}
             onClick={() =>
               setContact({
-                branches: [...config.contact.branches, { name: "", address: "", mapUrl: "" }],
+                branches: [
+                  ...config.contact.branches,
+                  { name: "", address: "", mapUrl: "" },
+                ],
               })
             }
           >
@@ -456,21 +525,30 @@ export function ContactExtras({ config, update }: PanelProps) {
           </Button>
         </div>
         {config.contact.branches.map((branch, index) => (
-          <div key={index} className="space-y-2 rounded-xl border border-border p-3">
+          <div
+            key={index}
+            className="space-y-2 rounded-xl border border-border p-3"
+          >
             <div className="flex gap-2">
               <Input
                 aria-label={`Tên chi nhánh ${index + 1}`}
                 placeholder="Tên chi nhánh"
                 value={branch.name}
                 maxLength={120}
-                onChange={(event) => setBranch(index, { name: event.target.value })}
+                onChange={(event) =>
+                  setBranch(index, { name: event.target.value })
+                }
               />
               <Button
                 variant="outline"
                 size="sm"
                 aria-label={`Xóa chi nhánh ${index + 1}`}
                 onClick={() =>
-                  setContact({ branches: config.contact.branches.filter((_, i) => i !== index) })
+                  setContact({
+                    branches: config.contact.branches.filter(
+                      (_, i) => i !== index,
+                    ),
+                  })
                 }
               >
                 <Trash2 className="h-4 w-4" />
@@ -481,14 +559,18 @@ export function ContactExtras({ config, update }: PanelProps) {
               placeholder="Địa chỉ"
               value={branch.address}
               maxLength={300}
-              onChange={(event) => setBranch(index, { address: event.target.value })}
+              onChange={(event) =>
+                setBranch(index, { address: event.target.value })
+              }
             />
             <Input
               aria-label={`Liên kết bản đồ chi nhánh ${index + 1}`}
               placeholder="Liên kết Google Maps"
               value={branch.mapUrl}
               maxLength={2000}
-              onChange={(event) => setBranch(index, { mapUrl: event.target.value })}
+              onChange={(event) =>
+                setBranch(index, { mapUrl: event.target.value })
+              }
             />
           </div>
         ))}
@@ -499,7 +581,10 @@ export function ContactExtras({ config, update }: PanelProps) {
 
 export function BrandPanel({ config, update }: PanelProps) {
   const setGeneral = (patch: Partial<WebsiteConfig["general"]>) =>
-    update((current) => ({ ...current, general: { ...current.general, ...patch } }));
+    update((current) => ({
+      ...current,
+      general: { ...current.general, ...patch },
+    }));
   return (
     <div className="space-y-4">
       <div>
@@ -511,13 +596,18 @@ export function BrandPanel({ config, update }: PanelProps) {
       <div className="space-y-2 rounded-xl border border-border p-3">
         <p className="text-sm font-medium">Logo studio</p>
         <p className="text-xs text-muted-foreground">
-          Ảnh PNG nền trong suốt là đẹp nhất. Chưa có thì website hiện tên studio bằng chữ.
+          Ảnh PNG nền trong suốt là đẹp nhất. Chưa có thì website hiện tên
+          studio bằng chữ.
         </p>
         <div className="flex items-center gap-3">
           <div className="flex h-14 w-20 items-center justify-center overflow-hidden rounded-lg border border-border bg-background">
             {config.general.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={config.general.logoUrl} alt="Logo studio" className="max-h-full max-w-full object-contain" />
+              <img
+                src={config.general.logoUrl}
+                alt="Logo studio"
+                className="max-h-full max-w-full object-contain"
+              />
             ) : (
               <span className="text-[10px] text-muted-foreground">Chưa có</span>
             )}
@@ -537,12 +627,17 @@ export function BrandPanel({ config, update }: PanelProps) {
           placeholder="anh.tenstudio.vn"
           value={config.general.customDomain}
           maxLength={253}
-          onChange={(event) => setGeneral({ customDomain: event.target.value.trim().toLowerCase() })}
+          onChange={(event) =>
+            setGeneral({
+              customDomain: event.target.value.trim().toLowerCase(),
+            })
+          }
         />
       </label>
       <p className="rounded-xl border border-dashed border-border p-3 text-xs leading-relaxed text-muted-foreground">
-        Tên miền được lưu lại cùng cấu hình website. Việc trỏ tên miền về website cần quản trị
-        StudioCore bật trên máy chủ, nên hiện tại website vẫn chạy ở địa chỉ mặc định phía trên.
+        Tên miền được lưu lại cùng cấu hình website. Việc trỏ tên miền về
+        website cần quản trị StudioCore bật trên máy chủ, nên hiện tại website
+        vẫn chạy ở địa chỉ mặc định phía trên.
       </p>
     </div>
   );

@@ -98,6 +98,18 @@ const videoItemSchema = z
   })
   .transform((item) => ({ ...item, url: toEmbedUrl(item.url) ?? "" }));
 
+const voucherSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9_-]{2,24}$/),
+  kind: z.enum(["percent", "amount"]).default("percent"),
+  value: z.number().int().min(1).max(1_000_000_000).default(10),
+  note: z.string().trim().max(160).default(""),
+  active: z.boolean().default(true),
+});
+
 export const websiteConfigSchema = z
   .object({
     pageBlocks: pageBlocksSchema.optional(),
@@ -212,21 +224,16 @@ export const websiteConfigSchema = z
       })
       .prefault({}),
     vouchers: z
-      .array(
-        z.object({
-          code: z
-            .string()
-            .trim()
-            .toUpperCase()
-            .regex(/^[A-Z0-9_-]{2,24}$/),
-          kind: z.enum(["percent", "amount"]).default("percent"),
-          value: z.number().int().min(1).max(1_000_000_000).default(10),
-          note: z.string().trim().max(160).default(""),
-          active: z.boolean().default(true),
-        }),
-      )
-      .max(20)
-      .catch([])
+      .preprocess((value) => {
+        if (!Array.isArray(value)) return [];
+        const seen = new Set<string>();
+        return value.flatMap((item) => {
+          const parsed = voucherSchema.safeParse(item);
+          if (!parsed.success || seen.has(parsed.data.code)) return [];
+          seen.add(parsed.data.code);
+          return [parsed.data];
+        });
+      }, z.array(voucherSchema).max(20))
       .default([]),
     faq: z
       .object({
