@@ -108,6 +108,18 @@ describe("Báo giá và cổng khách", () => {
     expect(getCustomerPortal(db, token)).toMatchObject({ sessions: [], eventDate: quote.eventDate });
   });
 
+  it("lets an all-branch owner quote an existing customer without duplicating the record", () => {
+    const customer = db.select().from(customers).where(and(
+      eq(customers.tenantId, owner.tenantId), eq(customers.branchId, "branch-demo-thu-duc"),
+    )).get()!;
+    const input = { ...quote, clientPhone: customer.phone, startTime: "", endTime: "" };
+    expect(() => createProposal(db, { ...owner, activeBranchId: quote.branchId }, input)).toThrow(ValidationError);
+    const { token } = shareProposal(input);
+    const orderId = acceptProposal(db, token, accepted);
+    expect(db.select().from(orders).where(eq(orders.id, orderId)).get())
+      .toMatchObject({ customerId: customer.id, branchId: quote.branchId });
+  });
+
   it("keeps customer instructions on the order when a shoot is replaced", async () => {
     const { token } = shareProposal({ ...quote, clientPhone: "0987100247" });
     const orderId = acceptProposal(db, token, accepted);

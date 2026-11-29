@@ -37,6 +37,15 @@ function proposedSession(
   return { startAt, endAt };
 }
 
+function findQuoteCustomer(db: AppDb, tenantId: string, phone: string, allowedBranchId: string | null) {
+  const customer = db.select({ id: customers.id, branchId: customers.branchId, archivedAt: customers.archivedAt })
+    .from(customers).where(and(eq(customers.tenantId, tenantId), eq(customers.phone, phone))).get();
+  if (customer && (customer.archivedAt || (allowedBranchId && customer.branchId !== allowedBranchId))) {
+    throw new ValidationError("Hồ sơ của số điện thoại này đã lưu trữ hoặc nằm ngoài chi nhánh đang quản lý.");
+  }
+  return customer;
+}
+
 export function createProposal(db: AppDb, actor: ActorContext, rawInput: unknown) {
   assertPermission(actor, "orders.manage");
   if (actor.readOnly || actor.planLapsed) throw new AuthorizationError();
@@ -52,6 +61,7 @@ export function createProposal(db: AppDb, actor: ActorContext, rawInput: unknown
     eq(branches.id, input.branchId), eq(branches.tenantId, actor.tenantId), eq(branches.status, "active"),
   )).get();
   if (!branch) throw new NotFoundError("Không tìm thấy chi nhánh.");
+  findQuoteCustomer(db, actor.tenantId, input.clientPhone, scope.mode === "all" ? null : input.branchId);
   if (input.startTime) {
     assertPermission(actor, "schedule.manage");
     proposedSession(input, branch.workingHours);
@@ -135,17 +145,14 @@ export function acceptProposal(db: AppDb, token: string, rawSelection: unknown) 
     const selection = parsed.data;
     const quote = priceProposalSelection(proposal, selection.packageId, selection.addonIds);
     const session = proposedSession(proposal, row.workingHours);
-    const customer = tx.select({ id: customers.id, branchId: customers.branchId, archivedAt: customers.archivedAt })
-      .from(customers).where(and(eq(customers.tenantId, proposal.tenantId), eq(customers.phone, proposal.clientPhone))).get();
-    if (customer && (customer.branchId !== proposal.branchId || customer.archivedAt)) {
-      throw new ValidationError("Studio cần kiểm tra hồ sơ khách hàng trước khi xác nhận báo giá.");
-    }
+    const activeBranchId = row.authorRole === "owner" ? null : proposal.branchId;
+    const customer = findQuoteCustomer(txDb, proposal.tenantId, proposal.clientPhone, activeBranchId);
     // The unrevoked offer delegates only creation of its own order in this branch.
     const actor: ActorContext = {
       sessionId: "", staffId: proposal.createdBy, tenantId: proposal.tenantId,
       tenantName: row.studioName, tenantSlug: row.studioSlug, tenantPlan: row.plan,
       staffName: row.authorName, staffCode: row.authorCode, staffEmail: null, role: row.authorRole,
-      activeBranchId: proposal.branchId, branches: [{ id: proposal.branchId, name: row.branchName }],
+      activeBranchId, branches: [{ id: proposal.branchId, name: row.branchName }],
       permissions: ["orders.manage"], readOnly: false, canChangePassword: false,
     };
     const orderId = createOrder(txDb, actor, {
