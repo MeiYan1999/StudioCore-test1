@@ -175,6 +175,12 @@ export default async function ManageLayout({
     groups.find((group) => group.label === "Vận hành")?.items.push(...rentalItems);
   }
 
+  if (businessMode === "makeup" && hasPermission(actor.permissions, "schedule.view")) {
+    groups
+      .find((group) => group.label === "Sản xuất")
+      ?.items.push({ href: "/manage/makeup-jobs", label: "Job makeup", icon: "tasks" });
+  }
+
   if (hasPermission(actor.permissions, "settings.manage")) {
     groups.push({
       label: "Website & tăng trưởng",
