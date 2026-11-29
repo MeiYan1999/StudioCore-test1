@@ -407,7 +407,7 @@ export function returnEquipmentRental(
           status: "returned",
           returnedAt: new Date(),
           extraFee,
-          ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
+          ...(input.notes === undefined ? {} : { notes: input.notes.trim() || null }),
           updatedAt: new Date(),
         })
         .where(
