@@ -41,6 +41,7 @@ function toEmbedUrl(input: string): string | null {
     const url = new URL(input);
     const host = url.hostname.toLowerCase().replace(/^www\./, "");
     let videoId: string | null = null;
+    let vimeoHash: string | null = null;
 
     if (host === "youtu.be") {
       videoId = url.pathname.split("/").filter(Boolean)[0] ?? null;
@@ -58,21 +59,27 @@ function toEmbedUrl(input: string): string | null {
       if (host === "youtube-nocookie.com" && path[0] === "embed") {
         videoId = path[1] ?? videoId;
       }
-    } else if (
-      host === "vimeo.com" ||
-      host === "player.vimeo.com"
-    ) {
+    } else if (host === "vimeo.com" || host === "player.vimeo.com") {
       const parts = url.pathname.split("/").filter(Boolean);
-      videoId =
-        host === "player.vimeo.com" && parts[0] === "video"
-          ? parts[1] ?? null
-          : parts[parts.length - 1] ?? null;
+      if (host === "player.vimeo.com" && parts[0] === "video") {
+        videoId = parts[1] ?? null;
+        vimeoHash = url.searchParams.get("h");
+      } else if (host === "vimeo.com") {
+        videoId = parts[0] ?? null;
+        vimeoHash = parts[1] ?? url.searchParams.get("h");
+        if (parts.length > 2) videoId = null;
+      }
       if (videoId && !/^\d+$/.test(videoId)) videoId = null;
+      if (vimeoHash && !/^[a-f0-9]{6,20}$/i.test(vimeoHash)) {
+        return null;
+      }
     }
 
     if (!videoId || !/^[\w-]{6,20}$/.test(videoId)) return null;
     if (host.includes("vimeo.com")) {
-      return `https://player.vimeo.com/video/${videoId}`;
+      return `https://player.vimeo.com/video/${videoId}${
+        vimeoHash ? `?h=${vimeoHash}` : ""
+      }`;
     }
     return `https://www.youtube-nocookie.com/embed/${videoId}`;
   } catch {

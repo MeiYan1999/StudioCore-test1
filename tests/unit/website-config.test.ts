@@ -105,6 +105,13 @@ describe("website config", () => {
     expect(videoEmbedUrl("https://vimeo.com/123456789")).toBe(
       "https://player.vimeo.com/video/123456789",
     );
+    expect(videoEmbedUrl("https://vimeo.com/123456789/aBcD12")).toBe(
+      "https://player.vimeo.com/video/123456789?h=aBcD12",
+    );
+    expect(
+      videoEmbedUrl("https://player.vimeo.com/video/123456789?h=aBcD12"),
+    ).toBe("https://player.vimeo.com/video/123456789?h=aBcD12");
+    expect(videoEmbedUrl("https://vimeo.com/123456789/not-valid")).toBe(null);
     expect(videoEmbedUrl("https://youtube.com.evil.test/watch?v=123456")).toBe(
       null,
     );
