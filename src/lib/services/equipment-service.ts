@@ -14,6 +14,7 @@ export type EquipmentItem = {
   category: string;
   serialNumber: string;
   status: string;
+  dailyRate: number;
   notes: string | null;
 };
 
@@ -39,6 +40,7 @@ export type EquipmentInput = {
   category: string;
   serialNumber: string;
   status: string;
+  dailyRate?: number;
   notes: string;
 };
 
@@ -87,6 +89,7 @@ export function listEquipment(
       category: equipment.category,
       serialNumber: equipment.serialNumber,
       status: equipment.status,
+      dailyRate: equipment.dailyRate,
       notes: equipment.notes,
     })
     .from(equipment)
@@ -150,6 +153,7 @@ export function getEquipmentDetail(
     category: row.item.category,
     serialNumber: row.item.serialNumber,
     status: row.item.status,
+    dailyRate: row.item.dailyRate,
     notes: row.item.notes,
     usages,
   };
@@ -185,6 +189,7 @@ export function createEquipment(
       category: input.category,
       serialNumber,
       status: input.status,
+      dailyRate: input.dailyRate ?? 0,
       notes: input.notes.trim() || null,
     })
     .run();
@@ -255,6 +260,7 @@ export function updateEquipment(
       category: input.category,
       serialNumber,
       status: input.status,
+      ...(input.dailyRate === undefined ? {} : { dailyRate: input.dailyRate }),
       notes: input.notes.trim() || null,
       updatedAt: new Date(),
     })

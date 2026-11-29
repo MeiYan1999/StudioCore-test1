@@ -43,6 +43,12 @@ export const equipmentSchema = z.object({
   category: z.enum(["camera", "lens", "light", "accessory", "other"]),
   serialNumber: z.string().trim().min(2, "Nhập serial.").max(80),
   status: z.enum(["available", "in_use", "maintenance", "retired"]),
+  dailyRate: z.coerce
+    .number()
+    .int("Giá thuê phải là số nguyên.")
+    .min(0, "Giá thuê không được âm.")
+    .max(1_000_000_000)
+    .default(0),
   notes: z.string().max(1000).optional().or(z.literal("")),
 });
 

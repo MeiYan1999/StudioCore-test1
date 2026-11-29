@@ -1493,6 +1493,7 @@ export function seedDatabase(db: AppDb): SeedSummary {
           name: "Sony A7 IV",
           category: "camera",
           serialNumber: "CAM-DEMO-001",
+          dailyRate: 450000,
           status: "available",
           notes: "Máy chính của studio.",
         },
@@ -1503,6 +1504,7 @@ export function seedDatabase(db: AppDb): SeedSummary {
           name: "Lens 24-70mm f/2.8",
           category: "lens",
           serialNumber: "LENS-DEMO-001",
+          dailyRate: 250000,
           status: "available",
         },
         {
@@ -1512,6 +1514,7 @@ export function seedDatabase(db: AppDb): SeedSummary {
           name: "Đèn Godox AD600",
           category: "light",
           serialNumber: "LIGHT-DEMO-001",
+          dailyRate: 300000,
           status: "in_use",
         },
         {
@@ -1521,6 +1524,7 @@ export function seedDatabase(db: AppDb): SeedSummary {
           name: "Reflector 5 in 1",
           category: "accessory",
           serialNumber: "ACC-DEMO-001",
+          dailyRate: 80000,
           status: "available",
         },
         {
@@ -1530,6 +1534,7 @@ export function seedDatabase(db: AppDb): SeedSummary {
           name: "Tripod Manfrotto",
           category: "accessory",
           serialNumber: "ACC-DEMO-002",
+          dailyRate: 80000,
           status: "maintenance",
         },
       ])

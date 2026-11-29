@@ -160,6 +160,20 @@ export function EquipmentSheet({
                 ))}
               </Select>
             </div>
+            <div>
+              <Label htmlFor="equipment-daily-rate">Giá thuê / ngày (đ)</Label>
+              <Input
+                id="equipment-daily-rate"
+                name="dailyRate"
+                type="number"
+                min={0}
+                step={1000}
+                inputMode="numeric"
+                defaultValue={values?.dailyRate ?? String(equipment?.dailyRate ?? 0)}
+                className="mt-1.5"
+              />
+              <FieldError id="equipment-daily-rate-error" message={state.fieldErrors?.dailyRate} />
+            </div>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-notes">Ghi chú</Label>
               <textarea
