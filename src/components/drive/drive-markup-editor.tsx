@@ -217,6 +217,7 @@ export function DriveMarkupEditor({
     setBusy(true);
     try {
       if (await onSave?.(nextMarkup)) {
+        setDraft(nextMarkup);
         setDrawing(false);
         onDrawingChange?.(false);
       }

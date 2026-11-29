@@ -4,7 +4,9 @@ import { resolveDbFilename } from "../src/lib/db/client";
 
 const slug = "demo-share-album-01";
 const red = "#ef4444";
+const blue = "#3b82f6";
 const redStroke = { c: red, w: 0.02, p: [[0.5, 0.5]] };
+const blueStroke = { c: blue, w: 0.02, p: [[0.2, 0.2]] };
 
 async function annotate(
   request: APIRequestContext,
@@ -63,6 +65,26 @@ test("PhotoShare displays saved color notes when selections are locked", async (
   } finally {
     setStatus.run(previousStatus, albumId);
     db.close();
+    await annotate(request, code, []);
+  }
+});
+
+test("PhotoShare does not restore a deleted color note when drawing that color again after saving", async ({ page, request }) => {
+  const code = "ANH-003";
+  await annotate(request, code, [redStroke, blueStroke], { [red]: "Ghi chú đã xóa" });
+  try {
+    await page.goto(`/share/${slug}`);
+    const dialog = await openPhoto(page, code);
+    await dialog.getByRole("button", { name: "Bút vẽ" }).click();
+    await dialog.getByRole("button", { name: "Tẩy", exact: true }).click();
+    await clickDrawingCenter(page);
+    await expect(dialog.getByRole("textbox", { name: "Ghi chú cho màu đỏ" })).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Lưu", exact: true }).click();
+    await dialog.getByRole("button", { name: "Bút vẽ" }).click();
+    await dialog.getByRole("button", { name: "Màu đỏ", exact: true }).click();
+    await clickDrawingCenter(page);
+    await expect(dialog.getByRole("textbox", { name: "Ghi chú cho màu đỏ" })).toHaveValue("");
+  } finally {
     await annotate(request, code, []);
   }
 });
