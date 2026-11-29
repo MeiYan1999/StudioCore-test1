@@ -408,9 +408,8 @@ export function updateStaff(
             .all()
             .map((row) => row.id),
     );
-    for (const branch of currentBranches) {
-      if (activeIds.has(branch.id)) assertBranchAccess(actor, branch.id);
-    }
+    if (activeIds.size === 0) throw new AuthorizationError();
+    for (const branchId of activeIds) assertBranchAccess(actor, branchId);
     for (const branchId of branchIds) assertBranchAccess(actor, branchId);
   }
   assertUniqueStaffFields(db, actor.tenantId, code, email, staffId);
