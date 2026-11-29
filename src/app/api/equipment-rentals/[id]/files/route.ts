@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertPermission } from "@/lib/auth/permissions";
 import { getActorContext } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
@@ -46,6 +47,11 @@ export async function POST(
   if (!actor) return NextResponse.json({ error: "Phiên đăng nhập đã hết hạn." }, { status: 401 });
   try {
     assertSameOrigin(request);
+    // Reject before the body is parsed into memory.
+    assertPermission(actor, "schedule.manage");
+    if (Number(request.headers.get("content-length") ?? 0) > 9 * 1024 * 1024) {
+      throw new ValidationError("Ảnh vượt quá 8MB.");
+    }
     const { id } = await params;
     const formData = await request.formData();
     const file = formData.get("file");
