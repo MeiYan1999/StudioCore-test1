@@ -105,6 +105,9 @@ export default async function AppointmentDetailPage({
         actions={
           <>
             <Button asChild variant="outline">
+              <Link href={`/crm/hau-ky?booking=${encodeURIComponent(id)}`}>Hậu kỳ &amp; cổng khách</Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link href="/manage/calendar">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Về lịch
