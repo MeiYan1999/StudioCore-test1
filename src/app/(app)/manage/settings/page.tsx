@@ -4,7 +4,6 @@ import {
   Bell,
   BookOpen,
   Bot,
-  BrainCircuit,
   Building,
   Building2,
   CalendarDays,
@@ -19,6 +18,7 @@ import {
   MessageSquare,
   MonitorSmartphone,
   ShieldCheck,
+  Settings2,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -75,6 +75,20 @@ export default async function SettingsHubPage() {
       iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
       iconColor: "text-blue-600 dark:text-blue-400",
     },
+    ...(hasPermission(actor.permissions, "settings.manage")
+      ? [
+          {
+            id: "business-mode",
+            title: "Mô hình vận hành",
+            description:
+              "Sắp xếp thanh công cụ theo nghiệp vụ studio, freelancer, makeup hoặc rental.",
+            href: "/manage/settings/mode",
+            icon: Settings2,
+            iconBg: "bg-violet-500/10 dark:bg-violet-500/20",
+            iconColor: "text-violet-600 dark:text-violet-400",
+          },
+        ]
+      : []),
     {
       id: "roles",
       title: "Nhóm quyền & Vai trò",

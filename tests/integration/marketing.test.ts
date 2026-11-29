@@ -2,7 +2,10 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { and, count, eq } from "drizzle-orm";
 import { initialActionState } from "@/lib/actions/action-state";
-import { requestPasswordResetAction } from "@/lib/actions/marketing-actions";
+import {
+  registerAction,
+  requestPasswordResetAction,
+} from "@/lib/actions/marketing-actions";
 import { authenticate } from "@/lib/auth/login-service";
 import { createSession, getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
@@ -30,6 +33,22 @@ import { createContactRequest } from "@/lib/services/contact-service";
 import { createOrder } from "@/lib/services/order-service";
 import { isPlanLapsed } from "@/lib/services/plan-limits";
 import { createTestDb } from "../helpers/test-db";
+
+const testMocks = vi.hoisted(() => ({
+  headers: vi.fn(),
+  setSessionCookie: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(),
+  headers: testMocks.headers,
+}));
+
+vi.mock("@/lib/auth/session", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@/lib/auth/session")>();
+  return { ...original, setSessionCookie: testMocks.setSessionCookie };
+});
 
 let db: AppDb;
 
@@ -111,6 +130,38 @@ describe("onboarding và pháp lý", () => {
       branchPhone: "",
     });
     expect(second.tenantSlug).toBe("studio-kiem-thu-2");
+  });
+
+  it("đưa studio mới đến trang chọn mô hình vận hành", async () => {
+    testMocks.headers.mockReset().mockResolvedValue(
+      new Headers({ "user-agent": "vitest-register" }),
+    );
+    testMocks.setSessionCookie.mockReset().mockResolvedValue(undefined);
+    using dbSpy = vi.spyOn(dbClient, "getDb").mockReturnValue(db);
+    const form = new FormData();
+    form.set("studioName", "Studio Chọn Mô Hình");
+    form.set("ownerName", "Nguyễn Chủ Studio");
+    form.set("email", "qa-mode-owner@studiocore.test");
+    form.set("phone", "0900000097");
+    form.set("password", "DemoTest@123");
+    form.set("confirmPassword", "DemoTest@123");
+    form.set("branchName", "Chi nhánh chính");
+    form.set("branchAddress", "1 Đường Test");
+    form.set("branchPhone", "0900000096");
+    form.set("terms", "on");
+
+    let redirectError: unknown;
+    try {
+      await registerAction(initialActionState, form);
+    } catch (error) {
+      redirectError = error;
+    }
+    expect(redirectError).toMatchObject({
+      digest: expect.stringContaining("/manage/settings/mode?welcome=1"),
+    });
+    expect(testMocks.headers).toHaveBeenCalledOnce();
+    expect(testMocks.setSessionCookie).toHaveBeenCalledOnce();
+    expect(dbSpy).toHaveBeenCalled();
   });
 
   it("trả cùng hướng dẫn cho email có và không có tài khoản, không cấp token", async () => {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Building2, CalendarClock, Percent, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, Building2, CalendarClock, Percent, Settings2, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
@@ -93,6 +93,18 @@ export default async function StudioSettingsPage() {
               </li>
             </ul>
           </section>
+          <Link
+            href="/manage/settings/mode"
+            className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 hover:border-primary/50"
+          >
+            <Settings2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <span>
+              <span className="block font-semibold text-foreground">Mô hình vận hành</span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                Sắp xếp thanh công cụ theo đúng nghiệp vụ của studio.
+              </span>
+            </span>
+          </Link>
           <section className="rounded-xl border border-border bg-surface p-4 text-xs text-muted-foreground">
             <h2 className="text-base font-semibold text-foreground">Thanh toán VietQR</h2>
             <p className="mt-2">

@@ -86,7 +86,7 @@ export async function registerAction(
     userAgent: meta.userAgent,
   });
   await setSessionCookie(session.token, session.expiresAt);
-  redirect("/manage/dashboard?welcome=1");
+  redirect("/manage/settings/mode?welcome=1");
 }
 
 export async function requestPasswordResetAction(

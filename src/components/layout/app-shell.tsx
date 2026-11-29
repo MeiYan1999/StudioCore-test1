@@ -29,6 +29,7 @@ import {
   MessageSquare,
   MonitorSmartphone,
   Package,
+  PackageOpen,
   Percent,
   Plug,
   ReceiptText,
@@ -88,6 +89,7 @@ export type NavIcon =
   | "ai"
   | "integrations"
   | "wardrobe"
+  | "rentals"
   | "equipment"
   | "users"
   | "roles"
@@ -160,6 +162,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   ai: BrainCircuit,
   integrations: Plug,
   wardrobe: Shirt,
+  rentals: PackageOpen,
   equipment: Camera,
   users: Users,
   roles: ShieldCheck,

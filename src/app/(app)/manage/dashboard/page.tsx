@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import {
   Card,
   CardContent,
@@ -75,7 +76,12 @@ function ChartBar({ value, max }: { value: number; max: number }) {
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modeUpdated?: string }>;
+}) {
+  const params = await searchParams;
   const actor = await requireActor();
 
   if (!hasPermission(actor.permissions, "dashboard.view")) {
@@ -112,6 +118,11 @@ export default async function DashboardPage() {
         description={`Xin chào ${actor.staffName}. Dữ liệu theo phạm vi ${data.scopeLabel.toLowerCase()}.`}
         actions={<><Link className="underline" href="/manage/check-in">Chấm công</Link><Badge tone="info">{data.activeBranchName}</Badge></>}
       />
+      {params.modeUpdated === "1" ? (
+        <Alert tone="success" className="mb-4">
+          Đã cập nhật mô hình vận hành.
+        </Alert>
+      ) : null}
 
       <section aria-label="Chỉ số vận hành" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
