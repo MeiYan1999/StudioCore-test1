@@ -79,6 +79,7 @@ export function BookingSheet({
     };
     defaultBranchId?: string;
     studioBankConfig?: StudioBankConfig;
+    canCollectDeposit: boolean;
   };
   trigger?: React.ReactNode;
 }) {

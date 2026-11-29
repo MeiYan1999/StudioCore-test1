@@ -39,7 +39,7 @@ import {
   type CalendarAppointment,
   type CalendarView,
 } from "@/lib/services/appointment-service";
-import { orderAssigneeOptions, listOrderOptions } from "@/lib/services/order-service";
+import { canRecordPayment, orderAssigneeOptions, listOrderOptions } from "@/lib/services/order-service";
 import { listRooms } from "@/lib/services/room-service";
 import { listServices } from "@/lib/services/catalog-service";
 import { getTenantSettings } from "@/lib/services/settings-service";
@@ -225,6 +225,7 @@ export default async function CalendarPage({
   };
 
   const contractModalProps = {
+    canCollectDeposit: canRecordPayment(actor),
     branches: actor.branches,
     services,
     rooms,

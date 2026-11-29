@@ -19,7 +19,7 @@ import { getDb } from "@/lib/db/client";
 import { ORDER_STATUSES, ORDER_STATUS_META, isOrderStatus } from "@/lib/orders/status";
 import { listCatalogOptions, listServices } from "@/lib/services/catalog-service";
 import { listCustomerOptions } from "@/lib/services/customer-service";
-import { listOrders, orderAssigneeOptions, type OrderListItem } from "@/lib/services/order-service";
+import { canRecordPayment, listOrders, orderAssigneeOptions, type OrderListItem } from "@/lib/services/order-service";
 import { listRooms } from "@/lib/services/room-service";
 import { getTenantSettings } from "@/lib/services/settings-service";
 
@@ -88,6 +88,7 @@ export default async function OrdersPage({
 
   const createContractModal = hasPermission(actor.permissions, "hopdong.sua") ? (
     <ContractCreateModal
+      canCollectDeposit={canRecordPayment(actor)}
       branches={actor.branches}
       services={services}
       rooms={rooms}
