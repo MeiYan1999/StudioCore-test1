@@ -27,7 +27,7 @@ const makeGroups = (): NavGroup[] => [
     items: [
       { href: "/manage/equipment", label: "Thiết bị", icon: "equipment" },
       { href: "/manage/wardrobe", label: "Kho trang phục", icon: "wardrobe" },
-      { href: "/manage/wardrobe/rentals", label: "Đơn thuê", icon: "rentals" },
+      { href: "/manage/wardrobe/rentals", label: "Phiếu thuê trang phục", icon: "rentals" },
       { href: "/manage/staff", label: "Nhân sự", icon: "staff" },
       { href: "/manage/tasks", label: "Công việc", icon: "tasks" },
     ],
@@ -112,6 +112,11 @@ describe("business mode navigation", () => {
       "/manage/wardrobe",
       "/manage/wardrobe/rentals",
     ]);
+    expect(
+      groups.find((group) => group.label === "Vận hành")?.items.find(
+        (item) => item.href === "/manage/wardrobe/rentals",
+      )?.label,
+    ).toBe("Phiếu thuê trang phục");
   });
 
   it("drops empty groups but retains Dashboard, settings, system and billing", () => {

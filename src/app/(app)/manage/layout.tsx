@@ -160,7 +160,7 @@ export default async function ManageLayout({
   ) {
     groups.find((group) => group.label === "Vận hành")?.items.push({
       href: "/manage/wardrobe/rentals",
-      label: "Đơn thuê",
+      label: "Phiếu thuê trang phục",
       icon: "rentals",
     });
   }
