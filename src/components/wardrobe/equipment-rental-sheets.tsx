@@ -48,9 +48,11 @@ export function EquipmentRentalCreateSheet({
   branches,
   equipment,
   customers,
+  defaultBranchId,
   defaultStartAt,
   defaultEndAt,
 }: {
+  defaultBranchId: string | null;
   branches: { id: string; name: string }[];
   equipment: EquipmentItem[];
   customers: RentalCustomerOption[];
@@ -59,7 +61,9 @@ export function EquipmentRentalCreateSheet({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [branchId, setBranchId] = useState(branches[0]?.id ?? "");
+  const [branchId, setBranchId] = useState(
+    branches.find((branch) => branch.id === defaultBranchId)?.id ?? branches[0]?.id ?? "",
+  );
   const [customerId, setCustomerId] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");

@@ -149,6 +149,7 @@ export default async function EquipmentRentalsPage({
             {canManage ? (
               <EquipmentRentalCreateSheet
                 branches={actor.branches}
+                defaultBranchId={actor.activeBranchId}
                 equipment={listEquipment(db, actor)}
                 customers={listRentalCustomerOptions(db, actor)}
                 defaultStartAt={toDateTimeLocalValue(now)}
