@@ -130,7 +130,7 @@ function safeJson<T>(value: string, fallback: T): T {
   }
 }
 
-function customerScopeConditions(actor: ActorContext): SQL[] {
+export function customerScopeConditions(actor: ActorContext): SQL[] {
   const scope = getBranchScope(actor);
   const conditions: SQL[] = [
     eq(customers.tenantId, actor.tenantId),

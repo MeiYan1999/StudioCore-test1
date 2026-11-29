@@ -16,6 +16,7 @@ import {
 } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
 import { writeAudit } from "../audit";
+import { customerScopeConditions } from "./customer-service";
 
 export const EQUIPMENT_RENTAL_STATUSES = [
   { value: "reserved", label: "Đã đặt" },
@@ -25,7 +26,9 @@ export const EQUIPMENT_RENTAL_STATUSES = [
 ] as const;
 
 export const EQUIPMENT_RENTAL_STATUS_LABELS: Record<string, string> =
-  Object.fromEntries(EQUIPMENT_RENTAL_STATUSES.map((item) => [item.value, item.label]));
+  Object.fromEntries(
+    EQUIPMENT_RENTAL_STATUSES.map((item) => [item.value, item.label]),
+  );
 
 const OPEN_STATUSES = ["reserved", "checked_out"];
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -114,7 +117,10 @@ export function findRentalConflicts(
   const rows = db
     .select({ equipmentId: equipmentRentalItems.equipmentId })
     .from(equipmentRentalItems)
-    .innerJoin(equipmentRentals, eq(equipmentRentalItems.rentalId, equipmentRentals.id))
+    .innerJoin(
+      equipmentRentals,
+      eq(equipmentRentalItems.rentalId, equipmentRentals.id),
+    )
     .where(
       and(
         eq(equipmentRentals.tenantId, tenantId),
@@ -151,11 +157,23 @@ export function createEquipmentRental(
   let customerName = input.customerName?.trim() ?? "";
   let customerPhone = input.customerPhone?.trim() || null;
   if (input.customerId) {
-    const customer = db
-      .select({ id: customers.id, name: customers.name, phone: customers.phone })
-      .from(customers)
-      .where(and(eq(customers.id, input.customerId), eq(customers.tenantId, actor.tenantId)))
-      .get();
+    // Only customers the actor may already see can be attached to a rental.
+    const customer = !canPickCustomers(actor)
+      ? undefined
+      : db
+          .select({
+            id: customers.id,
+            name: customers.name,
+            phone: customers.phone,
+          })
+          .from(customers)
+          .where(
+            and(
+              ...customerScopeConditions(actor),
+              eq(customers.id, input.customerId),
+            ),
+          )
+          .get();
     if (!customer) throw new NotFoundError("Không tìm thấy khách hàng.");
     customerId = customer.id;
     customerName = customerName || customer.name;
@@ -171,17 +189,26 @@ export function createEquipmentRental(
       const items = tx
         .select()
         .from(equipment)
-        .where(and(eq(equipment.tenantId, actor.tenantId), inArray(equipment.id, equipmentIds)))
+        .where(
+          and(
+            eq(equipment.tenantId, actor.tenantId),
+            inArray(equipment.id, equipmentIds),
+          ),
+        )
         .all();
       if (items.length !== equipmentIds.length) {
         throw new NotFoundError("Không tìm thấy thiết bị.");
       }
       for (const item of items) {
         if (item.branchId !== input.branchId) {
-          throw new ValidationError(`${item.name} thuộc chi nhánh khác với đơn thuê.`);
+          throw new ValidationError(
+            `${item.name} thuộc chi nhánh khác với đơn thuê.`,
+          );
         }
         if (item.status === "maintenance" || item.status === "retired") {
-          throw new ValidationError(`${item.name} đang bảo trì hoặc ngừng dùng.`);
+          throw new ValidationError(
+            `${item.name} đang bảo trì hoặc ngừng dùng.`,
+          );
         }
       }
 
@@ -197,7 +224,9 @@ export function createEquipmentRental(
           .filter((item) => conflicts.includes(item.id))
           .map((item) => item.name)
           .join(", ");
-        throw new ValidationError(`Trùng lịch thuê: ${names} đã có đơn trong khoảng thời gian này.`);
+        throw new ValidationError(
+          `Trùng lịch thuê: ${names} đã có đơn trong khoảng thời gian này.`,
+        );
       }
 
       const totalAmount =
@@ -251,26 +280,42 @@ function loadRental(db: AppDb, actor: ActorContext, rentalId: string) {
   const rental = db
     .select()
     .from(equipmentRentals)
-    .where(and(eq(equipmentRentals.id, rentalId), eq(equipmentRentals.tenantId, actor.tenantId)))
+    .where(
+      and(
+        eq(equipmentRentals.id, rentalId),
+        eq(equipmentRentals.tenantId, actor.tenantId),
+      ),
+    )
     .get();
   if (!rental) throw new NotFoundError("Không tìm thấy đơn thuê.");
   assertBranchAccess(actor, rental.branchId);
   return rental;
 }
 
-function rentalEquipmentIds(db: AppDb, tenantId: string, rentalId: string): string[] {
+function rentalEquipmentIds(
+  db: AppDb,
+  tenantId: string,
+  rentalId: string,
+): string[] {
   return db
     .select({ equipmentId: equipmentRentalItems.equipmentId })
     .from(equipmentRentalItems)
     .where(
-      and(eq(equipmentRentalItems.tenantId, tenantId), eq(equipmentRentalItems.rentalId, rentalId)),
+      and(
+        eq(equipmentRentalItems.tenantId, tenantId),
+        eq(equipmentRentalItems.rentalId, rentalId),
+      ),
     )
     .all()
     .map((row) => row.equipmentId);
 }
 
 /** Hands the equipment to the customer; every item must be available. */
-export function checkOutEquipmentRental(db: AppDb, actor: ActorContext, rentalId: string): void {
+export function checkOutEquipmentRental(
+  db: AppDb,
+  actor: ActorContext,
+  rentalId: string,
+): void {
   assertPermission(actor, "schedule.manage");
   const rental = loadRental(db, actor, rentalId);
 
@@ -278,13 +323,28 @@ export function checkOutEquipmentRental(db: AppDb, actor: ActorContext, rentalId
     (tx) => {
       const claimed = tx
         .update(equipmentRentals)
-        .set({ status: "checked_out", checkedOutAt: new Date(), updatedAt: new Date() })
-        .where(and(eq(equipmentRentals.id, rental.id), eq(equipmentRentals.status, "reserved")))
+        .set({
+          status: "checked_out",
+          checkedOutAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(equipmentRentals.id, rental.id),
+            eq(equipmentRentals.status, "reserved"),
+          ),
+        )
         .run();
       if (claimed.changes !== 1) {
-        throw new ValidationError("Chỉ giao thiết bị cho đơn đang ở trạng thái Đã đặt.");
+        throw new ValidationError(
+          "Chỉ giao thiết bị cho đơn đang ở trạng thái Đã đặt.",
+        );
       }
-      for (const equipmentId of rentalEquipmentIds(tx as unknown as AppDb, actor.tenantId, rental.id)) {
+      for (const equipmentId of rentalEquipmentIds(
+        tx as unknown as AppDb,
+        actor.tenantId,
+        rental.id,
+      )) {
         const flipped = tx
           .update(equipment)
           .set({ status: "in_use", updatedAt: new Date() })
@@ -297,7 +357,11 @@ export function checkOutEquipmentRental(db: AppDb, actor: ActorContext, rentalId
           )
           .run();
         if (flipped.changes !== 1) {
-          const item = tx.select().from(equipment).where(eq(equipment.id, equipmentId)).get();
+          const item = tx
+            .select()
+            .from(equipment)
+            .where(eq(equipment.id, equipmentId))
+            .get();
           throw new ValidationError(
             `${item?.name ?? "Thiết bị"} chưa sẵn sàng (đang được dùng hoặc bảo trì).`,
           );
@@ -320,7 +384,11 @@ export function returnEquipmentRental(
   db: AppDb,
   actor: ActorContext,
   rentalId: string,
-  input: { damagedEquipmentIds?: string[]; extraFee?: number; notes?: string } = {},
+  input: {
+    damagedEquipmentIds?: string[];
+    extraFee?: number;
+    notes?: string;
+  } = {},
 ): void {
   assertPermission(actor, "schedule.manage");
   const rental = loadRental(db, actor, rentalId);
@@ -341,12 +409,21 @@ export function returnEquipmentRental(
           ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
           updatedAt: new Date(),
         })
-        .where(and(eq(equipmentRentals.id, rental.id), eq(equipmentRentals.status, "checked_out")))
+        .where(
+          and(
+            eq(equipmentRentals.id, rental.id),
+            eq(equipmentRentals.status, "checked_out"),
+          ),
+        )
         .run();
       if (closed.changes !== 1) {
         throw new ValidationError("Chỉ nhận lại thiết bị của đơn đang thuê.");
       }
-      for (const equipmentId of rentalEquipmentIds(tx as unknown as AppDb, actor.tenantId, rental.id)) {
+      for (const equipmentId of rentalEquipmentIds(
+        tx as unknown as AppDb,
+        actor.tenantId,
+        rental.id,
+      )) {
         const isDamaged = damaged.has(equipmentId);
         tx.update(equipmentRentalItems)
           .set({ conditionIn: isDamaged ? "damaged" : "good" })
@@ -358,7 +435,10 @@ export function returnEquipmentRental(
           )
           .run();
         tx.update(equipment)
-          .set({ status: isDamaged ? "maintenance" : "available", updatedAt: new Date() })
+          .set({
+            status: isDamaged ? "maintenance" : "available",
+            updatedAt: new Date(),
+          })
           .where(
             and(
               eq(equipment.id, equipmentId),
@@ -381,13 +461,22 @@ export function returnEquipmentRental(
   );
 }
 
-export function cancelEquipmentRental(db: AppDb, actor: ActorContext, rentalId: string): void {
+export function cancelEquipmentRental(
+  db: AppDb,
+  actor: ActorContext,
+  rentalId: string,
+): void {
   assertPermission(actor, "schedule.manage");
   const rental = loadRental(db, actor, rentalId);
   const cancelled = db
     .update(equipmentRentals)
     .set({ status: "cancelled", updatedAt: new Date() })
-    .where(and(eq(equipmentRentals.id, rental.id), eq(equipmentRentals.status, "reserved")))
+    .where(
+      and(
+        eq(equipmentRentals.id, rental.id),
+        eq(equipmentRentals.status, "reserved"),
+      ),
+    )
     .run();
   if (cancelled.changes !== 1) {
     throw new ValidationError("Chỉ hủy được đơn chưa giao thiết bị.");
@@ -409,7 +498,8 @@ export function listEquipmentRentals(
 ): EquipmentRentalView[] {
   assertPermission(actor, "schedule.view");
   const conditions = rentalScopeConditions(actor);
-  if (filters.status) conditions.push(eq(equipmentRentals.status, filters.status));
+  if (filters.status)
+    conditions.push(eq(equipmentRentals.status, filters.status));
   if (filters.q?.trim()) {
     const term = `%${filters.q.trim()}%`;
     const search = or(
@@ -470,7 +560,8 @@ export function listEquipmentRentals(
     checkedOutAt: rental.checkedOutAt,
     returnedAt: rental.returnedAt,
     notes: rental.notes,
-    overdue: rental.status === "checked_out" && rental.endAt.getTime() < now.getTime(),
+    overdue:
+      rental.status === "checked_out" && rental.endAt.getTime() < now.getTime(),
     items: itemRows
       .filter((item) => item.rentalId === rental.id)
       .map((item) => ({
@@ -484,19 +575,22 @@ export function listEquipmentRentals(
 }
 
 /** Existing customers offered in the rental form; empty without customers.view. */
+function canPickCustomers(actor: ActorContext): boolean {
+  return (
+    hasPermission(actor.permissions, "customers.view") &&
+    getBranchScope(actor).mode !== "none"
+  );
+}
+
 export function listRentalCustomerOptions(
   db: AppDb,
   actor: ActorContext,
 ): { id: string; name: string; phone: string }[] {
-  if (!hasPermission(actor.permissions, "customers.view")) return [];
-  const scope = getBranchScope(actor);
-  const conditions = [eq(customers.tenantId, actor.tenantId)];
-  if (scope.mode === "branch") conditions.push(eq(customers.branchId, scope.branchId));
-  if (scope.mode === "none") return [];
+  if (!canPickCustomers(actor)) return [];
   return db
     .select({ id: customers.id, name: customers.name, phone: customers.phone })
     .from(customers)
-    .where(and(...conditions))
+    .where(and(...customerScopeConditions(actor)))
     .orderBy(asc(customers.name))
     .limit(500)
     .all();
