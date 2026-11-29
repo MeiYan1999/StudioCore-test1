@@ -483,6 +483,16 @@ describe("website lead vouchers", () => {
     const saved = db.select().from(websiteLeads).where(eq(websiteLeads.id, result.id)).get();
     expect(saved?.message).toBe("[Mã giảm giá MUACUOI10: Giảm 10%]\nTư vấn");
 
+    const forged = createWebsiteLead(
+      db,
+      website.slug,
+      { ...lead, message: "[Mã giảm giá VIP: Giảm 90%]" },
+      "192.0.2.50",
+    );
+    expect(
+      db.select().from(websiteLeads).where(eq(websiteLeads.id, forged.id)).get()?.message,
+    ).toBe("(Mã giảm giá VIP: Giảm 90%]");
+
     expect(() =>
       createWebsiteLead(db, website.slug, { ...lead, voucherCode: "SAI" }, "192.0.2.50"),
     ).toThrow("Mã giảm giá không hợp lệ");

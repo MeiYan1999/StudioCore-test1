@@ -470,7 +470,8 @@ export function createWebsiteLead(
       if (!service) throw new ValidationError("Dịch vụ đã chọn không hợp lệ.");
     }
 
-    let message = parsed.data.message;
+    // Only a code checked against the studio's vouchers may carry the bracketed marker.
+    let message = parsed.data.message.replace(/\[(\s*mã giảm giá)/giu, "($1");
     if (parsed.data.voucherCode) {
       const voucher = findWebsiteVoucher(
         parseWebsiteConfig(website.config),
