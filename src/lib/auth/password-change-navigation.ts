@@ -28,9 +28,16 @@ export function passwordChangeReturnTo(
     return "/platform";
   }
 
-  if (returnTo?.startsWith("/manage/") || returnTo?.startsWith("/crm/so-quy")) {
+  if (
+    returnTo?.startsWith("/manage/") ||
+    returnTo?.startsWith("/crm/so-quy") ||
+    returnTo?.startsWith("/website-studio")
+  ) {
     const url = new URL(returnTo, localOrigin);
-    if (url.origin === localOrigin && (url.pathname.startsWith("/manage/") || url.pathname === "/crm/so-quy")) {
+    if (
+      url.origin === localOrigin &&
+      (url.pathname.startsWith("/manage/") || url.pathname === "/crm/so-quy" || url.pathname === "/website-studio")
+    ) {
       return url.pathname + url.search;
     }
   }

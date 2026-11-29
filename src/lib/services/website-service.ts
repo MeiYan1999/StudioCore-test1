@@ -241,9 +241,9 @@ export function isPublishedWebsiteDerivative(
 
   return rows.some(({ config, albumId }) => {
     const websiteConfig = parseWebsiteConfig(config);
-    const hasVisiblePhotoSection = websiteConfig.sections.some(
-      ({ key, visible }) =>
-        visible && (key === "highlights" || key === "albums"),
+    const hasVisiblePhotoSection = websiteConfig.pageBlocks.some(
+      ({ type, enabled }) =>
+        enabled && (type === "featured" || type === "portfolio"),
     );
     return (
       hasVisiblePhotoSection &&
@@ -270,7 +270,7 @@ export function saveWebsiteConfig(
   );
   db.update(studioWebsites)
     .set({
-      config: JSON.stringify(parseWebsiteConfig(parsed.data.config)),
+      config: JSON.stringify(parsed.data.config),
       template: parsed.data.template,
       updatedAt: new Date(),
     })

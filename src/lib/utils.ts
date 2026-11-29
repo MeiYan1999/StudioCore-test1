@@ -70,6 +70,7 @@ export function initials(name: string): string {
 }
 
 export function safeReturnTo(value: string | null | undefined): string {
+  if (value === "/website-studio") return value;
   if (!value || !value.startsWith("/manage") || value.startsWith("//")) {
     return "/manage/dashboard";
   }
