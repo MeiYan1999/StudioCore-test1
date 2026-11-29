@@ -10,6 +10,8 @@ import {
   type NavItem,
   type NotificationView,
 } from "@/components/layout/app-shell";
+import { applyBusinessMode } from "@/lib/business-modes";
+import { getBusinessMode } from "@/lib/services/settings-service";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +21,9 @@ export default async function ManageLayout({
   children: React.ReactNode;
 }) {
   const actor = await requireActor();
-  const notificationSummary = getNotificationsForActor(getDb(), actor);
+  const db = getDb();
+  const businessMode = getBusinessMode(db, actor.tenantId);
+  const notificationSummary = getNotificationsForActor(db, actor);
 
   const groups: NavGroup[] = [];
 
@@ -150,6 +154,17 @@ export default async function ManageLayout({
     );
   }
 
+  if (
+    businessMode === "rental" &&
+    hasPermission(actor.permissions, "schedule.view")
+  ) {
+    groups.find((group) => group.label === "Vận hành")?.items.push({
+      href: "/manage/wardrobe/rentals",
+      label: "Đơn thuê",
+      icon: "rentals",
+    });
+  }
+
   if (hasPermission(actor.permissions, "settings.manage")) {
     groups.push({
       label: "Website & tăng trưởng",
@@ -225,7 +240,7 @@ export default async function ManageLayout({
         canChangePassword: actor.canChangePassword,
         branches: actor.branches,
       }}
-      nav={groups}
+      nav={applyBusinessMode(groups, businessMode)}
       notifications={notifications}
       unreadCount={notificationSummary.unreadCount}
     >
