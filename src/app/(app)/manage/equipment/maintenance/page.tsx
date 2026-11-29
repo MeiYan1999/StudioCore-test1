@@ -138,7 +138,7 @@ export default async function EquipmentMaintenancePage() {
           canManage ? (
             <MaintenanceCreateSheet
               equipment={listEquipment(db, actor).filter((item) => item.status !== "retired")}
-              canRecordExpense={hasPermission(actor.permissions, "finance.manage")}
+              canRecordExpense={hasPermission(actor.permissions, "soquy.ghi")}
             />
           ) : null
         }

@@ -90,7 +90,7 @@ export function createMaintenance(
   if (input.recordExpense && input.cost <= 0) {
     throw new ValidationError("Nhập chi phí lớn hơn 0 để ghi vào sổ quỹ.");
   }
-  if (input.recordExpense && !hasPermission(actor.permissions, "finance.manage")) {
+  if (input.recordExpense && !hasPermission(actor.permissions, "soquy.ghi")) {
     throw new ValidationError("Bạn không có quyền ghi chi phí vào sổ quỹ.");
   }
   const item = db
