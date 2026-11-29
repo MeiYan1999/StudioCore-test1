@@ -1495,7 +1495,7 @@ export function WebsiteStudioEditor({
             <div>
               <h2 className="text-lg font-semibold">Blog studio</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Bài có tiêu đề và nội dung sẽ xuất hiện khi khối Blog studio được bật trong Bố cục.
+                Bài chưa có tiêu đề hoặc nội dung được lưu nháp. Bài hoàn chỉnh sẽ xuất hiện khi khối Blog studio được bật trong Bố cục.
               </p>
             </div>
             <Button

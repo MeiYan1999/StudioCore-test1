@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { websiteSaveSchema } from "@/lib/validators/website";
 import {
   defaultWebsiteConfig,
   parseWebsiteConfig,
@@ -121,6 +122,18 @@ describe("website config", () => {
     ]);
     config.pageBlocks[2].data!.items![0].title = "Đổi nội dung";
     expect(applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house").pageBlocks[2].data!.items![0].title).not.toBe("Đổi nội dung");
+  });
+
+  it("saves incomplete blog drafts without marking the blog complete", () => {
+    const drafts = [
+      { id: "body-draft", title: "", content: "Nội dung đang viết", category: "", excerpt: "" },
+      { id: "title-draft", title: "Tiêu đề đang viết", content: "", category: "", excerpt: "" },
+    ];
+    const { config } = websiteSaveSchema.parse({ config: { blogPosts: drafts }, template: null });
+
+    expect(config.blogPosts).toEqual(drafts);
+    expect(parseWebsiteConfig(JSON.stringify(config)).blogPosts).toEqual(drafts);
+    expect(websiteCompletion(config).panels.blog.missing).toBe(true);
   });
 
   it("reports done and missing states with a stable completion count", () => {

@@ -197,7 +197,7 @@ export const websiteConfigSchema = z
       category: z.string().trim().max(80).default(""),
       excerpt: z.string().trim().max(320).default(""),
       content: z.string().trim().max(5000),
-    })).max(12).default([]).transform((posts) => posts.filter((post) => post.title && post.content)),
+    })).max(12).default([]),
     seo: z
       .object({
         title: z.string().trim().max(160).default(""),
@@ -224,6 +224,10 @@ export const websiteConfigSchema = z
   }));
 
 export type WebsiteConfig = z.infer<typeof websiteConfigSchema>;
+
+export function isPublishableWebsitePost(post: WebsiteConfig["blogPosts"][number]): boolean {
+  return Boolean(post.title.trim() && post.content.trim());
+}
 
 export type WebsitePanelKey =
   | "template"
@@ -284,7 +288,7 @@ export function websiteCompletion(config: WebsiteConfig): {
         config.contact.address,
     ),
     faq: config.faq.items.length > 0,
-    blog: config.blogPosts.length > 0,
+    blog: config.blogPosts.some(isPublishableWebsitePost),
     seo: Boolean(config.seo.title.trim() || config.seo.description.trim()),
   };
   const keys = Object.keys(done) as WebsitePanelKey[];

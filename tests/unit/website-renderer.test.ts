@@ -13,7 +13,11 @@ describe("website block renderer", () => {
   it("renders enabled blocks in saved order with their data on the public site", () => {
     const config = parseWebsiteConfig({
       theme: { styleId: "suong-som-dalat" },
-      blogPosts: [{ id: "studio-post", title: "Kinh nghiệm ngoại cảnh", content: "Hẹn nhau trước giờ vàng." }],
+      blogPosts: [
+        { id: "studio-post", title: "Kinh nghiệm ngoại cảnh", content: "Hẹn nhau trước giờ vàng." },
+        { id: "draft-body", title: "", content: "Nội dung chỉ có trong bản nháp" },
+        { id: "draft-title", title: "Tiêu đề chỉ có trong bản nháp", content: "" },
+      ],
       pageBlocks: [
         { id: "stats", type: "custom_stats", data: { items: [{ title: "48 giờ", subtitle: "Chọn ảnh" }] } },
         { id: "blog", type: "blog" },
@@ -36,6 +40,8 @@ describe("website block renderer", () => {
     expect(html).toContain("Hẹn nhau trước giờ vàng.");
     expect(html).toMatch(/href="#dat-lich"[^>]*>Bắt đầu/);
     expect(html).not.toContain("Nội dung bị ẩn");
+    expect(html).not.toContain("Nội dung chỉ có trong bản nháp");
+    expect(html).not.toContain("Tiêu đề chỉ có trong bản nháp");
     expect(html).toContain("lg:grid-cols-[13rem_minmax(0,1fr)]");
   });
 });

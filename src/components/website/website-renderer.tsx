@@ -4,7 +4,7 @@ import { WebsiteContactCta } from "@/components/website/website-contact-cta";
 import { WebsiteLeadForm } from "@/components/website/website-lead-form";
 import { WebsitePackageInquiryLink } from "@/components/website/website-package-inquiry-link";
 import type { WebsitePublicData } from "@/lib/services/website-service";
-import type { WebsiteConfig } from "@/lib/website/config";
+import { isPublishableWebsitePost, type WebsiteConfig } from "@/lib/website/config";
 import { safeBlockHref, type PageBlock } from "@/lib/website/page-blocks";
 import { websiteFontFamily, websiteFontVariables } from "@/lib/website/fonts";
 import { getWebsiteStyle } from "@/lib/website/styles";
@@ -561,13 +561,14 @@ function websiteContent(
           </div>
         </section>
       );
-    case "blog":
+    case "blog": {
+      const posts = config.blogPosts.filter(isPublishableWebsitePost);
       return (
         <section className="bg-[var(--website-surface)] px-5 py-16 sm:py-24" id="blog">
           <div className="mx-auto max-w-3xl">
             <SectionHeading eyebrow="Blog studio" title="Nhật ký & kinh nghiệm" />
             <div className="space-y-3">
-              {config.blogPosts.map((post) => (
+              {posts.map((post) => (
                 <details key={post.id} className={`border border-[var(--website-border)] bg-[var(--website-bg)] p-5 ${style.cardRadius}`}>
                   <summary className="cursor-pointer text-lg font-semibold">{post.title}</summary>
                   {post.category ? <p className="mt-2 text-sm text-[var(--website-muted)]">{post.category}</p> : null}
@@ -575,13 +576,14 @@ function websiteContent(
                   <p className="mt-4 whitespace-pre-wrap text-sm leading-7">{post.content}</p>
                 </details>
               ))}
-              {config.blogPosts.length === 0 ? (
+              {posts.length === 0 ? (
                 <p className="text-center text-sm text-[var(--website-muted)]">Studio chưa đăng bài viết.</p>
               ) : null}
             </div>
           </div>
         </section>
       );
+    }
     case "about":
       return (
         <section id="gioi-thieu" className="bg-[var(--website-bg)] px-5 py-16 sm:py-24">
@@ -795,7 +797,7 @@ export function WebsiteRenderer({
       case "faq":
         return config.faq.items.length > 0;
       case "blog":
-        return config.blogPosts.length > 0;
+        return config.blogPosts.some(isPublishableWebsitePost);
       default:
         return true;
     }
