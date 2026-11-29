@@ -1,3 +1,4 @@
+import type { PaymentMethod } from "../finance/constants";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
@@ -25,6 +26,7 @@ export type MaintenanceInput = {
   cost: number;
   lockEquipment: boolean;
   recordExpense: boolean;
+  expenseMethod?: PaymentMethod;
 };
 
 export type MaintenanceView = {
@@ -134,7 +136,7 @@ export function createMaintenance(
           vendor: "",
           description: `${MAINTENANCE_KIND_LABELS[input.kind]}: ${item.name} (${item.serialNumber})`,
           occurredAt: new Date().toISOString(),
-          method: "cash",
+          method: input.expenseMethod ?? "cash",
         });
       }
       writeAudit(txDb, {

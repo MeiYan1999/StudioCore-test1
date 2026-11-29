@@ -1,5 +1,6 @@
 "use server";
 
+import type { PaymentMethod } from "../finance/constants";
 import { revalidatePath } from "next/cache";
 import {
   getFormString,
@@ -184,6 +185,7 @@ export async function createMaintenanceAction(
       cost: parseMoney(getFormString(formData, "cost")),
       lockEquipment: formData.get("lockEquipment") === "on",
       recordExpense: formData.get("recordExpense") === "on",
+      expenseMethod: (getFormString(formData, "expenseMethod") || "cash") as PaymentMethod,
     });
     revalidateRentalHouse();
     revalidatePath("/manage/finance");

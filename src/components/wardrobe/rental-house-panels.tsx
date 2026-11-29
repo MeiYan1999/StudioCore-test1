@@ -1,5 +1,6 @@
 "use client";
 
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from "@/lib/finance/constants";
 import { useActionState, useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
@@ -315,6 +316,23 @@ export function MaintenanceCreateSheet({
               <input type="checkbox" name="recordExpense" className="h-4 w-4" />
               Ghi chi phí vào sổ quỹ
             </label>
+          ) : null}
+          {canRecordExpense ? (
+            <div>
+              <Label htmlFor="maintenance-method">Hình thức chi (khi ghi sổ quỹ)</Label>
+              <select
+                id="maintenance-method"
+                name="expenseMethod"
+                defaultValue="cash"
+                className="mt-1.5 h-10 w-full rounded-md border border-border bg-surface px-3 text-sm"
+              >
+                {PAYMENT_METHODS.map((method) => (
+                  <option key={method} value={method}>
+                    {PAYMENT_METHOD_LABELS[method]}
+                  </option>
+                ))}
+              </select>
+            </div>
           ) : null}
           <SheetFooter>
             <SheetClose asChild>
