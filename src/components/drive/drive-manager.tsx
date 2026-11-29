@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PhotoMarkupPreview } from "@/components/albums/photo-markup-preview";
 import { DRIVE_MARKUP_PALETTE } from "@/lib/drive/markup";
 import {
   createDrivePairingCodeAction,
@@ -442,7 +443,16 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
                     {pick.note ? <span className="text-muted-foreground"> — {pick.note}</span> : null}
                     {pick.markup ? (
                       <div className="ml-4 mt-1 space-y-1">
-                        <Badge tone="info">Khách vẽ</Badge>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge tone="info">Khách vẽ</Badge>
+                          {picksFor ? (
+                            <PhotoMarkupPreview
+                              name={pick.name}
+                              url={`/api/drive/shares/${encodeURIComponent(picksFor.id)}/file/${encodeURIComponent(pick.id)}`}
+                              markup={pick.markup}
+                            />
+                          ) : null}
+                        </div>
                         {DRIVE_MARKUP_PALETTE.filter(({ color }) =>
                           pick.markup?.strokes.some((stroke) => stroke.c === color),
                         ).map(({ color, name }) => (

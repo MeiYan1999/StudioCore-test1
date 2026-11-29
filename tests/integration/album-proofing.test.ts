@@ -15,6 +15,8 @@ import {
   createDriveShare,
   driveSharePinVersion,
   getDrivePhotoCodesForActor,
+  getDrivePicksForActor,
+  getDriveShareFileForActor,
   listDrivePublicFiles,
   pairDriveDevice,
   replaceDriveShareFiles,
@@ -90,6 +92,10 @@ describe("Album proofing routes", () => {
     expect(await (await annotatePhoto()).json()).toMatchObject({ picked: true, markup: { strokes } });
     setDrivePick(db, share, video.id, { picked: true });
     expect(getDrivePhotoCodesForActor(db, actor, share.id)).toEqual(["IMG_001"]);
+    expect(getDrivePicksForActor(db, actor, share.id).find((pick) => pick.markup)?.id).toBe(photo.id);
+    expect(getDriveShareFileForActor(db, actor, share.id, photo.id).file.id).toBe(photo.id);
+    expect(() => getDriveShareFileForActor(db, other.actor, share.id, photo.id)).toThrow();
+    expect(() => getDriveShareFileForActor(db, actor, share.id, otherVideo.id)).toThrow();
 
     replaceDriveShareFiles(db, device, share.id, [image]);
     expect((await GET(videoRequest(share.slug, video.id))).status).toBe(404);

@@ -591,11 +591,12 @@ export function listDriveSharesForTenant(db: AppDb, actor: ActorContext): DriveS
   );
 }
 
-export type DrivePick = { key: string; name: string; note: string | null; markup: DriveMarkup | null };
+export type DrivePick = { id: string; key: string; name: string; note: string | null; markup: DriveMarkup | null };
 
 function picksOf(db: AppDb, shareId: string, photosOnly = false): DrivePick[] {
   return db
     .select({
+      id: driveShareFiles.id,
       key: driveShareFiles.fileKey,
       name: driveShareFiles.name,
       note: driveShareFiles.note,
@@ -623,6 +624,24 @@ export function getDrivePicksForActor(db: AppDb, actor: ActorContext, shareId: s
 export function getDriveShareForActor(db: AppDb, actor: ActorContext, shareId: string): DriveShareRow {
   assertPermission(actor, "albums.view");
   return getTenantShare(db, actor, shareId);
+}
+
+/** Ảnh của một link để nhân viên xem lại nét khách vẽ; không phụ thuộc trạng thái/PIN của link. */
+export function getDriveShareFileForActor(
+  db: AppDb,
+  actor: ActorContext,
+  shareId: string,
+  fileId: string,
+): { share: DriveShareRow; file: DriveShareFileRow; device: DriveDevice } {
+  const share = getDriveShareForActor(db, actor, shareId);
+  const file = getDriveShareFile(db, share.id, fileId);
+  const device = db
+    .select()
+    .from(driveDevices)
+    .where(and(eq(driveDevices.id, share.deviceId), eq(driveDevices.tenantId, actor.tenantId)))
+    .get();
+  if (!file || !device) throw new NotFoundError("Không tìm thấy tệp.");
+  return { share, file, device };
 }
 
 export function getDrivePhotoCodesForActor(db: AppDb, actor: ActorContext, shareId: string): string[] {
