@@ -414,3 +414,23 @@ export const WEBSITE_SCHEDULE_STATUS_LABELS: Record<WebsiteConfig["schedule"]["s
   limited: "Sắp kín lịch",
   closed: "Tạm ngưng nhận lịch",
 };
+
+function relativeLuminance(hex: string): number {
+  const channels = [1, 3, 5].map((index) => {
+    const value = parseInt(hex.slice(index, index + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+/** Text colour for accent-filled buttons; recomputed once the studio overrides accent or background. */
+export function websiteOnAccentColor(
+  theme: WebsiteConfig["theme"],
+  style: { fg: string; accent: string },
+): string {
+  if (!theme.accentOverride && theme.background === "auto") return style.fg;
+  const accent = theme.accentOverride ?? style.accent;
+  if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return style.fg;
+  const luminance = relativeLuminance(accent);
+  return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.05 ? "#ffffff" : "#111111";
+}

@@ -8,6 +8,7 @@ import {
   describeWebsiteVoucher,
   findWebsiteVoucher,
   websiteBackgroundPalette,
+  websiteOnAccentColor,
 } from "@/lib/website/config";
 import {
   applyWebsiteTemplate,
@@ -312,6 +313,14 @@ describe("website studio extras", () => {
     const dark = websiteBackgroundPalette({ ...theme, background: "dark" }, palette, "light");
     expect(dark.bg).not.toBe("#fff");
     expect(dark.accent).toBe("#f00");
+  });
+
+  it("picks readable button text once accent or background is overridden", () => {
+    const theme = parseWebsiteConfig({}).theme;
+    const style = { fg: "#222222", accent: "#b4603a" };
+    expect(websiteOnAccentColor(theme, style)).toBe("#222222");
+    expect(websiteOnAccentColor({ ...theme, accentOverride: "#0ea5e9" }, style)).toBe("#111111");
+    expect(websiteOnAccentColor({ ...theme, accentOverride: "#27272a" }, style)).toBe("#ffffff");
   });
 
   it("keeps schedule, vouchers and branches when applying a template", () => {

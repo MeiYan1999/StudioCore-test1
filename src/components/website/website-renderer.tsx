@@ -9,6 +9,7 @@ import {
   describeWebsiteVoucher,
   isPublishableWebsitePost,
   websiteBackgroundPalette,
+  websiteOnAccentColor,
   type WebsiteConfig,
 } from "@/lib/website/config";
 import { safeBlockHref, type PageBlock } from "@/lib/website/page-blocks";
@@ -170,7 +171,7 @@ function websiteContent(
           </p>
           <a
             href="#dat-lich"
-            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-fg)] shadow-lg transition hover:opacity-90 ${style.buttonRadius}`}
+            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-on-accent)] shadow-lg transition hover:opacity-90 ${style.buttonRadius}`}
           >
             Đặt lịch tư vấn
           </a>
@@ -866,6 +867,7 @@ export function WebsiteRenderer({
     "--website-border": `color-mix(in srgb, ${palette.muted} 30%, ${palette.bg})`,
     "--website-image-fg": "white",
     "--website-accent": config.theme.accentOverride ?? style.palette.accent,
+    "--website-on-accent": websiteOnAccentColor(config.theme, style.palette),
     "--website-font-heading": websiteFontFamily(style.headingStyle === "editorial" ? style.fontPair.heading : "Be Vietnam Pro"),
     "--website-font-body": websiteFontFamily(style.fontPair.body),
   } as CSSProperties;
@@ -903,7 +905,7 @@ export function WebsiteRenderer({
       style={{ ...accentStyle, fontFamily: "var(--website-font-body)" }}
     >
       {config.general.announcement.enabled && config.general.announcement.text ? (
-        <div className="bg-[var(--website-accent)] px-4 py-2 text-center text-xs font-medium text-[var(--website-fg)] sm:text-sm">
+        <div className="bg-[var(--website-accent)] px-4 py-2 text-center text-xs font-medium text-[var(--website-on-accent)] sm:text-sm">
           {config.general.announcement.text}
         </div>
       ) : null}

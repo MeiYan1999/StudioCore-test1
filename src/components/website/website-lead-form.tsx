@@ -198,7 +198,7 @@ export function WebsiteLeadForm({
         <Button
           type="submit"
           disabled={submitting || previewOnly}
-          className="bg-[var(--website-accent)] text-[var(--website-fg)] hover:opacity-90"
+          className="bg-[var(--website-accent)] text-[var(--website-on-accent)] hover:opacity-90"
         >
           {submitting ? "Đang gửi…" : "Gửi yêu cầu đặt lịch"}
         </Button>
