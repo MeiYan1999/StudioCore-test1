@@ -277,6 +277,7 @@ export async function deleteTenantFromPlatformAction(formData: FormData): Promis
     "album_sources",
     "albums",
     "drive_connections",
+    "drive_video_comments",
     "google_calendar_connections",
     "payment_requests",
     "photo_filter_items",

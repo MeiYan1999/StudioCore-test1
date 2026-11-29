@@ -28,10 +28,13 @@ import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ComparePhotoButton, PhotoComparison, usePhotoComparison } from "@/components/albums/photo-comparison";
 import { DriveMarkupEditor } from "@/components/drive/drive-markup-editor";
+import { DriveVideoProof } from "@/components/drive/drive-video-proof";
 import { formatDriveBytes } from "@/lib/drive/constants";
 import type { DriveMarkup } from "@/lib/drive/markup";
 import type { DrivePublicFile } from "@/lib/services/drive-service";
+import { formatLightroomFilter, photoCodeFromFilename } from "@/lib/share/copy-formats";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -67,6 +70,7 @@ export function DriveGallery(props: Props) {
   const { slug, kind, maxSelect, allowOriginal } = props;
   const base = `/api/drive/s/${encodeURIComponent(slug)}`;
   const [files, setFiles] = useState(props.files);
+  const comparison = usePhotoComparison();
   const [submitted, setSubmitted] = useState(props.submittedAt !== null);
   const [tab, setTab] = useState<GalleryTab>("all");
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -110,7 +114,7 @@ export function DriveGallery(props: Props) {
   const openFileId = openFile?.id ?? "";
   const isLightboxOpen = openFile !== null;
   const photoCodes = useMemo(
-    () => files.filter((file) => file.picked).map((file) => file.name.replace(/\.[^.]+$/, "")),
+    () => files.filter((file) => file.picked && (file.kind === "image" || file.kind === "raw")).map((file) => photoCodeFromFilename(file.name)),
     [files],
   );
   const downloadFiles = selecting ? files.filter((file) => file.picked) : files;
@@ -388,10 +392,10 @@ export function DriveGallery(props: Props) {
 
   async function saveMarkup(fileId: string, markup: DriveMarkup): Promise<boolean> {
     try {
-      const response = await fetch(`${base}/pick`, {
+      const response = await fetch("/api/g/annotate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fileId, markup }),
+        body: JSON.stringify({ slug, photoId: fileId, strokes: markup.strokes, notes: markup.notes }),
       });
       const data = (await response.json().catch(() => null)) as
         | { error?: string; picked?: boolean; markup?: DriveMarkup | null }
@@ -521,6 +525,7 @@ export function DriveGallery(props: Props) {
 
       <div className="sticky top-0 z-30 border-y border-slate-200 bg-white/95 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
         <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+          <PhotoComparison photos={comparison.photos} clear={comparison.clear} />
           <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-slate-100 p-1 dark:bg-neutral-800">
             <button
               type="button"
@@ -610,11 +615,11 @@ export function DriveGallery(props: Props) {
             <button
               type="button"
               disabled={!photoCodes.length}
-              onClick={() => void copyText(photoCodes.join(", "), "Đã sao chép mã ảnh đã chọn.")}
+              onClick={() => void copyText(formatLightroomFilter(photoCodes), "Đã sao chép mã ảnh cho Lightroom.")}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-blue-300 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-950/40 sm:text-sm"
             >
               <Copy className="h-4 w-4" aria-hidden />
-              Mã
+              Lightroom
             </button>
           </div>
         </div>
@@ -668,6 +673,13 @@ export function DriveGallery(props: Props) {
                   <span className="pointer-events-none absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium text-white">
                     {file.name}
                   </span>
+                  {file.kind === "image" || file.kind === "raw" ? (
+                    <ComparePhotoButton
+                      name={file.name}
+                      selected={comparison.photos.some(({ id }) => id === file.id)}
+                      onClick={() => comparison.toggle({ id: file.id, name: file.name, url: fileUrl(file.id, "preview") })}
+                    />
+                  ) : null}
                 </div>
                 <div className="flex min-h-12 items-center gap-1.5 px-2 py-1.5">
                   {selecting ? (
@@ -750,7 +762,7 @@ export function DriveGallery(props: Props) {
             <button
               type="button"
               disabled={!photoCodes.length}
-              onClick={() => void copyText(photoCodes.join(", "), "Đã sao chép mã ảnh đã chọn.")}
+              onClick={() => void copyText(formatLightroomFilter(photoCodes), "Đã sao chép mã ảnh cho Lightroom.")}
               className="inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               <Copy className="h-3.5 w-3.5" aria-hidden />
@@ -925,20 +937,7 @@ export function DriveGallery(props: Props) {
 
             <div className="relative min-h-0 flex-1">
               {openFile.kind === "video" ? (
-              <div
-                className={cn(
-                  "absolute inset-x-0 top-0 flex items-center justify-center px-10",
-                  "bottom-24 sm:bottom-0",
-                )}
-              >
-                <video
-                  key={openFile.id}
-                  src={fileUrl(openFile.id, "preview")}
-                  controls
-                  playsInline
-                  className="max-h-full max-w-full"
-                />
-              </div>
+              <DriveVideoProof key={openFile.id} slug={slug} videoId={openFile.id} url={fileUrl(openFile.id, "preview")} />
             ) : openFile.kind === "other" ? (
               <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
                 Không xem trước được loại tệp này.
