@@ -114,6 +114,15 @@ export const websiteConfigSchema = z
           })
           .prefault({}),
         floatingContact: z.boolean().default(true),
+        logoUrl: z.string().trim().max(2000).default(""),
+        customDomain: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .max(253)
+          .regex(/^$|^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/)
+          .catch("")
+          .default(""),
       })
       .prefault({}),
     hero: z
@@ -176,8 +185,49 @@ export const websiteConfigSchema = z
         facebook: z.string().trim().max(500).default(""),
         address: z.string().trim().max(300).default(""),
         mapUrl: z.string().trim().max(2000).default(""),
+        instagram: z.string().trim().max(500).default(""),
+        tiktok: z.string().trim().max(500).default(""),
+        youtube: z.string().trim().max(500).default(""),
+        messenger: z.string().trim().max(500).default(""),
+        email: z.string().trim().max(200).default(""),
+        branches: z
+          .array(
+            z.object({
+              name: z.string().trim().max(120).default(""),
+              address: z.string().trim().max(300).default(""),
+              mapUrl: z.string().trim().max(2000).default(""),
+            }),
+          )
+          .max(8)
+          .default([]),
       })
       .prefault({}),
+    schedule: z
+      .object({
+        status: z.enum(["open", "limited", "closed"]).default("open"),
+        busyDates: z
+          .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+          .max(366)
+          .default([]),
+      })
+      .prefault({}),
+    vouchers: z
+      .array(
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .toUpperCase()
+            .regex(/^[A-Z0-9_-]{2,24}$/),
+          kind: z.enum(["percent", "amount"]).default("percent"),
+          value: z.number().int().min(1).max(1_000_000_000).default(10),
+          note: z.string().trim().max(160).default(""),
+          active: z.boolean().default(true),
+        }),
+      )
+      .max(20)
+      .catch([])
+      .default([]),
     faq: z
       .object({
         items: z
@@ -214,6 +264,8 @@ export const websiteConfigSchema = z
           .string()
           .regex(/^#[0-9a-fA-F]{6}$/)
           .optional(),
+        background: z.enum(["auto", "light", "dark"]).default("auto"),
+        menuLayout: z.enum(["top", "side"]).default("top"),
       })
       .prefault({}),
   })
@@ -240,10 +292,12 @@ export type WebsitePanelKey =
   | "videos"
   | "pricing"
   | "reviews"
+  | "schedule"
   | "contact"
   | "faq"
   | "blog"
-  | "seo";
+  | "seo"
+  | "brand";
 
 export function defaultWebsiteConfig(): WebsiteConfig {
   return websiteConfigSchema.parse({});
@@ -287,9 +341,11 @@ export function websiteCompletion(config: WebsiteConfig): {
         config.contact.facebook ||
         config.contact.address,
     ),
+    schedule: true,
     faq: config.faq.items.length > 0,
     blog: config.blogPosts.some(isPublishableWebsitePost),
     seo: Boolean(config.seo.title.trim() || config.seo.description.trim()),
+    brand: Boolean(config.general.logoUrl || config.general.customDomain),
   };
   const keys = Object.keys(done) as WebsitePanelKey[];
   const completed = keys.filter((key) => done[key]).length;
@@ -306,4 +362,32 @@ export function websiteCompletion(config: WebsiteConfig): {
 
 export function videoEmbedUrl(input: string): string | null {
   return toEmbedUrl(input);
+}
+
+export const WEBSITE_ACCENT_SWATCHES = [
+  "#e11d48",
+  "#db2777",
+  "#b4603a",
+  "#c9a24b",
+  "#15803d",
+  "#0ea5e9",
+  "#ea580c",
+  "#27272a",
+] as const;
+
+export type WebsiteVoucher = WebsiteConfig["vouchers"][number];
+
+export function findWebsiteVoucher(
+  config: WebsiteConfig,
+  code: string,
+): WebsiteVoucher | null {
+  const wanted = code.trim().toUpperCase();
+  if (!wanted) return null;
+  return config.vouchers.find((voucher) => voucher.active && voucher.code === wanted) ?? null;
+}
+
+export function describeWebsiteVoucher(voucher: WebsiteVoucher): string {
+  return voucher.kind === "percent"
+    ? `Giảm ${Math.min(voucher.value, 100)}%`
+    : `Giảm ${voucher.value.toLocaleString("vi-VN")}đ`;
 }

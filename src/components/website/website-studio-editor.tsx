@@ -712,7 +712,7 @@ export function WebsiteStudioEditor({
                   onClick={() => {
                     setConfig((current) => ({
                       ...current,
-                      theme: { styleId: style.id },
+                      theme: { ...current.theme, styleId: style.id, accentOverride: undefined },
                     }));
                     setDirty(true);
                   }}
@@ -778,7 +778,7 @@ export function WebsiteStudioEditor({
                   onClick={() => {
                     setConfig((current) => ({
                       ...current,
-                      theme: { styleId: current.theme.styleId },
+                      theme: { ...current.theme, accentOverride: undefined },
                     }));
                     setDirty(true);
                   }}

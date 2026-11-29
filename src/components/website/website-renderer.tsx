@@ -53,7 +53,9 @@ function placeholderGradient(index: number): string {
 }
 
 function hasContactDetails(contact: WebsiteConfig["contact"]): boolean {
-  return Object.values(contact).some((value) => value.trim().length > 0);
+  return Object.values(contact).some((value) =>
+    typeof value === "string" ? value.trim().length > 0 : value.length > 0,
+  );
 }
 
 function WebsiteImage({
