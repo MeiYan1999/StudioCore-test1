@@ -34,7 +34,7 @@ export function WebsiteContactCta({
           target="_blank"
           rel="noreferrer"
           onClick={recordClick}
-          className="flex h-12 items-center gap-2 rounded-full bg-[var(--website-accent)] px-4 text-sm font-semibold text-white shadow-lg"
+          className="flex h-12 items-center gap-2 rounded-full bg-[var(--website-accent)] px-4 text-sm font-semibold text-[var(--website-fg)] shadow-lg"
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
           Zalo
@@ -44,7 +44,7 @@ export function WebsiteContactCta({
         <a
           href={phoneHref}
           onClick={recordClick}
-          className="flex h-12 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-foreground shadow-lg"
+          className="flex h-12 items-center gap-2 rounded-full bg-[var(--website-surface)] px-4 text-sm font-semibold text-[var(--website-fg)] shadow-lg"
         >
           <Phone className="h-4 w-4 text-[var(--website-accent)]" aria-hidden />
           Gọi ngay

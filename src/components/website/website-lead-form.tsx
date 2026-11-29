@@ -52,7 +52,12 @@ export function WebsiteLeadForm({ slug, services }: WebsiteLeadFormProps) {
     <form className="space-y-4" onSubmit={submit}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="website-lead-name">Họ và tên</Label>
+          <Label
+            htmlFor="website-lead-name"
+            className="text-[var(--website-fg)]"
+          >
+            Họ và tên
+          </Label>
           <Input
             id="website-lead-name"
             name="name"
@@ -60,10 +65,16 @@ export function WebsiteLeadForm({ slug, services }: WebsiteLeadFormProps) {
             placeholder="Tên của bạn"
             maxLength={120}
             required
+            className="border-[var(--website-border)] bg-[var(--website-surface)] text-[var(--website-fg)] placeholder:text-[var(--website-muted)] focus-visible:ring-[var(--website-accent)] focus-visible:ring-offset-[var(--website-bg)]"
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="website-lead-phone">Số điện thoại</Label>
+          <Label
+            htmlFor="website-lead-phone"
+            className="text-[var(--website-fg)]"
+          >
+            Số điện thoại
+          </Label>
           <Input
             id="website-lead-phone"
             name="phone"
@@ -72,18 +83,34 @@ export function WebsiteLeadForm({ slug, services }: WebsiteLeadFormProps) {
             placeholder="09xx xxx xxx"
             maxLength={40}
             required
+            className="border-[var(--website-border)] bg-[var(--website-surface)] text-[var(--website-fg)] placeholder:text-[var(--website-muted)] focus-visible:ring-[var(--website-accent)] focus-visible:ring-offset-[var(--website-bg)]"
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="website-lead-date">Ngày mong muốn</Label>
-          <Input id="website-lead-date" name="preferredDate" type="date" />
+          <Label
+            htmlFor="website-lead-date"
+            className="text-[var(--website-fg)]"
+          >
+            Ngày mong muốn
+          </Label>
+          <Input
+            id="website-lead-date"
+            name="preferredDate"
+            type="date"
+            className="border-[var(--website-border)] bg-[var(--website-surface)] text-[var(--website-fg)] focus-visible:ring-[var(--website-accent)] focus-visible:ring-offset-[var(--website-bg)]"
+          />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="website-lead-service">Dịch vụ quan tâm</Label>
+          <Label
+            htmlFor="website-lead-service"
+            className="text-[var(--website-fg)]"
+          >
+            Dịch vụ quan tâm
+          </Label>
           <select
             id="website-lead-service"
             name="serviceId"
-            className="h-10 w-full rounded-lg border border-[var(--input-border)] bg-white px-3 text-sm"
+            className="h-10 w-full rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-3 text-sm text-[var(--website-fg)]"
           >
             <option value="">Chưa chọn dịch vụ</option>
             {services.map((service) => (
@@ -95,25 +122,30 @@ export function WebsiteLeadForm({ slug, services }: WebsiteLeadFormProps) {
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="website-lead-message">Lời nhắn</Label>
+        <Label
+          htmlFor="website-lead-message"
+          className="text-[var(--website-fg)]"
+        >
+          Lời nhắn
+        </Label>
         <textarea
           id="website-lead-message"
           name="message"
           rows={4}
           maxLength={2000}
           placeholder="Bạn muốn studio tư vấn thêm điều gì?"
-          className="w-full resize-y rounded-lg border border-[var(--input-border)] bg-white px-3 py-2 text-sm"
+          className="w-full resize-y rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-3 py-2 text-sm text-[var(--website-fg)] placeholder:text-[var(--website-muted)]"
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="submit"
           disabled={submitting}
-          className="bg-[var(--website-accent)] text-white hover:opacity-90"
+          className="bg-[var(--website-accent)] text-[var(--website-fg)] hover:opacity-90"
         >
           {submitting ? "Đang gửi…" : "Gửi yêu cầu đặt lịch"}
         </Button>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p aria-live="polite" className="text-sm text-[var(--website-muted)]">
           {message}
         </p>
       </div>

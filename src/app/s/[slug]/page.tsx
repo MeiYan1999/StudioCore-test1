@@ -48,6 +48,7 @@ export default async function WebsitePage({ params, searchParams }: RouteProps) 
       data={getWebsitePublicData(db, website.tenantId, website.config)}
       slug={slug}
       studioName={website.tenantName}
+      preview={isPreview}
     />
   );
 }
