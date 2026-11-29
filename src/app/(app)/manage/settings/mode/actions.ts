@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db/client";
-import { isBusinessMode } from "@/lib/business-modes";
+import {
+  businessModeSaveRedirectTarget,
+  isBusinessMode,
+} from "@/lib/business-modes";
 import { ValidationError } from "@/lib/errors";
 import { requireActor } from "@/lib/auth/session";
 import { setBusinessMode } from "@/lib/services/settings-service";
@@ -17,5 +20,5 @@ export async function chooseBusinessModeAction(formData: FormData): Promise<void
 
   setBusinessMode(getDb(), actor, mode);
   revalidatePath("/manage", "layout");
-  redirect("/manage/dashboard?modeUpdated=1");
+  redirect(businessModeSaveRedirectTarget(actor.permissions));
 }

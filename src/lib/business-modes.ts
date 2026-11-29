@@ -1,4 +1,5 @@
 import type { NavGroup } from "@/components/layout/app-shell";
+import type { Permission } from "@/lib/auth/roles";
 
 export const BUSINESS_MODES = [
   {
@@ -70,6 +71,14 @@ export function isBusinessMode(value: unknown): value is BusinessMode {
 
 export function normalizeBusinessMode(value: unknown): BusinessMode {
   return isBusinessMode(value) ? value : "studio";
+}
+
+export function businessModeSaveRedirectTarget(
+  permissions: readonly Permission[],
+): string {
+  return permissions.includes("dashboard.view")
+    ? "/manage/dashboard?modeUpdated=1"
+    : "/manage/settings/mode?saved=1";
 }
 
 type BusinessModeNavRules = {

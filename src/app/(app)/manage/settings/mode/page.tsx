@@ -10,6 +10,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
@@ -40,7 +41,7 @@ const MODE_ICONS: Record<BusinessModeIconName, LucideIcon> = {
 export default async function BusinessModePage({
   searchParams,
 }: {
-  searchParams: Promise<{ welcome?: string }>;
+  searchParams: Promise<{ welcome?: string; saved?: string }>;
 }) {
   const actor = await requireActor();
   if (!hasPermission(actor.permissions, "settings.manage")) {
@@ -66,6 +67,12 @@ export default async function BusinessModePage({
         <span aria-hidden="true">/</span>
         <span className="text-foreground">Mô hình vận hành</span>
       </div>
+
+      {params.saved === "1" ? (
+        <Alert tone="success" className="mb-4">
+          Đã cập nhật mô hình vận hành.
+        </Alert>
+      ) : null}
 
       <header className="max-w-3xl">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyBusinessMode,
+  businessModeSaveRedirectTarget,
   normalizeBusinessMode,
 } from "@/lib/business-modes";
 import type { NavGroup } from "@/components/layout/app-shell";
@@ -156,6 +157,15 @@ describe("business mode navigation", () => {
     expect(normalizeBusinessMode("unknown")).toBe("studio");
     expect(hrefs(applyBusinessMode(makeGroups(), "unknown"))).toEqual(
       hrefs(makeGroups()),
+    );
+  });
+
+  it("redirects saved modes based on dashboard access", () => {
+    expect(businessModeSaveRedirectTarget(["dashboard.view"])).toBe(
+      "/manage/dashboard?modeUpdated=1",
+    );
+    expect(businessModeSaveRedirectTarget(["settings.manage"])).toBe(
+      "/manage/settings/mode?saved=1",
     );
   });
 });
