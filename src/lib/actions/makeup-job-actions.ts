@@ -88,7 +88,7 @@ export async function createMakeupJobAction(
     const fees = parseJson(
       feesSchema,
       getFormString(formData, "fees"),
-      "Danh sách phụ phí không hợp lệ.",
+      "Số tiền phụ phí phải là số nguyên không âm.",
     );
 
     createMakeupJob(getDb(), actor, {

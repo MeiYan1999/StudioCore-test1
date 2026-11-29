@@ -9,7 +9,10 @@ import {
   completeMakeupJobAction,
   createMakeupJobAction,
 } from "@/lib/actions/makeup-job-actions";
-import { initialActionState, type ActionState } from "@/lib/actions/action-state";
+import {
+  initialActionState,
+  type ActionState,
+} from "@/lib/actions/action-state";
 import type {
   MakeupArtistOption,
   MakeupFeePreset,
@@ -81,7 +84,9 @@ export function MakeupJobCreateSheet({
 }) {
   const router = useRouter();
   const initialBranchId =
-    branches.find((branch) => branch.id === defaultBranchId)?.id ?? branches[0]?.id ?? "";
+    branches.find((branch) => branch.id === defaultBranchId)?.id ??
+    branches[0]?.id ??
+    "";
   const [nextKey, setNextKey] = useState(2);
   const newSession = (key: number, label: string): SessionDraft => ({
     key,
@@ -132,7 +137,9 @@ export function MakeupJobCreateSheet({
     initialActionState,
   );
 
-  const branchArtists = artists.filter((artist) => artist.branchIds.includes(branchId));
+  const branchArtists = artists.filter((artist) =>
+    artist.branchIds.includes(branchId),
+  );
   const feeTotal = fees.reduce((sum, fee) => sum + toAmount(fee.amount), 0);
   const total = toAmount(basePrice) + feeTotal;
   const balance = total - toAmount(deposit);
@@ -167,18 +174,26 @@ export function MakeupJobCreateSheet({
 
   function patchSession(key: number, patch: Partial<SessionDraft>) {
     setSessions((current) =>
-      current.map((session) => (session.key === key ? { ...session, ...patch } : session)),
+      current.map((session) =>
+        session.key === key ? { ...session, ...patch } : session,
+      ),
     );
   }
 
   function patchFee(key: number, patch: Partial<FeeDraft>) {
-    setFees((current) => current.map((fee) => (fee.key === key ? { ...fee, ...patch } : fee)));
+    setFees((current) =>
+      current.map((fee) => (fee.key === key ? { ...fee, ...patch } : fee)),
+    );
   }
 
   function addFee(preset?: MakeupFeePreset) {
     setFees((current) => [
       ...current,
-      { key: takeKey(), label: preset?.label ?? "", amount: String(preset?.amount ?? 0) },
+      {
+        key: takeKey(),
+        label: preset?.label ?? "",
+        amount: String(preset?.amount ?? 0),
+      },
     ]);
   }
 
@@ -192,7 +207,11 @@ export function MakeupJobCreateSheet({
     })),
   );
   const feesJson = JSON.stringify(
-    fees.map((fee) => ({ label: fee.label, amount: toAmount(fee.amount) })),
+    // Send what was typed so the server rejects a bad amount instead of saving it as 0.
+    fees.map((fee) => ({
+      label: fee.label,
+      amount: fee.amount.trim() === "" ? 0 : Number(fee.amount),
+    })),
   );
   const unusedPresets = feePresets.filter(
     (preset) => !fees.some((fee) => fee.label.trim() === preset.label),
@@ -210,8 +229,8 @@ export function MakeupJobCreateSheet({
         <SheetHeader>
           <SheetTitle>Tạo job makeup</SheetTitle>
           <SheetDescription>
-            Một job có thể gồm nhiều buổi; hệ thống chặn trùng giờ của thợ và nhớ mức phụ phí
-            lần trước.
+            Một job có thể gồm nhiều buổi; hệ thống chặn trùng giờ của thợ và
+            nhớ mức phụ phí lần trước.
           </SheetDescription>
         </SheetHeader>
         <form action={formAction} className="space-y-5" noValidate>
@@ -293,10 +312,15 @@ export function MakeupJobCreateSheet({
           </div>
 
           <fieldset>
-            <legend className="text-sm font-medium text-foreground">Các buổi makeup</legend>
+            <legend className="text-sm font-medium text-foreground">
+              Các buổi makeup
+            </legend>
             <ul className="mt-2 space-y-3">
               {sessions.map((session, index) => (
-                <li key={session.key} className="rounded-lg border border-border p-3">
+                <li
+                  key={session.key}
+                  className="rounded-lg border border-border p-3"
+                >
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <Label htmlFor={`makeup-session-label-${session.key}`}>
@@ -306,31 +330,43 @@ export function MakeupJobCreateSheet({
                         id={`makeup-session-label-${session.key}`}
                         list="makeup-session-labels"
                         value={session.label}
-                        onChange={(event) => patchSession(session.key, { label: event.target.value })}
+                        onChange={(event) =>
+                          patchSession(session.key, {
+                            label: event.target.value,
+                          })
+                        }
                         maxLength={80}
                         placeholder="Đám hỏi, Rước dâu..."
                         className="mt-1.5"
                       />
                     </div>
                     <div>
-                      <Label htmlFor={`makeup-session-start-${session.key}`}>Giờ bắt đầu</Label>
+                      <Label htmlFor={`makeup-session-start-${session.key}`}>
+                        Giờ bắt đầu
+                      </Label>
                       <Input
                         id={`makeup-session-start-${session.key}`}
                         type="datetime-local"
                         value={session.startAt}
                         onChange={(event) =>
-                          patchSession(session.key, { startAt: event.target.value })
+                          patchSession(session.key, {
+                            startAt: event.target.value,
+                          })
                         }
                         className="mt-1.5"
                       />
                     </div>
                     <div>
-                      <Label htmlFor={`makeup-session-duration-${session.key}`}>Thời lượng</Label>
+                      <Label htmlFor={`makeup-session-duration-${session.key}`}>
+                        Thời lượng
+                      </Label>
                       <Select
                         id={`makeup-session-duration-${session.key}`}
                         value={session.durationMinutes}
                         onChange={(event) =>
-                          patchSession(session.key, { durationMinutes: event.target.value })
+                          patchSession(session.key, {
+                            durationMinutes: event.target.value,
+                          })
                         }
                         className="mt-1.5"
                       >
@@ -342,12 +378,16 @@ export function MakeupJobCreateSheet({
                       </Select>
                     </div>
                     <div>
-                      <Label htmlFor={`makeup-session-artist-${session.key}`}>Thợ phụ trách</Label>
+                      <Label htmlFor={`makeup-session-artist-${session.key}`}>
+                        Thợ phụ trách
+                      </Label>
                       <Select
                         id={`makeup-session-artist-${session.key}`}
                         value={session.artistId}
                         onChange={(event) =>
-                          patchSession(session.key, { artistId: event.target.value })
+                          patchSession(session.key, {
+                            artistId: event.target.value,
+                          })
                         }
                         className="mt-1.5"
                       >
@@ -360,12 +400,16 @@ export function MakeupJobCreateSheet({
                       </Select>
                     </div>
                     <div className="sm:col-span-2">
-                      <Label htmlFor={`makeup-session-location-${session.key}`}>Địa điểm</Label>
+                      <Label htmlFor={`makeup-session-location-${session.key}`}>
+                        Địa điểm
+                      </Label>
                       <Input
                         id={`makeup-session-location-${session.key}`}
                         value={session.location}
                         onChange={(event) =>
-                          patchSession(session.key, { location: event.target.value })
+                          patchSession(session.key, {
+                            location: event.target.value,
+                          })
                         }
                         maxLength={200}
                         placeholder="Nhà cô dâu, nhà hàng..."
@@ -399,7 +443,13 @@ export function MakeupJobCreateSheet({
               ))}
             </datalist>
             {sessions.length < 10 ? (
-              <Button type="button" size="sm" variant="outline" className="mt-3" onClick={addSession}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="mt-3"
+                onClick={addSession}
+              >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Thêm buổi
               </Button>
@@ -422,7 +472,9 @@ export function MakeupJobCreateSheet({
           </div>
 
           <fieldset>
-            <legend className="text-sm font-medium text-foreground">Phụ phí</legend>
+            <legend className="text-sm font-medium text-foreground">
+              Phụ phí
+            </legend>
             {unusedPresets.length > 0 ? (
               <div className="mt-2 flex flex-wrap gap-2">
                 {unusedPresets.map((preset) => (
@@ -445,19 +497,27 @@ export function MakeupJobCreateSheet({
                 {fees.map((fee, index) => (
                   <li key={fee.key} className="flex items-end gap-2">
                     <div className="min-w-0 flex-1">
-                      <Label htmlFor={`makeup-fee-label-${fee.key}`} className="sr-only">
+                      <Label
+                        htmlFor={`makeup-fee-label-${fee.key}`}
+                        className="sr-only"
+                      >
                         Tên phụ phí {index + 1}
                       </Label>
                       <Input
                         id={`makeup-fee-label-${fee.key}`}
                         value={fee.label}
-                        onChange={(event) => patchFee(fee.key, { label: event.target.value })}
+                        onChange={(event) =>
+                          patchFee(fee.key, { label: event.target.value })
+                        }
                         maxLength={80}
                         placeholder="Tên phụ phí"
                       />
                     </div>
                     <div className="w-32">
-                      <Label htmlFor={`makeup-fee-amount-${fee.key}`} className="sr-only">
+                      <Label
+                        htmlFor={`makeup-fee-amount-${fee.key}`}
+                        className="sr-only"
+                      >
                         Số tiền phụ phí {index + 1}
                       </Label>
                       <Input
@@ -467,7 +527,9 @@ export function MakeupJobCreateSheet({
                         step={1000}
                         inputMode="numeric"
                         value={fee.amount}
-                        onChange={(event) => patchFee(fee.key, { amount: event.target.value })}
+                        onChange={(event) =>
+                          patchFee(fee.key, { amount: event.target.value })
+                        }
                       />
                     </div>
                     <Button
@@ -476,7 +538,9 @@ export function MakeupJobCreateSheet({
                       variant="ghost"
                       aria-label={`Xóa phụ phí ${fee.label || index + 1}`}
                       onClick={() =>
-                        setFees((current) => current.filter((item) => item.key !== fee.key))
+                        setFees((current) =>
+                          current.filter((item) => item.key !== fee.key),
+                        )
                       }
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -514,12 +578,18 @@ export function MakeupJobCreateSheet({
 
           <dl className="space-y-1 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">Tổng tiền (gói + phụ phí)</dt>
-              <dd className="font-semibold tabular-nums text-foreground">{formatVnd(total)}</dd>
+              <dt className="text-muted-foreground">
+                Tổng tiền (gói + phụ phí)
+              </dt>
+              <dd className="font-semibold tabular-nums text-foreground">
+                {formatVnd(total)}
+              </dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Còn lại sau cọc</dt>
-              <dd className="tabular-nums text-foreground">{formatVnd(Math.max(0, balance))}</dd>
+              <dd className="tabular-nums text-foreground">
+                {formatVnd(Math.max(0, balance))}
+              </dd>
             </div>
           </dl>
 
@@ -570,7 +640,11 @@ export function MakeupJobRowActions({ job }: { job: MakeupJobView }) {
   if (job.status !== "booked") return null;
   return (
     <div className="flex justify-end gap-2">
-      <Button size="sm" disabled={pending} onClick={() => run(completeMakeupJobAction)}>
+      <Button
+        size="sm"
+        disabled={pending}
+        onClick={() => run(completeMakeupJobAction)}
+      >
         Hoàn thành
       </Button>
       <Button
