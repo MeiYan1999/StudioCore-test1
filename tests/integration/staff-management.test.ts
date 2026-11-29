@@ -115,11 +115,11 @@ describe("quản lý nhân sự", () => {
     expect(updated?.phone).toBe("0900000077");
     expect(updated?.branchIds).toEqual(["branch-demo-thu-duc"]);
 
-    const manager = {
+    const manager: ActorContext = {
       ...owner,
-      role: "manager" as const,
+      role: "manager",
       staffId: createdId,
-      permissions: DEFAULT_ROLE_PERMISSIONS.manager,
+      permissions: [...DEFAULT_ROLE_PERMISSIONS.manager, "nhansu.quanly"],
       branches: owner.branches.filter((branch) => branch.id === "branch-demo-thu-duc"),
       activeBranchId: "branch-demo-thu-duc",
     };

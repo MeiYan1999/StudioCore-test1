@@ -299,7 +299,9 @@ export function createStaff(
   const email = input.email?.trim().toLowerCase() || null;
   const phone = normalizeOptionalPhone(input.phone);
   const branchIds = assertBranchesInTenant(db, actor.tenantId, input.branchIds);
-  for (const branchId of branchIds) assertBranchAccess(actor, branchId);
+  if (actor.role !== "owner") {
+    for (const branchId of branchIds) assertBranchAccess(actor, branchId);
+  }
   assertUniqueStaffFields(db, actor.tenantId, code, email);
   assertPlanAllowsNew(db, actor.tenantId, "staff");
 
@@ -391,9 +393,11 @@ export function updateStaff(
   const email = input.email?.trim().toLowerCase() || null;
   const phone = normalizeOptionalPhone(input.phone);
   const branchIds = assertBranchesInTenant(db, actor.tenantId, input.branchIds);
-  const currentBranches = getBranchesByStaff(db, actor.tenantId, [staffId]).get(staffId) ?? [];
-  for (const branch of currentBranches) assertBranchAccess(actor, branch.id);
-  for (const branchId of branchIds) assertBranchAccess(actor, branchId);
+  if (actor.role !== "owner") {
+    const currentBranches = getBranchesByStaff(db, actor.tenantId, [staffId]).get(staffId) ?? [];
+    for (const branch of currentBranches) assertBranchAccess(actor, branch.id);
+    for (const branchId of branchIds) assertBranchAccess(actor, branchId);
+  }
   assertUniqueStaffFields(db, actor.tenantId, code, email, staffId);
 
   db.transaction((tx) => {
