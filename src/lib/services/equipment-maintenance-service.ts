@@ -162,7 +162,13 @@ export function completeMaintenance(db: AppDb, actor: ActorContext, id: string):
     .where(and(eq(equipmentMaintenance.id, id), eq(equipmentMaintenance.tenantId, actor.tenantId)))
     .get();
   if (!ticket) throw new NotFoundError("Không tìm thấy phiếu bảo trì.");
-  assertBranchAccess(actor, ticket.branchId);
+  // The equipment may have moved branch since the ticket was opened.
+  const current = db
+    .select({ branchId: equipment.branchId })
+    .from(equipment)
+    .where(and(eq(equipment.id, ticket.equipmentId), eq(equipment.tenantId, actor.tenantId)))
+    .get();
+  assertBranchAccess(actor, current?.branchId ?? ticket.branchId);
   if (ticket.status !== "open") throw new ValidationError("Phiếu bảo trì đã hoàn tất.");
 
   db.transaction(
