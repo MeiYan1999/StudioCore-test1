@@ -29,6 +29,7 @@ export default async function DrivePage() {
         devices={listDriveDevices(db, actor)}
         shares={listDriveSharesForTenant(db, actor)}
         canManage={hasPermission(actor.permissions, "album.sua") && !actor.readOnly}
+        canDelete={hasPermission(actor.permissions, "album.xoa") && !actor.readOnly}
         siteUrl={getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}
       />
     </div>
