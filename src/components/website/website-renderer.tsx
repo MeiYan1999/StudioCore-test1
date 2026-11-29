@@ -727,7 +727,7 @@ function websiteContent(
                     )}
                   </p>
                   {config.contact.branches
-                    .filter((branch) => branch.name || branch.address)
+                    .filter((branch) => branch.name || branch.address || safeHttpUrl(branch.mapUrl))
                     .map((branch, index) => (
                       <p key={index}>
                         <span className="font-semibold text-[var(--website-fg)]">
