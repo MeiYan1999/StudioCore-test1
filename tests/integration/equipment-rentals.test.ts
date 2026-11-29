@@ -4,7 +4,8 @@ import { authenticate } from "@/lib/auth/login-service";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
-import { equipment, equipmentRentals } from "@/lib/db/schema";
+import { customers, equipment, equipmentRentals } from "@/lib/db/schema";
+import { updateEquipment } from "@/lib/services/equipment-service";
 import {
   cancelEquipmentRental,
   checkOutEquipmentRental,
@@ -172,6 +173,61 @@ describe("đơn thuê thiết bị", () => {
       "reserved",
     );
     db.update(equipment).set({ status: "available" }).where(eq(equipment.id, lensId)).run();
+  });
+
+  it("chặn sửa trạng thái thiết bị đang cho thuê và giao thiết bị đã chuyển chi nhánh", () => {
+    const id = createEquipmentRental(db, owner, {
+      branchId,
+      customerName: "Khách giữ máy",
+      startAt: day(40),
+      endAt: day(41),
+      equipmentIds: [cameraId],
+      deposit: 0,
+      notes: "Giữ CCCD",
+    });
+    const camera = db.select().from(equipment).where(eq(equipment.id, cameraId)).get()!;
+    const otherBranch = owner.branches.find((branch) => branch.id !== branchId)!;
+
+    db.update(equipment).set({ branchId: otherBranch.id }).where(eq(equipment.id, cameraId)).run();
+    expect(() => checkOutEquipmentRental(db, owner, id)).toThrow(/chuyển chi nhánh/);
+    db.update(equipment).set({ branchId }).where(eq(equipment.id, cameraId)).run();
+
+    checkOutEquipmentRental(db, owner, id);
+    expect(() =>
+      updateEquipment(db, owner, cameraId, {
+        branchId,
+        name: camera.name,
+        category: camera.category,
+        serialNumber: camera.serialNumber,
+        status: "available",
+        notes: "",
+      }),
+    ).toThrow(/cho thuê/);
+
+    returnEquipmentRental(db, owner, id, { notes: "" });
+    expect(listEquipmentRentals(db, owner).find((row) => row.id === id)?.notes).toBeNull();
+  });
+
+  it("không gắn khách hàng ngoài phạm vi được xem", () => {
+    const base = {
+      branchId,
+      customerId: "customer-of-another-tenant",
+      startAt: day(50),
+      endAt: day(51),
+      equipmentIds: [lensId],
+      deposit: 0,
+    };
+    db.update(equipment).set({ status: "available" }).where(eq(equipment.id, lensId)).run();
+    expect(() => createEquipmentRental(db, owner, base)).toThrow(/Không tìm thấy khách hàng/);
+
+    const own = db.select().from(customers).where(eq(customers.tenantId, owner.tenantId)).get()!;
+    const noCustomerAccess = {
+      ...owner,
+      permissions: owner.permissions.filter((permission) => permission !== "customers.view"),
+    } as ActorContext;
+    expect(() =>
+      createEquipmentRental(db, noCustomerAccess, { ...base, customerId: own.id }),
+    ).toThrow(/Không tìm thấy khách hàng/);
   });
 
   it("cô lập theo tenant", () => {
