@@ -86,7 +86,7 @@ export default async function OrdersPage({
     accountName: tenantSettings["payment.bankAccountName"] || actor.tenantName,
   };
 
-  const createContractModal = canManage ? (
+  const createContractModal = hasPermission(actor.permissions, "hopdong.sua") ? (
     <ContractCreateModal
       branches={actor.branches}
       services={services}

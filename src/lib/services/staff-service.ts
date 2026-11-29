@@ -12,8 +12,11 @@ import {
   ROLE_DESCRIPTIONS,
   ROLE_LABELS,
   ROLES,
+  resolveRolePermissions,
+  STUDIO_ROLE_VERSION,
   type Permission,
   type Role,
+  type StoredPermission,
   type TenantRole,
 } from "../auth/roles";
 import { hashSecret } from "../auth/password";
@@ -198,7 +201,7 @@ function assertUniqueStaffFields(
 }
 
 export function listStaff(db: AppDb, actor: ActorContext): StaffListItem[] {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "nhansu.quanly");
 
   const rows = db
     .select()
@@ -232,7 +235,7 @@ export function getStaffDetail(
   actor: ActorContext,
   staffId: string,
 ): StaffDetail | null {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "nhansu.quanly");
 
   const row = db
     .select()
@@ -269,16 +272,28 @@ export function getStaffDetail(
   };
 }
 
+function assertAssignableRole(db: AppDb, actor: ActorContext, role: Role): void {
+  if (actor.role === "owner") return;
+  if (role === "owner" || role === "platform_admin") throw new AuthorizationError();
+  const grants = db.select({ permission: rolePermissions.permission }).from(rolePermissions).where(and(
+    eq(rolePermissions.tenantId, actor.tenantId), eq(rolePermissions.role, role),
+  )).all();
+  for (const permission of resolveRolePermissions(grants.map((row) => row.permission))) {
+    assertPermission(actor, permission);
+  }
+}
+
 export function createStaff(
   db: AppDb,
   actor: ActorContext,
   input: StaffCreateData,
 ): string {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "nhansu.quanly");
 
   if (input.role === "owner") {
     throw new ValidationError("Không thể tạo thêm tài khoản chủ studio tại màn hình này.");
   }
+  assertAssignableRole(db, actor, input.role);
 
   const code = input.code.trim().toUpperCase();
   const email = input.email?.trim().toLowerCase() || null;
@@ -334,7 +349,7 @@ export function updateStaff(
   staffId: string,
   input: StaffUpdateData,
 ): void {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "nhansu.quanly");
 
   const current = db
     .select()
@@ -356,6 +371,8 @@ export function updateStaff(
   if (current.role === "owner" && actor.role !== "owner") {
     throw new AuthorizationError("Chỉ chủ studio được cập nhật tài khoản chủ studio.");
   }
+  assertAssignableRole(db, actor, current.role);
+  assertAssignableRole(db, actor, input.role);
 
   if (current.role === "owner" && (input.role !== "owner" || !input.active)) {
     throw new ValidationError("Không thể hạ quyền hoặc khóa tài khoản chủ studio.");
@@ -419,7 +436,7 @@ export function updateStaff(
 }
 
 export function listRoleMatrix(db: AppDb, actor: ActorContext): RoleMatrixItem[] {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "vaitro.quanly");
 
   const rows = db
     .select({ role: rolePermissions.role, permission: rolePermissions.permission })
@@ -427,16 +444,14 @@ export function listRoleMatrix(db: AppDb, actor: ActorContext): RoleMatrixItem[]
     .where(eq(rolePermissions.tenantId, actor.tenantId))
     .all();
 
-  const byRole = new Map<Role, Permission[]>();
+  const byRole = new Map<Role, StoredPermission[]>();
   for (const role of ROLES) {
     byRole.set(role, []);
   }
 
   for (const row of rows) {
     const permissions = byRole.get(row.role) ?? [];
-    if (isPermission(row.permission)) {
-      permissions.push(row.permission);
-    }
+    permissions.push(row.permission);
     byRole.set(row.role, permissions);
   }
 
@@ -444,7 +459,7 @@ export function listRoleMatrix(db: AppDb, actor: ActorContext): RoleMatrixItem[]
     role,
     label: ROLE_LABELS[role],
     description: ROLE_DESCRIPTIONS[role],
-    permissions: [...new Set(byRole.get(role) ?? [])].sort(
+    permissions: (role === "owner" ? [...DEFAULT_ROLE_PERMISSIONS.owner] : resolveRolePermissions(byRole.get(role) ?? [])).sort(
       (left, right) => PERMISSIONS.indexOf(left) - PERMISSIONS.indexOf(right),
     ),
     readOnly: role === "owner" || role === "platform_admin",
@@ -457,7 +472,7 @@ export function updateRolePermissions(
   role: string,
   permissions: string[],
 ): void {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "vaitro.quanly");
 
   if (!isTenantRole(role) || role === "owner") {
     throw new ValidationError("Vai trò này không thể chỉnh sửa.");
@@ -468,6 +483,15 @@ export function updateRolePermissions(
   ];
 
   db.transaction((tx) => {
+    if (actor.role !== "owner") {
+      const current = tx.select({ permission: rolePermissions.permission })
+        .from(rolePermissions)
+        .where(and(eq(rolePermissions.tenantId, actor.tenantId), eq(rolePermissions.role, role)))
+        .all();
+      for (const permission of [...resolveRolePermissions(current.map((row) => row.permission)), ...nextPermissions]) {
+        assertPermission(actor, permission);
+      }
+    }
     tx.delete(rolePermissions)
       .where(
         and(
@@ -477,18 +501,15 @@ export function updateRolePermissions(
       )
       .run();
 
-    if (nextPermissions.length > 0) {
-      tx.insert(rolePermissions)
-        .values(
-          nextPermissions.map((permission) => ({
-            id: `${actor.tenantId}-${role}-${permission}`,
-            tenantId: actor.tenantId,
-            role,
-            permission,
-          })),
-        )
-        .run();
-    }
+    const storedPermissions: StoredPermission[] = [...nextPermissions, STUDIO_ROLE_VERSION];
+    tx.insert(rolePermissions)
+      .values(storedPermissions.map((permission) => ({
+        id: `${actor.tenantId}-${role}-${permission}`,
+        tenantId: actor.tenantId,
+        role,
+        permission,
+      })))
+      .run();
   });
 
   writeAudit(db, {

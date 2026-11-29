@@ -63,7 +63,7 @@ export default async function StaffPage() {
       header: "Lương cơ bản",
       className: "text-right",
       cell: (row) =>
-        hasPermission(actor.permissions, "payroll.view") ? (
+        hasPermission(actor.permissions, "luong.xem") ? (
           formatVnd(row.baseSalary)
         ) : (
           <span className="text-xs text-muted-foreground">Không có quyền</span>

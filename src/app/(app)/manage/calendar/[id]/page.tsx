@@ -52,7 +52,7 @@ export default async function AppointmentDetailPage({
   }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "lichchup.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem lịch chụp." />;
   }
 
@@ -66,14 +66,16 @@ export default async function AppointmentDetailPage({
       ? listUnreturnedRentalItems(getDb(), actor, appointment.orderId)
       : [];
 
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
+  const canManage = hasPermission(actor.permissions, "lichchup.sua");
   const canCheck =
-    canManage || appointment.photographer?.id === actor.staffId;
-  const equipmentUsages = listAppointmentEquipment(getDb(), actor, appointment.id);
+    !actor.readOnly && !actor.planLapsed && (canManage || appointment.photographer?.id === actor.staffId);
+  const canViewEquipment = hasPermission(actor.permissions, "thietbi.xem");
+  const canManageEquipment = canViewEquipment && hasPermission(actor.permissions, "thietbi.sua");
+  const equipmentUsages = canViewEquipment ? listAppointmentEquipment(getDb(), actor, appointment.id) : [];
   const openEquipment = equipmentUsages.filter((usage) => !usage.returnedAt);
   // An inactive branch is not in the actor's branches; lending there is not offered.
   const canLendEquipment =
-    canManage &&
+    canManageEquipment &&
     (appointment.status === "scheduled" || appointment.status === "checked_in") &&
     actor.branches.some((branch) => branch.id === appointment.branchId);
   const availableEquipment = canLendEquipment
@@ -82,8 +84,8 @@ export default async function AppointmentDetailPage({
   const statusMeta = APPOINTMENT_STATUS_META[appointment.status];
   const dateKey = getVietnamDateKey(appointment.startAt);
   const rooms = listRooms(getDb(), actor);
-  const orders = listOrderOptions(getDb(), actor);
-  const assignees = orderAssigneeOptions(getDb(), actor);
+  const orders = canManage ? listOrderOptions(getDb(), actor, "lichchup.sua") : [];
+  const assignees = canManage ? orderAssigneeOptions(getDb(), actor, "lichchup.sua") : { photographers: [], editors: [], makeup: [] };
 
   const googleCalendarEventUrl = buildGoogleCalendarEventUrl({
     orderCode: appointment.orderCode,
@@ -122,6 +124,7 @@ export default async function AppointmentDetailPage({
             </Button>
             {canManage && appointment.status === "scheduled" ? (
               <BookingSheet
+                canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                 appointment={appointment}
                 orders={orders}
                 rooms={rooms}
@@ -298,7 +301,7 @@ export default async function AppointmentDetailPage({
                       </div>
                       {usage.returnedAt ? (
                         <Badge tone="success">Đã nhận lại</Badge>
-                      ) : canManage ? (
+                      ) : canManageEquipment ? (
                         <form action={checkInEquipmentAction} className="flex items-center gap-2">
                           <input type="hidden" name="appointmentId" value={appointment.id} />
                           <input type="hidden" name="usageId" value={usage.id} />
@@ -405,7 +408,7 @@ export default async function AppointmentDetailPage({
               {appointment.status === "cancelled" ? (
                 <p className="text-sm text-muted-foreground">Lịch đã hủy.</p>
               ) : null}
-              {canManage && appointment.status === "scheduled" ? (
+              {hasPermission(actor.permissions, "lichchup.xoa") && appointment.status === "scheduled" ? (
                 <CancelAppointmentDialog appointmentId={appointment.id} />
               ) : null}
               {!canCheck && appointment.status !== "completed" ? (

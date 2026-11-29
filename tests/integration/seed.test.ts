@@ -4,6 +4,7 @@ import path from "node:path";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { createDb } from "@/lib/db/client";
 import { seedDatabase } from "@/lib/db/seed";
+import { DEFAULT_ROLE_PERMISSIONS, ROLES } from "@/lib/auth/roles";
 import {
   albumFolders,
   attendance,
@@ -76,7 +77,9 @@ describe("seed idempotent", () => {
     expect(db.select({ value: count() }).from(wardrobeRentals).get()?.value).toBe(2);
     expect(db.select({ value: count() }).from(equipment).get()?.value).toBe(5);
     expect(db.select({ value: count() }).from(equipmentUsages).get()?.value).toBe(1);
-    expect(db.select({ value: count() }).from(rolePermissions).get()?.value).toBe(168);
+    expect(db.select({ value: count() }).from(rolePermissions).get()?.value).toBe(
+      2 * ROLES.reduce((total, role) => total + DEFAULT_ROLE_PERMISSIONS[role].length, 0),
+    );
     expect(db.select({ value: count() }).from(settings).get()?.value).toBe(22);
     expect(db.select({ value: count() }).from(albums).get()?.value).toBe(1);
     expect(db.select({ value: count() }).from(albumFolders).get()?.value).toBe(3);

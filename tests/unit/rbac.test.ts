@@ -2,9 +2,15 @@ import { describe, expect, it } from "vitest";
 import { passwordChangeReturnTo } from "@/lib/auth/password-change-navigation";
 import {
   DEFAULT_ROLE_PERMISSIONS,
+  isViewPermission,
+  resolveRolePermissions,
+  STUDIO_PERMISSION_GROUPS,
+  STUDIO_ROLE_VERSION,
 } from "@/lib/auth/roles";
 import {
   assertBranchAccess,
+  canViewCustomerPhone,
+  canViewOrderRevenue,
   getBranchScope,
   hasPermission,
 } from "@/lib/auth/permissions";
@@ -35,7 +41,7 @@ function actor(overrides: Partial<ActorContext> = {}): ActorContext {
 }
 
 describe("đường dẫn quay lại từ trang đổi mật khẩu", () => {
-  const receptionist = actor({ role: "receptionist", permissions: ["customers.view"] });
+  const receptionist = actor({ role: "receptionist", permissions: ["khachhang.xem"] });
 
   it("giữ đường dẫn nội bộ khi mở từ menu tài khoản", () => {
     expect(passwordChangeReturnTo(receptionist, "/manage/customers/123?tab=notes")).toBe("/manage/customers/123?tab=notes");
@@ -50,6 +56,24 @@ describe("đường dẫn quay lại từ trang đổi mật khẩu", () => {
 });
 
 describe("RBAC", () => {
+  it("có 26 quyền riêng biệt trong 8 nhóm", () => {
+    expect(STUDIO_PERMISSION_GROUPS).toHaveLength(8);
+    expect(new Set(STUDIO_PERMISSION_GROUPS.flatMap(({ items }) => items.map(([key]) => key))).size).toBe(26);
+    expect(DEFAULT_ROLE_PERMISSIONS.owner).toEqual(expect.arrayContaining(
+      STUDIO_PERMISSION_GROUPS.flatMap(({ items }) => items.map(([key]) => key)),
+    ));
+  });
+
+  it("quyền cũ được giữ nguyên cho tới khi vai trò được lưu rõ ràng", () => {
+    expect(resolveRolePermissions(["albums.manage"])).toContain("album.xoa");
+    expect(resolveRolePermissions(["albums.manage", "album.sua", STUDIO_ROLE_VERSION])).toEqual(
+      ["albums.manage", "album.sua"],
+    );
+    expect(resolveRolePermissions([STUDIO_ROLE_VERSION])).toEqual([]);
+    expect(isViewPermission("soquy.xem")).toBe(true);
+    expect(isViewPermission("soquy.ghi")).toBe(false);
+  });
+
   it("owner có quyền quản trị nhưng không có quyền tenant nền tảng", () => {
     expect(hasPermission(DEFAULT_ROLE_PERMISSIONS.owner, "settings.manage")).toBe(true);
     expect(hasPermission(DEFAULT_ROLE_PERMISSIONS.owner, "customers.manage")).toBe(true);
@@ -70,6 +94,14 @@ describe("RBAC", () => {
   it("lễ tân không có quyền tài chính", () => {
     expect(hasPermission(DEFAULT_ROLE_PERMISSIONS.receptionist, "finance.view")).toBe(false);
     expect(hasPermission(DEFAULT_ROLE_PERMISSIONS.receptionist, "customers.manage")).toBe(true);
+  });
+
+  it("ẩn SĐT và doanh thu đối với photographer nếu chưa được cấp quyền phù hợp", () => {
+    const photographer = actor({ role: "photographer", permissions: ["khachhang.xem", "orders.view"] });
+    expect(canViewCustomerPhone(photographer)).toBe(false);
+    expect(canViewOrderRevenue(photographer)).toBe(false);
+    expect(canViewCustomerPhone({ ...photographer, permissions: ["khachhang.sua"] })).toBe(true);
+    expect(canViewOrderRevenue({ ...photographer, permissions: ["taichinh.xem"] })).toBe(true);
   });
 });
 

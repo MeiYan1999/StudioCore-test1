@@ -20,7 +20,7 @@ export default async function PhotosFilterPage({
   searchParams: Promise<SearchParams>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "albums.view")) {
+  if (!hasPermission(actor.permissions, "album.xem")) {
     return (
       <ForbiddenState description="Vai trò của bạn không có quyền lọc ảnh khách chọn." />
     );

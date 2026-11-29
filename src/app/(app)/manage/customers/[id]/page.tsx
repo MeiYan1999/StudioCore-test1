@@ -110,7 +110,7 @@ export default async function CustomerDetailPage({
 }) {
   const actor = await requireActor();
 
-  if (!hasPermission(actor.permissions, "customers.view")) {
+  if (!hasPermission(actor.permissions, "khachhang.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem khách hàng." />;
   }
 
@@ -121,8 +121,8 @@ export default async function CustomerDetailPage({
     notFound();
   }
 
-  const canManage = hasPermission(actor.permissions, "customers.manage");
-  const staffOptions = listStaffOptions(getDb(), actor, "customers.view");
+  const canManage = hasPermission(actor.permissions, "khachhang.sua");
+  const staffOptions = listStaffOptions(getDb(), actor, "khachhang.xem");
   const customerTasks = hasPermission(actor.permissions, "tasks.view")
     ? getTasksForCustomer(getDb(), actor, customer.id)
     : [];
@@ -214,7 +214,8 @@ export default async function CustomerDetailPage({
                 initialCustomerId={customer.id} catalog={listCatalogOptions(getDb(), actor)}
                 assignees={orderAssigneeOptions(getDb(), actor)} />
             )}
-            {["schedule.manage","schedule.view","orders.view"].every(p=>actor.permissions.some(v=>v===p)) && customer.orders.some(o=>o.status!=="cancelled" && o.status!=="completed") && <BookingSheet
+            {["lichchup.sua","lichchup.xem","orders.view"].every(p=>actor.permissions.some(v=>v===p)) && customer.orders.some(o=>o.status!=="cancelled" && o.status!=="completed") && <BookingSheet
+                      canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
               branches={actor.branches.filter(b=>customer.orders.some(o=>o.branchId===b.id))} defaultBranchId={customer.orders.find(o=>o.status!=="cancelled" && o.status!=="completed")?.branchId??customer.branchId}
               defaultDate={new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date())}
               rooms={listRooms(getDb(),actor)} assignees={orderAssigneeOptions(getDb(),actor)}
@@ -443,7 +444,7 @@ export default async function CustomerDetailPage({
             </div>
           }
           orders={<>
-            {hasPermission(actor.permissions,"schedule.view") && <section className="mb-4"><h3 className="font-semibold">Lịch hẹn của khách</h3>{customer.appointments.length?customer.appointments.map(a=><Link className="block underline" key={a.id} href={`/manage/calendar/${a.id}`}><DateTimeText value={a.startAt}/> · {a.code}</Link>):<p>Chưa có lịch hẹn.</p>}</section>}
+            {hasPermission(actor.permissions,"lichchup.xem") && <section className="mb-4"><h3 className="font-semibold">Lịch hẹn của khách</h3>{customer.appointments.length?customer.appointments.map(a=><Link className="block underline" key={a.id} href={`/manage/calendar/${a.id}`}><DateTimeText value={a.startAt}/> · {a.code}</Link>):<p>Chưa có lịch hẹn.</p>}</section>}
             <DataTable
               columns={orderColumns}
               rows={customer.orders}

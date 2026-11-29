@@ -25,7 +25,7 @@ export type RoomInput = {
 };
 
 export function listRooms(db: AppDb, actor: ActorContext): RoomItem[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const scope = getBranchScope(actor);
   const conditions = [eq(rooms.tenantId, actor.tenantId)];
 
@@ -58,7 +58,7 @@ export function listRooms(db: AppDb, actor: ActorContext): RoomItem[] {
 }
 
 export function createRoom(db: AppDb, actor: ActorContext, input: RoomInput): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   assertBranchAccess(actor, input.branchId);
 
   const name = input.name.trim();
@@ -109,7 +109,7 @@ export function updateRoom(
   roomId: string,
   input: RoomInput,
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
   assertBranchAccess(actor, input.branchId);
 
   const existing = db

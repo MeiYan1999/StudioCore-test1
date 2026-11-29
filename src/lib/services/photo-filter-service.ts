@@ -40,7 +40,7 @@ export function getAlbumFilterSource(
   actor: ActorContext,
   albumId: string,
 ): AlbumFilterSource {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const row = db
     .select({
       album: albums,
@@ -128,7 +128,7 @@ export function savePhotoFilterJob(
   actor: ActorContext,
   input: SaveFilterJobInput,
 ): { jobId: string } {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   if (input.albumId) {
     const album = db
       .select()
@@ -245,7 +245,7 @@ export function listRecentFilterJobs(
   actor: ActorContext,
   limit = 5,
 ): FilterJobView[] {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   return db
     .select({
       id: photoFilterJobs.id,

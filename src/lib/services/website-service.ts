@@ -257,7 +257,7 @@ export function saveWebsiteConfig(
   actor: ActorContext,
   input: unknown,
 ): WebsiteRecord {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "website.sua");
   const parsed = websiteSaveSchema.safeParse(input);
   if (!parsed.success) {
     throw new ValidationError("Cấu hình website không hợp lệ.");
@@ -284,7 +284,7 @@ export function setWebsiteEnabled(
   actor: ActorContext,
   enabled: boolean,
 ): WebsiteRecord {
-  assertPermission(actor, "settings.manage");
+  assertPermission(actor, "website.sua");
   const current = getOrCreateWebsite(
     db,
     actor.tenantId,

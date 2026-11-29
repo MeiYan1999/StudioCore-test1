@@ -70,7 +70,7 @@ export function listEquipment(
   actor: ActorContext,
   filters: { q?: string; status?: string; branchId?: string } = {},
 ): EquipmentItem[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   const conditions = equipmentScopeConditions(actor);
 
   if (filters.branchId) {
@@ -117,7 +117,7 @@ export function getEquipmentDetail(
   actor: ActorContext,
   equipmentId: string,
 ): EquipmentDetail | null {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   const row = db
     .select({
       item: equipment,
@@ -173,7 +173,7 @@ export function createEquipment(
   actor: ActorContext,
   input: EquipmentInput,
 ): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   assertBranchAccess(actor, input.branchId);
   const serialNumber = input.serialNumber.trim().toUpperCase();
   const duplicate = db
@@ -221,7 +221,7 @@ export function updateEquipment(
   equipmentId: string,
   input: EquipmentInput,
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   assertBranchAccess(actor, input.branchId);
 
   const existing = db
@@ -319,7 +319,7 @@ export function listAppointmentEquipment(
   actor: ActorContext,
   appointmentId: string,
 ): AppointmentEquipmentUsage[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   return db
     .select({
       id: equipmentUsages.id,
@@ -355,7 +355,7 @@ export function checkOutEquipment(
   actor: ActorContext,
   input: { equipmentId: string; appointmentId: string; notes?: string },
 ): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const item = db
     .select()
     .from(equipment)
@@ -431,7 +431,7 @@ export function checkInEquipment(
   usageId: string,
   input: { conditionIn: "good" | "damaged"; notes?: string },
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const row = db
     .select({ usage: equipmentUsages, branchId: equipment.branchId })
     .from(equipmentUsages)

@@ -45,14 +45,14 @@ export default async function EquipmentRentalsPage({
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) {
+  if (!hasPermission(actor.permissions, "thietbi.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem đơn thuê thiết bị." />;
   }
 
   const params = await searchParams;
   const db = getDb();
   const rentals = listEquipmentRentals(db, actor, { q: params.q, status: params.status });
-  const canManage = hasPermission(actor.permissions, "schedule.manage");
+  const canManage = hasPermission(actor.permissions, "thietbi.sua");
   const now = new Date();
 
   const columns: DataTableColumn<EquipmentRentalView>[] = [

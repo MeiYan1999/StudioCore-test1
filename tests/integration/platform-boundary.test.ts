@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { authenticate } from "@/lib/auth/login-service";
 import { hasPermission } from "@/lib/auth/permissions";
+import { resolveRolePermissions } from "@/lib/auth/roles";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
@@ -45,7 +46,7 @@ describe("ranh giới quyền quản trị nền tảng", () => {
       .where(eq(rolePermissions.tenantId, owner.tenantId))
       .all()
       .filter((row) => row.role === "manager");
-    expect(stored.map((row) => row.permission)).toEqual(["orders.view"]);
+    expect(resolveRolePermissions(stored.map((row) => row.permission))).toEqual(["orders.view"]);
   });
 
   it("dòng tenants.manage đã lưu sẵn cho vai trò studio không có hiệu lực", async () => {

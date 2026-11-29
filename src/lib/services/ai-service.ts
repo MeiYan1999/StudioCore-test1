@@ -676,7 +676,7 @@ export async function runAlbumAiScan(
   actor: ActorContext,
   albumId: string,
 ): Promise<{ jobId: string; result: AiAnalysisResult }> {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.dongbo");
   const album = db
     .select()
     .from(albums)
@@ -822,7 +822,7 @@ export function getAiJobsForAlbum(
   albumId: string,
   limit = 5,
 ): AiJobView[] {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const album = db
     .select()
     .from(albums)

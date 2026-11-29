@@ -27,7 +27,57 @@ export const ASSIGNABLE_ROLES = TENANT_ROLES.filter(
   (role): role is Exclude<TenantRole, "owner"> => role !== "owner",
 );
 
-export const PERMISSIONS = [
+export const STUDIO_PERMISSION_GROUPS = [
+  { label: "Album & ảnh", items: [
+    ["album.xem", "Xem album và ảnh khách chọn"],
+    ["album.tao", "Tạo album mới từ Google Drive"],
+    ["album.sua", "Sửa thiết lập album, gửi link cho khách"],
+    ["album.dongbo", "Đồng bộ lại ảnh, quét khuôn mặt"],
+    ["album.xoa", "Xoá album"],
+  ] },
+  { label: "Lịch chụp", items: [
+    ["lichchup.xem", "Xem lịch chụp và lịch làm việc"],
+    ["lichchup.sua", "Thêm, sửa, đổi khâu của buổi chụp"],
+    ["lichchup.xoa", "Xoá buổi chụp"],
+  ] },
+  { label: "Khách hàng & hợp đồng", items: [
+    ["khachhang.xem", "Xem danh sách khách và lịch sử chụp"],
+    ["khachhang.sua", "Thêm, sửa, xoá khách hàng"],
+    ["hopdong.xem", "Xem hợp đồng"],
+    ["hopdong.sua", "Soạn, sửa, xoá hợp đồng"],
+  ] },
+  { label: "Cho thuê thiết bị (Rental)", items: [
+    ["thietbi.xem", "Xem kho thiết bị và đơn cho thuê"],
+    ["thietbi.sua", "Quản lý kho, tạo đơn thuê, giao nhận và hoàn cọc"],
+  ] },
+  { label: "Tiền bạc", items: [
+    ["soquy.xem", "Xem sổ quỹ thu chi"],
+    ["soquy.ghi", "Ghi và xoá khoản thu chi"],
+    ["taichinh.xem", "Xem trang Tài chính"],
+  ] },
+  { label: "Lương", items: [
+    ["luong.xem", "Xem kỳ lương của cả studio"],
+    ["luong.duyet", "Tính lại kỳ, duyệt và chốt kỳ lương"],
+    ["luong.caidat", "Sửa bảng mức khoán"],
+  ] },
+  { label: "Website & khách mới", items: [
+    ["website.sua", "Sửa Website Studio và hồ sơ danh bạ"],
+    ["thuong.xem", "Xem trang Nhận thưởng"],
+  ] },
+  { label: "Hệ thống", items: [
+    ["nhansu.quanly", "Mời, sửa, tắt tài khoản thành viên"],
+    ["vaitro.quanly", "Tạo và sửa vai trò, phân quyền"],
+    ["nhatky.xem", "Xem nhật ký hoạt động"],
+    ["caidat.sua", "Sửa cài đặt chung của studio"],
+  ] },
+] as const;
+
+type StudioPermission = (typeof STUDIO_PERMISSION_GROUPS)[number]["items"][number][0];
+const STUDIO_PERMISSIONS = STUDIO_PERMISSION_GROUPS.flatMap(({ items }) =>
+  items.map(([key]) => key),
+);
+
+const LEGACY_PERMISSIONS = [
   "dashboard.view",
   "orders.view",
   "orders.manage",
@@ -54,9 +104,11 @@ export const PERMISSIONS = [
   "tenants.manage",
 ] as const;
 
+export const PERMISSIONS = [...LEGACY_PERMISSIONS, ...STUDIO_PERMISSIONS] as const;
+
 export type Permission = (typeof PERMISSIONS)[number];
 
-export const PERMISSION_LABELS: Record<Permission, string> = {
+export const PERMISSION_LABELS: Record<(typeof LEGACY_PERMISSIONS)[number], string> = {
   "dashboard.view": "Xem dashboard",
   "orders.view": "Xem đơn hàng",
   "orders.manage": "Quản lý đơn hàng",
@@ -83,7 +135,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "tenants.manage": "Quản lý tenant nền tảng",
 };
 
-export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] = [
+export const PERMISSION_GROUPS: { label: string; permissions: (typeof LEGACY_PERMISSIONS)[number][] }[] = [
   {
     label: "Tổng quan",
     permissions: ["dashboard.view"],
@@ -94,19 +146,13 @@ export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] =
       "orders.view",
       "orders.manage",
       "catalog.manage",
-      "customers.view",
-      "customers.manage",
       "tasks.view",
       "tasks.manage",
     ],
   },
   {
-    label: "Sản xuất",
-    permissions: ["schedule.view", "schedule.manage", "albums.view", "albums.manage"],
-  },
-  {
     label: "Tài chính",
-    permissions: ["finance.view", "finance.manage", "payroll.view", "payroll.manage", "reports.view"],
+    permissions: ["finance.view", "finance.manage", "reports.view"],
   },
   {
     label: "Hệ thống",
@@ -115,7 +161,6 @@ export const PERMISSION_GROUPS: { label: string; permissions: Permission[] }[] =
       "staff.manage",
       "settings.view",
       "settings.manage",
-      "audit.view",
       "integrations.manage",
       "tenants.manage",
     ],
@@ -146,7 +191,38 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
 
 const OWNER_PERMISSIONS = PERMISSIONS.filter((permission) => permission !== "tenants.manage");
 
-export const DEFAULT_ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
+const LEGACY_STUDIO_GRANTS: Partial<Record<Permission, readonly StudioPermission[]>> = {
+  "albums.view": ["album.xem"],
+  "albums.manage": ["album.tao", "album.sua", "album.dongbo", "album.xoa"],
+  "schedule.view": ["lichchup.xem", "thietbi.xem"],
+  "schedule.manage": ["lichchup.sua", "lichchup.xoa", "thietbi.sua"],
+  "customers.view": ["khachhang.xem"],
+  "customers.manage": ["khachhang.sua"],
+  "orders.view": ["hopdong.xem"],
+  "orders.manage": ["hopdong.sua"],
+  "finance.view": ["soquy.xem", "taichinh.xem"],
+  "finance.manage": ["soquy.ghi"],
+  "payroll.view": ["luong.xem"],
+  "payroll.manage": ["luong.duyet", "luong.caidat"],
+  "settings.manage": ["website.sua", "nhansu.quanly", "vaitro.quanly", "caidat.sua"],
+  "audit.view": ["nhatky.xem"],
+};
+
+type StoredPermission = Permission | "studio.rbac.v2";
+export const STUDIO_ROLE_VERSION = "studio.rbac.v2" satisfies StoredPermission;
+export type { StoredPermission };
+
+export function resolveRolePermissions(permissions: readonly StoredPermission[]): Permission[] {
+  const grants = permissions.filter(isPermission);
+  if (permissions.includes(STUDIO_ROLE_VERSION)) return grants;
+  return [...new Set(grants.flatMap((permission) => [permission, ...(LEGACY_STUDIO_GRANTS[permission] ?? [])]))];
+}
+
+export function isViewPermission(permission: Permission): boolean {
+  return permission.endsWith(".view") || permission.endsWith(".xem");
+}
+
+const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
   platform_admin: ["tenants.manage"],
   owner: OWNER_PERMISSIONS,
   manager: [
@@ -221,6 +297,17 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "payroll.manage",
     "audit.view",
   ],
+};
+
+export const DEFAULT_ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
+  platform_admin: ROLE_DEFAULTS.platform_admin,
+  owner: ROLE_DEFAULTS.owner,
+  manager: resolveRolePermissions(ROLE_DEFAULTS.manager),
+  receptionist: resolveRolePermissions(ROLE_DEFAULTS.receptionist),
+  photographer: resolveRolePermissions(ROLE_DEFAULTS.photographer),
+  makeup: resolveRolePermissions(ROLE_DEFAULTS.makeup),
+  retoucher: resolveRolePermissions(ROLE_DEFAULTS.retoucher),
+  accountant: resolveRolePermissions(ROLE_DEFAULTS.accountant),
 };
 
 export function isRole(value: string): value is Role {

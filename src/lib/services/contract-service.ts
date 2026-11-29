@@ -73,7 +73,7 @@ export function createContractWithAppointments(
   actor: ActorContext,
   input: ContractCreateInput,
 ): { orderId: string; code: string; customerId: string; appointmentIds: string[] } {
-  assertPermission(actor, "orders.manage");
+  assertPermission(actor, "hopdong.sua");
   assertBranchAccess(actor, input.branchId);
 
   const customerName = input.customerName.trim();
@@ -156,7 +156,7 @@ export function createContractWithAppointments(
 
     // 2. Prepare shoot sessions & scheduling
     const validSessions = input.sessions || [];
-    if (validSessions.length) assertPermission(actor, "schedule.manage");
+    if (validSessions.length) assertPermission(actor, "lichchup.sua");
     if (input.serviceId && !tx.select({ id: services.id }).from(services).where(and(eq(services.id, input.serviceId),
       eq(services.tenantId, actor.tenantId), eq(services.branchId, input.branchId), eq(services.active, true))).get()) {
       throw new ValidationError("Dịch vụ không thuộc chi nhánh hoặc đã ngừng kinh doanh.");

@@ -14,6 +14,7 @@ import {
   PERMISSION_GROUPS,
   PERMISSION_LABELS,
   ROLE_LABELS,
+  STUDIO_PERMISSION_GROUPS,
 } from "@/lib/auth/roles";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -23,10 +24,17 @@ export const metadata = {
   title: "Vai trò & quyền",
 };
 
-const TENANT_PERMISSION_GROUPS = PERMISSION_GROUPS.map((group) => ({
-  ...group,
-  permissions: group.permissions.filter((permission) => permission !== "tenants.manage"),
-})).filter((group) => group.permissions.length > 0);
+const TENANT_PERMISSION_GROUPS = [
+  ...STUDIO_PERMISSION_GROUPS,
+  ...PERMISSION_GROUPS.map(({ label, permissions }) => ({
+    label: `StudioCore · ${label}`,
+    items: permissions.flatMap((permission) =>
+      permission === "tenants.manage"
+        ? []
+        : [[permission, PERMISSION_LABELS[permission]] as const],
+    ),
+  })),
+];
 
 export default async function RolesPage({
   searchParams,
@@ -35,9 +43,9 @@ export default async function RolesPage({
 }) {
   const actor = await requireActor();
 
-  if (!hasPermission(actor.permissions, "settings.manage")) {
+  if (!hasPermission(actor.permissions, "vaitro.quanly")) {
     return (
-      <ForbiddenState description="Chỉ chủ studio có quyền chỉnh sửa vai trò và quyền." />
+      <ForbiddenState description="Bạn không có quyền quản lý vai trò và phân quyền." />
     );
   }
 
@@ -99,7 +107,7 @@ export default async function RolesPage({
                         {group.label}
                       </legend>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        {group.permissions.map((permission) => {
+                        {group.items.map(([permission, label]) => {
                           const id = `${role.role}-${permission}`;
                           return (
                             <label
@@ -117,7 +125,7 @@ export default async function RolesPage({
                               />
                               <span>
                                 <span className="block text-foreground">
-                                  {PERMISSION_LABELS[permission]}
+                                  {label}
                                 </span>
                                 <span className="block font-mono text-[11px] text-muted-foreground">
                                   {permission}

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DrivePage() {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "albums.view")) {
+  if (!hasPermission(actor.permissions, "album.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem StudioCore Drive." />;
   }
   const db = getDb();
@@ -28,7 +28,7 @@ export default async function DrivePage() {
       <DriveManager
         devices={listDriveDevices(db, actor)}
         shares={listDriveSharesForTenant(db, actor)}
-        canManage={hasPermission(actor.permissions, "albums.manage") && !actor.readOnly}
+        canManage={hasPermission(actor.permissions, "album.sua") && !actor.readOnly}
         siteUrl={getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}
       />
     </div>

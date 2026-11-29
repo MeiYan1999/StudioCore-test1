@@ -2,7 +2,7 @@ import { and, eq, isNotNull, isNull, ne } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import { albums, albumSources } from "../db/schema";
 import type { ActorContext } from "../auth/types";
-import { assertBranchAccess, assertPermission } from "../auth/permissions";
+import { assertBranchAccess, assertPermission, hasPermission } from "../auth/permissions";
 import { NotFoundError } from "../errors";
 import { writeAudit } from "../audit";
 import {
@@ -110,7 +110,6 @@ export async function syncAlbumDriveSharing(
   actor: ActorContext,
   albumId: string,
 ): Promise<DriveSharingSyncResult> {
-  assertPermission(actor, "albums.manage");
   const album = db
     .select()
     .from(albums)
@@ -118,6 +117,9 @@ export async function syncAlbumDriveSharing(
     .get();
   if (!album) throw new NotFoundError("Không tìm thấy album.");
   assertBranchAccess(actor, album.branchId);
+  if (!hasPermission(actor.permissions, "album.sua")) {
+    assertPermission(actor, album.archivedAt ? "album.xoa" : "album.sua");
+  }
 
   const target: DriveSharingSyncResult["target"] = isClosed(album)
     ? "private"

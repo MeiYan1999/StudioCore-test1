@@ -23,7 +23,7 @@ const testActor: ActorContext = {
   tenantName: "Studio Test",
   activeBranchId: TEST_BRANCH,
   role: "manager",
-  permissions: ["orders.manage", "orders.view", "schedule.manage"],
+  permissions: ["orders.manage", "orders.view", "hopdong.sua", "lichchup.sua"],
   branches: [{ id: TEST_BRANCH, name: "Chi nhánh chính" }],
 };
 

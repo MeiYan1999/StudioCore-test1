@@ -6,7 +6,7 @@ import type { AppDb } from "../db/client";
 import { activityLogs, branches, rolePermissions, sessions, staff, staffBranches, tenants } from "../db/schema";
 import { isSharedDemoStaff } from "../demo-accounts";
 import type { ActorBranch, ActorContext } from "./types";
-import { PERMISSIONS, type Role } from "./roles";
+import { isViewPermission, PERMISSIONS, resolveRolePermissions, type Role } from "./roles";
 import { AuthorizationError } from "../errors";
 import { isPlanLapsed } from "../services/plan-limits";
 
@@ -231,7 +231,7 @@ export async function getActorFromToken(
   const readOnly = row.session.readOnly;
   const rolePermissionList = readOnly
     ? []
-    : db
+    : resolveRolePermissions(db
         .select({ permission: rolePermissions.permission })
         .from(rolePermissions)
         .where(
@@ -245,15 +245,15 @@ export async function getActorFromToken(
         .filter(
           (permission) =>
             permission !== "tenants.manage" || mayManagePlatform(row.staff.id, row.staff.role),
-        );
+        ));
   const planLapsed =
     !readOnly &&
     row.staff.role !== "platform_admin" &&
     isPlanLapsed(row.tenant.planExpiresAt);
   const permissions = readOnly
-    ? PERMISSIONS.filter((permission) => permission.endsWith(".view"))
+    ? PERMISSIONS.filter(isViewPermission)
     : planLapsed
-      ? rolePermissionList.filter((permission) => permission.endsWith(".view"))
+      ? rolePermissionList.filter(isViewPermission)
       : rolePermissionList;
 
   const allowedBranches = getAllowedBranches(

@@ -114,7 +114,7 @@ export default async function FinancePage({
   searchParams: Promise<SearchParams>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "finance.view")) {
+  if (!hasPermission(actor.permissions, "soquy.xem")) {
     return (
       <ForbiddenState description="Vai trò của bạn không có quyền xem sổ quỹ." />
     );
@@ -133,11 +133,13 @@ export default async function FinancePage({
   const summary = getFinanceSummary(db, actor, filters);
   const ledger = listTransactions(db, actor, { ...filters, page, pageSize: 20 });
   const expenses = listExpenses(db, actor, filters);
-  const debt = listDebtors(db, actor, { branchId: params.branchId });
+  const canViewFinance = hasPermission(actor.permissions, "taichinh.xem");
+  const canManageFinance = canViewFinance && hasPermission(actor.permissions, "finance.manage");
+  const debt = canViewFinance ? listDebtors(db, actor, { branchId: params.branchId }) : null;
   const period = currentPeriod();
-  const budgets = listBudgets(db, actor, period);
-  const canManage = hasPermission(actor.permissions, "finance.manage");
-  const orderOptions = canManage
+  const budgets = canViewFinance ? listBudgets(db, actor, period) : null;
+  const canManage = hasPermission(actor.permissions, "soquy.ghi");
+  const orderOptions = canManageFinance
     ? listFinanceOrderOptions(db, actor).filter((order) => order.paid > 0)
     : [];
   const defaultBranchId = actor.activeBranchId ?? actor.branches[0]?.id ?? "";
@@ -193,7 +195,7 @@ export default async function FinancePage({
         <div className="text-xs text-muted-foreground">
           <p className="font-mono">{row.orderCode ?? "—"}</p>
           <p>{row.customerName ?? row.branchName}</p>
-          {row.unmatchedSepay && canManage && <MatchSepayForm transactionId={row.id} />}
+          {row.unmatchedSepay && canManageFinance && <MatchSepayForm transactionId={row.id} />}
         </div>
       ),
     },
@@ -202,7 +204,7 @@ export default async function FinancePage({
       header: "Phương thức",
       cell: (row) => (
         <span className="text-sm">
-          {PAYMENT_METHOD_LABELS[row.method as PaymentMethod] ?? row.method}
+          {row.method === "accrual" ? "Chi phí ghi nhận" : PAYMENT_METHOD_LABELS[row.method as PaymentMethod] ?? row.method}
         </span>
       ),
     },
@@ -252,7 +254,7 @@ export default async function FinancePage({
         description="Thu chi thật từ payments, giao dịch thủ công, hóa đơn, công nợ và ngân sách theo chi nhánh."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
+            {canViewFinance ? <><Button asChild variant="outline" size="sm">
               <Link href="/manage/finance/invoices">
                 <FileText className="h-4 w-4" aria-hidden />
                 Hóa đơn
@@ -263,17 +265,21 @@ export default async function FinancePage({
                 <Scale className="h-4 w-4" aria-hidden />
                 Công nợ
               </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
+            </Button></> : null}
+            {hasPermission(actor.permissions, "finance.view") ? <Button asChild variant="outline" size="sm">
               <Link href="/manage/finance/commissions">
                 <Percent className="h-4 w-4" aria-hidden />
                 Hoa hồng
               </Link>
-            </Button>
+            </Button> : null}
             {canManage ? (
               <>
                 <TransactionSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
                 <ExpenseSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
+              </>
+            ) : null}
+            {canManageFinance ? (
+              <>
                 <BudgetSheet
                   branches={actor.branches}
                   defaultBranchId={defaultBranchId}
@@ -310,12 +316,12 @@ export default async function FinancePage({
           hint="Thu − hoàn − chi"
           icon={<Wallet className="h-5 w-5" aria-hidden />}
         />
-        <SummaryCard
+        {debt ? <SummaryCard
           label="Công nợ hiện tại"
           value={formatVnd(debt.total)}
           hint={`${debt.rows.length} đơn còn nợ`}
           icon={<Scale className="h-5 w-5" aria-hidden />}
-        />
+        /> : null}
       </section>
 
       <form method="get" className="my-5 rounded-xl border border-border bg-surface p-4">
@@ -418,7 +424,7 @@ export default async function FinancePage({
           />
         </section>
 
-        <aside className="space-y-4">
+        {budgets && debt ? <aside className="space-y-4">
           <section className="rounded-xl border border-border bg-surface p-4">
             <h2 className="text-base font-semibold text-foreground">
               Ngân sách {period}
@@ -477,7 +483,7 @@ export default async function FinancePage({
               <Link href="/manage/finance/debts">Xem chi tiết công nợ</Link>
             </Button>
           </section>
-        </aside>
+        </aside> : null}
       </div>
     </div>
   );

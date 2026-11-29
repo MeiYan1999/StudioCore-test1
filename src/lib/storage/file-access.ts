@@ -49,7 +49,7 @@ export function resolveFileAccess(
   const ownerTenantId = key.split("/")[0];
   if (
     ownerTenantId === actor.tenantId &&
-    hasPermission(actor.permissions, "albums.view")
+    hasPermission(actor.permissions, "album.xem")
   ) {
     return "private";
   }

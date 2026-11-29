@@ -34,7 +34,7 @@ export async function GET(request: Request): Promise<Response> {
     return new Response("Chưa đăng nhập.", { status: 401 });
   }
 
-  if (!hasPermission(actor.permissions, "customers.view")) {
+  if (!hasPermission(actor.permissions, "khachhang.xem")) {
     return new Response("Không có quyền xuất dữ liệu khách hàng.", { status: 403 });
   }
 

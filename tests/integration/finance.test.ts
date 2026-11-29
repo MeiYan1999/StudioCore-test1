@@ -49,6 +49,11 @@ beforeAll(async () => {
 });
 
 describe("tài chính, hóa đơn và webhook", () => {
+  it("không xuất báo cáo doanh thu khi vai trò chỉ có quyền báo cáo cũ", () => {
+    const actor = { ...owner, permissions: owner.permissions.filter((permission) => permission !== "taichinh.xem") };
+    expect(() => reportCsv(db, actor, "revenue", {})).toThrow();
+  });
+
   it("seed transactions đối soát payments, ghi thanh toán sinh transaction", () => {
     const seededSummary = getFinanceSummary(db, owner, {
       from: "2026-09-01",

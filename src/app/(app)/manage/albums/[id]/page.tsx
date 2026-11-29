@@ -61,7 +61,7 @@ export default async function AlbumDetailPage({
   searchParams: Promise<{ created?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "albums.view")) {
+  if (!hasPermission(actor.permissions, "album.xem")) {
     return (
       <ForbiddenState description="Vai trò của bạn không có quyền xem album ảnh." />
     );
@@ -83,7 +83,9 @@ export default async function AlbumDetailPage({
     throw error;
   }
 
-  const canManage = hasPermission(actor.permissions, "albums.manage");
+  const canManage = hasPermission(actor.permissions, "album.sua");
+  const canSync = hasPermission(actor.permissions, "album.dongbo");
+  const canArchive = hasPermission(actor.permissions, "album.xoa");
   const customers = listAlbumCustomerOptions(db, actor);
   const orders = listAlbumOrderOptions(db, actor, "");
   const latestAiJob = getAiJobsForAlbum(db, actor, album.id, 1)[0] ?? null;
@@ -115,12 +117,10 @@ export default async function AlbumDetailPage({
               </Link>
             </Button>
             {canManage ? (
+              <AlbumSettingsSheet album={album} customers={customers} orders={orders} />
+            ) : null}
+            {canSync ? (
               <>
-                <AlbumSettingsSheet
-                  album={album}
-                  customers={customers}
-                  orders={orders}
-                />
                 <AlbumUploadSheet
                   albumId={album.id}
                   maxUploadMb={storage.maxUploadMb}
@@ -343,7 +343,7 @@ export default async function AlbumDetailPage({
                 </Button>
               </div>
             </div>
-            {album.stats.photoCount === 0 && canManage ? (
+            {album.stats.photoCount === 0 && canSync ? (
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border bg-surface-muted p-4">
                 <ImagePlus className="h-5 w-5 text-muted-foreground" aria-hidden />
                 <p className="text-sm text-muted-foreground">
@@ -402,7 +402,7 @@ export default async function AlbumDetailPage({
                 ))
               )}
             </ul>
-            {canManage ? (
+            {canSync ? (
               <div className="mt-3">
                 {album.sources.some(
                   (source) =>
@@ -421,7 +421,7 @@ export default async function AlbumDetailPage({
 
           <AlbumAiPanel
             albumId={album.id}
-            canRun={canManage}
+            canRun={canSync}
             latest={latestAiJob}
           />
 
@@ -433,9 +433,9 @@ export default async function AlbumDetailPage({
             <p className="mt-1 text-xs text-muted-foreground">
               Chuyển trạng thái có kiểm tra luồng hợp lệ và ghi audit.
             </p>
-            {canManage ? (
+            {canManage || canArchive ? (
               <div className="mt-3">
-                <AlbumStatusActions albumId={album.id} status={album.status} />
+                <AlbumStatusActions albumId={album.id} status={album.status} canEdit={canManage} canArchive={canArchive} />
               </div>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">

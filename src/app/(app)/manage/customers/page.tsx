@@ -86,7 +86,7 @@ export default async function CustomersPage({
 }) {
   const actor = await requireActor();
 
-  if (!hasPermission(actor.permissions, "customers.view")) {
+  if (!hasPermission(actor.permissions, "khachhang.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem khách hàng." />;
   }
 
@@ -105,9 +105,9 @@ export default async function CustomersPage({
   };
 
   const result = listCustomers(getDb(), actor, filters);
-  const staffOptions = listStaffOptions(getDb(), actor, "customers.view");
+  const staffOptions = listStaffOptions(getDb(), actor, "khachhang.xem");
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
-  const canManage = hasPermission(actor.permissions, "customers.manage");
+  const canManage = hasPermission(actor.permissions, "khachhang.sua");
   const defaultBranchId =
     actor.activeBranchId ?? actor.branches[0]?.id ?? "";
   const exportHref = buildHref("/api/exports/customers", {

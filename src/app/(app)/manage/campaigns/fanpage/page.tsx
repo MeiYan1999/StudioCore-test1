@@ -59,7 +59,7 @@ function JobStatus({ status }: { status: string }) {
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "customers.manage")) return <ForbiddenState />;
+  if (!hasPermission(actor.permissions, "khachhang.sua")) return <ForbiddenState />;
   const db = getDb();
   const owner = actor.role === "owner";
   const pages = db

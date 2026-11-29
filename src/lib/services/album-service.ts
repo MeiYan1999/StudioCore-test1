@@ -19,6 +19,7 @@ import type { ActorContext } from "../auth/types";
 import {
   assertBranchAccess,
   assertPermission,
+  canViewCustomerPhone,
   getBranchScope,
 } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
@@ -369,7 +370,7 @@ export async function previewAlbumSource(
   actor: ActorContext,
   input: { sourceType: AlbumSourceType; sourceUrl: string; sourceUrls: string },
 ): Promise<AlbumSourcePreview> {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.tao");
   const links = parseSourceLinks(input.sourceType, input.sourceUrl, input.sourceUrls);
   if (links.length === 0) {
     throw new ValidationError("Chưa có link Drive/NAS để quét.");
@@ -680,7 +681,7 @@ export function listAlbums(
   actor: ActorContext,
   filters: AlbumListFilters,
 ): { items: AlbumListItem[]; total: number; page: number; pageSize: number } {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") {
     return { items: [], total: 0, page: filters.page, pageSize: filters.pageSize };
@@ -832,7 +833,7 @@ export function getAlbumDetail(
   actor: ActorContext,
   albumId: string,
 ): AlbumDetail {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const row = db
     .select({
       album: albums,
@@ -961,7 +962,7 @@ export function getAlbumDetail(
     branchName: row.branchName,
     customerId: row.album.customerId,
     customerName: row.customerName,
-    customerPhone: row.customerPhone,
+    customerPhone: canViewCustomerPhone(actor) ? row.customerPhone : null,
     orderId: row.album.orderId,
     orderCode: row.orderCode,
     orderStatus: row.orderStatus,
@@ -1030,7 +1031,7 @@ export async function createAlbum(
   actor: ActorContext,
   input: CreateAlbumInput,
 ): Promise<CreateAlbumResult> {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.tao");
   assertBranchAccess(actor, input.branchId);
   validateCommon(input);
   assertCustomerAndOrder(db, actor, input);
@@ -1232,7 +1233,7 @@ export function updateAlbum(
   albumId: string,
   input: UpdateAlbumInput,
 ): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   const album = db
     .select()
     .from(albums)
@@ -1293,7 +1294,7 @@ export function updateAlbumStatus(
   albumId: string,
   status: string,
 ): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, status === "archived" ? "album.xoa" : "album.sua");
   const album = db
     .select()
     .from(albums)
@@ -1334,7 +1335,7 @@ export function rotateAlbumShareToken(
   actor: ActorContext,
   albumId: string,
 ): { rawToken: string; shareLink: string } {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   const album = db
     .select()
     .from(albums)
@@ -1374,7 +1375,7 @@ export function setAlbumShareRevoked(
   albumId: string,
   revoked: boolean,
 ): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   const album = db
     .select()
     .from(albums)
@@ -1403,7 +1404,7 @@ export function setAlbumSelectionLock(
   albumId: string,
   locked: boolean,
 ): void {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.sua");
   const album = db
     .select()
     .from(albums)
@@ -1445,7 +1446,7 @@ export async function rescanAlbum(
   actor: ActorContext,
   albumId: string,
 ): Promise<{ added: number; updated: number; missing: number }> {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.dongbo");
   const album = db
     .select()
     .from(albums)
@@ -1734,7 +1735,7 @@ export async function addUploadedPhotos(
   albumId: string,
   files: UploadedPhotoFile[],
 ): Promise<{ added: number; skipped: { filename: string; index: number; reason: string }[] }> {
-  assertPermission(actor, "albums.manage");
+  assertPermission(actor, "album.dongbo");
   const album = db
     .select()
     .from(albums)
@@ -1881,7 +1882,7 @@ export function getAlbumSelectionExport(
   rows: AlbumSelectionExportRow[];
   missingCount: number;
 } {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const album = db
     .select()
     .from(albums)
@@ -1925,7 +1926,7 @@ export function getAlbumSelectionExport(
 }
 
 export function listAlbumCustomerOptions(db: AppDb, actor: ActorContext) {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const scope = getBranchScope(actor);
   const conditions: SQL[] = [
     eq(customers.tenantId, actor.tenantId),
@@ -1942,7 +1943,8 @@ export function listAlbumCustomerOptions(db: AppDb, actor: ActorContext) {
     .where(and(...conditions))
     .orderBy(asc(customers.name))
     .limit(200)
-    .all();
+    .all()
+    .map((row) => canViewCustomerPhone(actor) ? row : { ...row, phone: "" });
 }
 
 export function listAlbumOrderOptions(
@@ -1950,7 +1952,7 @@ export function listAlbumOrderOptions(
   actor: ActorContext,
   customerId: string,
 ) {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const conditions: SQL[] = [eq(orders.tenantId, actor.tenantId)];
   if (customerId) {
     conditions.push(eq(orders.customerId, customerId));
@@ -1977,7 +1979,7 @@ export function listAlbumOrderOptions(
 }
 
 export function albumFilterOptions(db: AppDb, actor: ActorContext) {
-  assertPermission(actor, "albums.view");
+  assertPermission(actor, "album.xem");
   const scope = getBranchScope(actor);
   const albumConditions: SQL[] = [eq(albums.tenantId, actor.tenantId)];
   if (scope.mode === "branch") {
@@ -2003,4 +2005,3 @@ export function albumFilterOptions(db: AppDb, actor: ActorContext) {
     customers: listAlbumCustomerOptions(db, actor),
   };
 }
-

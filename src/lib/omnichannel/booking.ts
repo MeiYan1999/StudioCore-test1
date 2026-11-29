@@ -15,6 +15,7 @@ import {
 import type { ActorContext } from "../auth/types";
 import { assertBranchAccess, assertPermission } from "../auth/permissions";
 import { createContractWithAppointments } from "../services/contract-service";
+import { syncBookingCrewPayroll } from "../services/booking-crew-payroll";
 import { recordOrderPayment } from "../services/order-service";
 import { notifyUnreturnedRentals } from "../services/wardrobe-service";
 import { writeAudit } from "../audit";
@@ -26,7 +27,7 @@ export function authorizeThread(
   id: string,
   write = false,
 ) {
-  assertPermission(actor, write ? "customers.manage" : "customers.view");
+  assertPermission(actor, write ? "khachhang.sua" : "khachhang.xem");
   if (write && (actor.readOnly || actor.planLapsed))
     throw new Error("Tài khoản đang ở chế độ chỉ đọc.");
   const row = db
@@ -57,6 +58,7 @@ export function expireHolds(db: AppDb) {
           .set({ status: "cancelled", cancelReason: "Hết thời hạn giữ chỗ" })
           .where(eq(appointments.id, item.appointmentId))
           .run();
+        syncBookingCrewPayroll(tx, item.tenantId, item.appointmentId);
         tx.update(inboxBookings)
           .set({ status: "expired" })
           .where(eq(inboxBookings.id, item.id))
@@ -195,7 +197,7 @@ export function book(db: AppDb, input: BookingInput, actor?: ActorContext) {
         conversationId = input.conversationId;
       }
       if (actor) {
-        assertPermission(actor, "schedule.manage");
+        assertPermission(actor, "lichchup.sua");
         assertPermission(actor, "orders.manage");
         if (actor.tenantId !== offer.tenantId)
           throw new Error("Gói chụp không thuộc studio.");
@@ -241,7 +243,7 @@ export function book(db: AppDb, input: BookingInput, actor?: ActorContext) {
           tenantId: offer.tenantId,
           staffId: offer.createdBy,
           role: "owner",
-          permissions: ["orders.manage", "schedule.manage"],
+          permissions: ["hopdong.sua", "lichchup.sua"],
           branches: [{ id: service.branchId, name: "" }],
         } as ActorContext);
       if (
@@ -366,7 +368,7 @@ export function updateBooking(
       assertBranchAccess(actor, order.branchId);
       if (actor.readOnly || actor.planLapsed) throw new Error("Tài khoản chỉ đọc.");
       if (b.conversationId) authorizeThread(tx, actor, b.conversationId, true);
-      assertPermission(actor, "schedule.manage");
+      assertPermission(actor, "lichchup.sua");
       if (input.action === "deposit") {
         assertPermission(actor, "finance.manage");
         const receiptKey = digest(
@@ -404,6 +406,7 @@ export function updateBooking(
           .where(eq(inboxBookings.id, id))
           .run();
       } else if (input.action === "cancel") {
+        assertPermission(actor, "lichchup.xoa");
         assertPermission(actor, "orders.manage");
         if (b.status === "completed") throw new Error("Lịch đã hoàn thành.");
         tx.update(inboxBookings)
@@ -466,6 +469,7 @@ export function updateBooking(
           .where(eq(orders.id, order.id))
           .run();
       }
+      syncBookingCrewPayroll(tx, actor.tenantId, b.appointmentId);
       writeAudit(tx, {
         tenantId: actor.tenantId,
         actorId: actor.staffId,

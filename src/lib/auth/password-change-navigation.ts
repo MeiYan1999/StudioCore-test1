@@ -6,16 +6,16 @@ const localOrigin = "https://studiocore.invalid";
 
 const studioDestinations: [Permission, string][] = [
   ["dashboard.view", "/manage/dashboard"],
-  ["customers.view", "/manage/customers"],
+  ["khachhang.xem", "/manage/customers"],
   ["orders.view", "/manage/orders"],
-  ["schedule.view", "/manage/calendar"],
+  ["lichchup.xem", "/manage/calendar"],
   ["tasks.view", "/manage/tasks"],
   ["staff.view", "/manage/staff"],
-  ["finance.view", "/manage/finance"],
-  ["payroll.view", "/manage/payroll"],
+  ["soquy.xem", "/crm/so-quy"],
+  ["luong.xem", "/manage/payroll"],
   ["reports.view", "/manage/reports"],
-  ["albums.view", "/manage/photos"],
-  ["audit.view", "/manage/activity-log"],
+  ["album.xem", "/manage/photos"],
+  ["nhatky.xem", "/manage/activity-log"],
   ["settings.view", "/manage/settings"],
   ["settings.manage", "/manage/settings"],
 ];
@@ -28,9 +28,9 @@ export function passwordChangeReturnTo(
     return "/platform";
   }
 
-  if (returnTo?.startsWith("/manage/")) {
+  if (returnTo?.startsWith("/manage/") || returnTo?.startsWith("/crm/so-quy")) {
     const url = new URL(returnTo, localOrigin);
-    if (url.origin === localOrigin && url.pathname.startsWith("/manage/")) {
+    if (url.origin === localOrigin && (url.pathname.startsWith("/manage/") || url.pathname === "/crm/so-quy")) {
       return url.pathname + url.search;
     }
   }

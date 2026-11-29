@@ -223,7 +223,7 @@ describe("đơn thuê thiết bị", () => {
     const own = db.select().from(customers).where(eq(customers.tenantId, owner.tenantId)).get()!;
     const noCustomerAccess = {
       ...owner,
-      permissions: owner.permissions.filter((permission) => permission !== "customers.view"),
+      permissions: owner.permissions.filter((permission) => permission !== "khachhang.xem"),
     } as ActorContext;
     expect(() =>
       createEquipmentRental(db, noCustomerAccess, { ...base, customerId: own.id }),

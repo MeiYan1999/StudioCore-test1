@@ -38,7 +38,7 @@ export default async function InvoicesPage({
   searchParams: Promise<{ q?: string; status?: string; branchId?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "finance.view")) {
+  if (!hasPermission(actor.permissions, "taichinh.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem hóa đơn." />;
   }
   const params = await searchParams;

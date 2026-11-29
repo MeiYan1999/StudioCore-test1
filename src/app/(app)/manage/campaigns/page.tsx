@@ -34,13 +34,13 @@ export default async function CampaignsPage({
   searchParams: Promise<{ status?: string; branchId?: string; from?: string; to?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "customers.view")) {
+  if (!hasPermission(actor.permissions, "khachhang.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem chiến dịch." />;
   }
   const params = await searchParams;
   const campaigns = listCampaigns(getDb(), actor, params);
   const adapter = getCampaignAdapterStatus();
-  const canManage = hasPermission(actor.permissions, "customers.manage");
+  const canManage = hasPermission(actor.permissions, "khachhang.sua");
   const defaultBranchId = actor.activeBranchId ?? actor.branches[0]?.id ?? "";
   const totalSpend = campaigns.reduce((sum, row) => sum + row.spend, 0);
   const totalRevenue = campaigns.reduce((sum, row) => sum + row.revenue, 0);

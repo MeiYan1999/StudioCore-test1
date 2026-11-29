@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { hasPermission } from "@/lib/auth/permissions";
+import { isViewPermission } from "@/lib/auth/roles";
 import { authenticate } from "@/lib/auth/login-service";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
@@ -127,7 +128,9 @@ describe("gói hết hạn", () => {
     const lapsed = (await getActorFromToken(db, token))!;
     expect(lapsed.planLapsed).toBe(true);
     expect(lapsed.permissions.length).toBeGreaterThan(0);
-    expect(lapsed.permissions.every((permission) => permission.endsWith(".view"))).toBe(true);
+    expect(lapsed.permissions.every(isViewPermission)).toBe(true);
+    expect(hasPermission(lapsed.permissions, "soquy.xem")).toBe(true);
+    expect(hasPermission(lapsed.permissions, "soquy.ghi")).toBe(false);
     expect(hasPermission(lapsed.permissions, "customers.view")).toBe(true);
     expect(lapsed.canRenewPlan).toBe(true);
     expect(() => createStaff(db, lapsed, {} as never)).toThrow();

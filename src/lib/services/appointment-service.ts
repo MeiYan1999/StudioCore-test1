@@ -26,11 +26,14 @@ import {
   staff,
   staffBranches,
   staffShifts,
+  type BookingCrewMember,
 } from "../db/schema";
+import { buildBookingCrew, syncBookingCrewPayroll, type BookingCrewWages } from "./booking-crew-payroll";
 import type { ActorContext } from "../auth/types";
 import {
   assertBranchAccess,
   assertPermission,
+  canViewCustomerPhone,
   getBranchScope,
   hasPermission,
 } from "../auth/permissions";
@@ -115,6 +118,7 @@ export type AppointmentInput = {
   photographerId: string | null;
   makeupId: string | null;
   editorId: string | null;
+  crewWages?: BookingCrewWages;
   startAt: string;
   endAt: string;
   notes: string;
@@ -188,6 +192,7 @@ export type AppointmentDetail = {
   photographer: { id: string; name: string } | null;
   makeup: { id: string; name: string } | null;
   editor: { id: string; name: string } | null;
+  crew?: BookingCrewMember[];
   startAt: Date;
   endAt: Date;
   bufferMinutes: number;
@@ -577,7 +582,8 @@ export async function createAppointment(
   actor: ActorContext,
   input: AppointmentInput,
 ): Promise<{ appointmentId: string; created: boolean }> {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
+  if (input.crewWages) assertPermission(actor, "luong.caidat");
   assertBranchAccess(actor, input.branchId);
 
   const startAt = new Date(input.startAt);
@@ -675,6 +681,11 @@ export async function createAppointment(
                 photographerId: photographer?.id ?? null,
                 makeupId: makeup?.id ?? null,
                 editorId: editor?.id ?? null,
+                crew: buildBookingCrew({
+                  photographer: photographer?.id ?? null,
+                  makeup: makeup?.id ?? null,
+                  editor: editor?.id ?? null,
+                }, input.crewWages),
                 startAt,
                 endAt,
                 bufferMinutes: 30,
@@ -685,6 +696,7 @@ export async function createAppointment(
               })
               .run();
 
+            syncBookingCrewPayroll(tx, actor.tenantId, appointmentId);
             if (canTransitionOrder(order.status, "scheduled")) {
               tx.update(orders)
                 .set({ status: "scheduled", updatedAt: new Date() })
@@ -762,7 +774,8 @@ export async function updateAppointment(
   appointmentId: string,
   input: Omit<AppointmentInput, "idempotencyKey">,
 ): Promise<void> {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.sua");
+  if (input.crewWages) assertPermission(actor, "luong.caidat");
   assertBranchAccess(actor, input.branchId);
 
   const current = db
@@ -818,6 +831,11 @@ export async function updateAppointment(
         db.transaction(
           (tx) => {
             const txDb = tx as unknown as AppDb;
+            const saved = tx.select().from(appointments)
+              .where(and(...appointmentScopeConditions(actor), eq(appointments.id, appointmentId))).get();
+            if (!saved || saved.status !== "scheduled") {
+              throw new ValidationError("Chỉ có thể sửa lịch đang ở trạng thái đã lên lịch.");
+            }
             const conflict = findConflict(txDb, {
               actor,
               branchId: input.branchId,
@@ -849,6 +867,11 @@ export async function updateAppointment(
                 photographerId: photographer?.id ?? null,
                 makeupId: makeup?.id ?? null,
                 editorId: editor?.id ?? null,
+                crew: buildBookingCrew({
+                  photographer: photographer?.id ?? null,
+                  makeup: makeup?.id ?? null,
+                  editor: editor?.id ?? null,
+                }, input.crewWages, saved.crew),
                 startAt,
                 endAt,
                 notes: input.notes.trim() || null,
@@ -861,6 +884,7 @@ export async function updateAppointment(
                 ),
               )
               .run();
+            syncBookingCrewPayroll(tx, actor.tenantId, appointmentId);
           },
           { behavior: "immediate" },
         ),
@@ -914,7 +938,7 @@ export function cancelAppointment(
   appointmentId: string,
   reason: string,
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "lichchup.xoa");
   const current = db
     .select()
     .from(appointments)
@@ -940,6 +964,7 @@ export function cancelAppointment(
 
     tx.run(sql`UPDATE inbox_bookings SET status='cancelled' WHERE tenant_id=${actor.tenantId}
       AND appointment_id=${appointmentId} AND status IN ('held','confirmed')`);
+    syncBookingCrewPayroll(tx, actor.tenantId, appointmentId);
   }, { behavior: "immediate" });
 
   writeAudit(db, {
@@ -963,9 +988,12 @@ export function cancelAppointment(
 }
 
 function assertCheckInPermission(actor: ActorContext, appointment: { photographerId: string | null }): void {
+  if (actor.readOnly || actor.planLapsed) {
+    throw new AuthorizationError("Tài khoản đang ở chế độ chỉ đọc.");
+  }
   if (
-    hasPermission(actor.permissions, "schedule.manage") ||
-    (appointment.photographerId !== null && appointment.photographerId === actor.staffId)
+    hasPermission(actor.permissions, "lichchup.sua") ||
+    (hasPermission(actor.permissions, "lichchup.xem") && appointment.photographerId === actor.staffId)
   ) {
     return;
   }
@@ -1101,7 +1129,7 @@ export function getAppointmentDetail(
   actor: ActorContext,
   appointmentId: string,
 ): AppointmentDetail | null {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const row = db
     .select({
       appointment: appointments,
@@ -1149,12 +1177,13 @@ export function getAppointmentDetail(
     orderStatus: row.orderStatus,
     customerId: row.customerId,
     customerName: row.customerName,
-    customerPhone: row.customerPhone,
+    customerPhone: canViewCustomerPhone(actor) ? row.customerPhone : "",
     roomId: row.appointment.roomId,
     roomName: row.roomName,
     photographer: makeStaff(row.appointment.photographerId),
     makeup: makeStaff(row.appointment.makeupId),
     editor: makeStaff(row.appointment.editorId),
+    crew: hasPermission(actor.permissions, "luong.caidat") ? row.appointment.crew : undefined,
     startAt: row.appointment.startAt,
     endAt: row.appointment.endAt,
     bufferMinutes: row.appointment.bufferMinutes,
@@ -1173,7 +1202,7 @@ export function getCalendarData(
   filters: AppointmentListFilters,
 ): CalendarData {
   expireHolds(db);
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "lichchup.xem");
   const todayKey = getTodayKey();
   const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(filters.date) ? filters.date : todayKey;
   const view = (["day", "week", "month", "timeline"] as const).includes(filters.view)

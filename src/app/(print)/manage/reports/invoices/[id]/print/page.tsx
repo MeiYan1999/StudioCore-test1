@@ -18,7 +18,7 @@ export default async function InvoicePrintPage({
   params: Promise<{ id: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "finance.view")) {
+  if (!hasPermission(actor.permissions, "taichinh.xem")) {
     return <div className="p-8 text-sm">Bạn không có quyền xem hóa đơn.</div>;
   }
   const { id } = await params;

@@ -162,6 +162,13 @@
       "when": 1795968664098,
       "tag": "0022_clammy_colleen_wing",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795970615843,
+      "tag": "0024_booking_crew_payroll",
+      "breakpoints": true
     }
   ]
 }

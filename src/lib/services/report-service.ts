@@ -123,6 +123,7 @@ export function getRevenueReport(
   filters: ReportFilters,
 ): RevenueReport {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const txConditions: SQL[] = [
     eq(transactions.tenantId, actor.tenantId),
@@ -291,6 +292,7 @@ export function getTaxReport(
   filters: ReportFilters,
 ): TaxReport {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const conditions: SQL[] = [
     eq(invoices.tenantId, actor.tenantId),
@@ -444,6 +446,7 @@ function performanceOrders(db: AppDb, actor: ActorContext, filters: ReportFilter
 
 export function getPhotographerPerformance(db: AppDb, actor: ActorContext, filters: ReportFilters) {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const people = performanceStaff(db, actor, filters.branchId, eq(staff.role, "photographer"));
   const sales = performanceOrders(db, actor, filters, orders.photographerId);
@@ -460,6 +463,7 @@ export function getPhotographerPerformance(db: AppDb, actor: ActorContext, filte
 
 export function getSalesPerformance(db: AppDb, actor: ActorContext, filters: ReportFilters) {
   assertPermission(actor, "reports.view");
+  assertPermission(actor, "taichinh.xem");
   const range = reportRange(filters);
   const people = performanceStaff(db, actor, filters.branchId, sql`${staff.role} in ('receptionist','manager','owner')`);
   const sales = performanceOrders(db, actor, filters, orders.createdBy);
@@ -516,7 +520,7 @@ export function getDashboardOverview(
 ): DashboardOverview {
   assertPermission(actor, "dashboard.view");
   const canFinance =
-    hasPermission(actor.permissions, "finance.view") &&
+    hasPermission(actor.permissions, "taichinh.xem") &&
     hasPermission(actor.permissions, "reports.view");
   const emptyReport: RevenueReport = {
     from: "",

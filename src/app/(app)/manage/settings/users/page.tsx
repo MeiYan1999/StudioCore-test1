@@ -21,7 +21,7 @@ export const metadata = {
 export default async function UsersPage() {
   const actor = await requireActor();
 
-  if (!hasPermission(actor.permissions, "settings.manage")) {
+  if (!hasPermission(actor.permissions, "nhansu.quanly")) {
     return (
       <ForbiddenState description="Chỉ chủ studio có quyền quản lý người dùng và phân quyền." />
     );

@@ -50,7 +50,7 @@ export function listConversations(
   actor: ActorContext,
   filters: { q?: string; status?: string; channel?: string } = {},
 ): ConversationView[] {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   const conditions: SQL[] = [eq(conversations.tenantId, actor.tenantId)];
@@ -111,7 +111,7 @@ export function getConversation(
   actor: ActorContext,
   conversationId: string,
 ): { conversation: ConversationView; messages: MessageView[] } {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
   const row = listConversations(db, actor).find((item) => item.id === conversationId);
   if (!row) throw new NotFoundError("Không tìm thấy hội thoại.");
   const messageRows = db
@@ -145,7 +145,7 @@ export function createConversation(
     assignedTo: string;
   },
 ): string {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   assertBranchAccess(actor, input.branchId);
   if (!(CONVERSATION_CHANNELS as readonly string[]).includes(input.channel)) {
     throw new ValidationError("Kênh hội thoại không hợp lệ.");
@@ -210,7 +210,7 @@ export function sendMessage(
   conversationId: string,
   content: string,
 ): void {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   const conversation = requireConversation(db, actor, conversationId);
   if (db.select().from(facebookThreads).where(eq(facebookThreads.conversationId, conversationId)).get()) throw new ValidationError("Vui lòng gửi qua kết nối Messenger tại Inbox.");
   if (!content.trim()) throw new ValidationError("Nội dung tin nhắn là bắt buộc.");
@@ -249,7 +249,7 @@ export function assignConversation(
   conversationId: string,
   assignedTo: string,
 ): void {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   requireConversation(db, actor, conversationId);
   if (assignedTo) {
     const assignee = db
@@ -286,7 +286,7 @@ export function setConversationStatus(
   conversationId: string,
   status: "unanswered" | "processing" | "replied",
 ): void {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   requireConversation(db, actor, conversationId);
   if (!(CONVERSATION_STATUSES as readonly string[]).includes(status)) {
     throw new ValidationError("Trạng thái hội thoại không hợp lệ.");
@@ -311,7 +311,7 @@ export function setConversationAi(
   conversationId: string,
   enabled: boolean,
 ): void {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   requireConversation(db, actor, conversationId);
   db.update(conversations)
     .set({ aiAutoReply: enabled, updatedAt: new Date() })
@@ -363,7 +363,7 @@ export function simulateInboundMessage(
   conversationId: string,
   content: string,
 ): { reply: string | null; handoff: boolean } {
-  assertPermission(actor, "customers.manage");
+  assertPermission(actor, "khachhang.sua");
   const conversation = requireConversation(db, actor, conversationId);
   if (db.select().from(facebookThreads).where(eq(facebookThreads.conversationId, conversationId)).get()) throw new ValidationError("Không mô phỏng tin vào hội thoại Facebook thật.");
   if (!content.trim()) throw new ValidationError("Nội dung tin đến là bắt buộc.");
@@ -468,7 +468,7 @@ export function simulateInboundMessage(
 }
 
 export function listInboxAssignees(db: AppDb, actor: ActorContext) {
-  assertPermission(actor, "customers.view");
+  assertPermission(actor, "khachhang.xem");
   return db
     .select({ id: staff.id, name: staff.name, code: staff.code })
     .from(staff)

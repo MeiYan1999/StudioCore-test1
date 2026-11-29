@@ -16,6 +16,14 @@ export function assertPermission(actor: ActorContext, permission: Permission): v
   }
 }
 
+export function canViewCustomerPhone(actor: ActorContext): boolean {
+  return actor.role !== "photographer" || hasPermission(actor.permissions, "khachhang.sua");
+}
+
+export function canViewOrderRevenue(actor: ActorContext): boolean {
+  return actor.role !== "photographer" || hasPermission(actor.permissions, "taichinh.xem");
+}
+
 export type BranchScope =
   | { mode: "all" }
   | { mode: "branch"; branchId: string }

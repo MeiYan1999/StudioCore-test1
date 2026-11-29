@@ -18,7 +18,7 @@ export const metadata = {
 
 export default async function NewAlbumPage() {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "albums.manage")) {
+  if (!hasPermission(actor.permissions, "album.tao")) {
     return (
       <ForbiddenState description="Vai trò của bạn không có quyền tạo album ảnh." />
     );

@@ -139,7 +139,7 @@ export function createEquipmentRental(
   actor: ActorContext,
   input: EquipmentRentalInput,
 ): string {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   assertBranchAccess(actor, input.branchId);
 
   if (!(input.endAt.getTime() > input.startAt.getTime())) {
@@ -316,7 +316,7 @@ export function checkOutEquipmentRental(
   actor: ActorContext,
   rentalId: string,
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const rental = loadRental(db, actor, rentalId);
 
   db.transaction(
@@ -391,7 +391,7 @@ export function returnEquipmentRental(
     notes?: string;
   } = {},
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const rental = loadRental(db, actor, rentalId);
   const extraFee = input.extraFee ?? 0;
   if (!Number.isInteger(extraFee) || extraFee < 0) {
@@ -467,7 +467,7 @@ export function cancelEquipmentRental(
   actor: ActorContext,
   rentalId: string,
 ): void {
-  assertPermission(actor, "schedule.manage");
+  assertPermission(actor, "thietbi.sua");
   const rental = loadRental(db, actor, rentalId);
   const cancelled = db
     .update(equipmentRentals)
@@ -497,7 +497,7 @@ export function listEquipmentRentals(
   filters: { q?: string; status?: string } = {},
   now: Date = new Date(),
 ): EquipmentRentalView[] {
-  assertPermission(actor, "schedule.view");
+  assertPermission(actor, "thietbi.xem");
   const conditions = rentalScopeConditions(actor);
   if (filters.status)
     conditions.push(eq(equipmentRentals.status, filters.status));
@@ -578,7 +578,7 @@ export function listEquipmentRentals(
 /** Existing customers offered in the rental form; empty without customers.view. */
 function canPickCustomers(actor: ActorContext): boolean {
   return (
-    hasPermission(actor.permissions, "customers.view") &&
+    hasPermission(actor.permissions, "khachhang.xem") &&
     getBranchScope(actor).mode !== "none"
   );
 }

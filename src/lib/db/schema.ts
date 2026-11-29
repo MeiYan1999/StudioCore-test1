@@ -8,7 +8,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import type { Permission, Role } from "../auth/roles";
+import type { StoredPermission, Role } from "../auth/roles";
 import type { OrderStatus } from "../orders/status";
 import type { AppointmentStatus } from "../scheduling/status";
 
@@ -144,7 +144,7 @@ export const rolePermissions = sqliteTable(
       .notNull()
       .references(() => tenants.id),
     role: text("role").$type<Role>().notNull(),
-    permission: text("permission").$type<Permission>().notNull(),
+    permission: text("permission").$type<StoredPermission>().notNull(),
     createdAt: createdAtColumn(),
   },
   (table) => [
@@ -648,6 +648,9 @@ export const rooms = sqliteTable(
   ],
 );
 
+export type BookingCrewRole = "photographer" | "makeup" | "editor";
+export type BookingCrewMember = { staffId: string; role: BookingCrewRole; wage: number };
+
 export const appointments = sqliteTable(
   "appointments",
   {
@@ -665,6 +668,7 @@ export const appointments = sqliteTable(
     photographerId: text("photographer_id").references(() => staff.id),
     makeupId: text("makeup_id").references(() => staff.id),
     editorId: text("editor_id").references(() => staff.id),
+    crew: text("crew", { mode: "json" }).$type<BookingCrewMember[]>().notNull().default([]),
     startAt: integer("start_at", { mode: "timestamp_ms" }).notNull(),
     endAt: integer("end_at", { mode: "timestamp_ms" }).notNull(),
     bufferMinutes: integer("buffer_minutes").notNull().default(30),

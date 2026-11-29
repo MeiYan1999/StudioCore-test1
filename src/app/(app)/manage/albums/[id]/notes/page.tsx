@@ -31,7 +31,7 @@ export default async function AlbumNotesPage({
   params: Promise<{ id: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "albums.view")) {
+  if (!hasPermission(actor.permissions, "album.xem")) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem ghi chú album." />;
   }
   const { id } = await params;
