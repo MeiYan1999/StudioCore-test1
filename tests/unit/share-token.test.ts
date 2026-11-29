@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createShareTokenRecord,
   generateShareToken,
@@ -67,5 +67,19 @@ describe("PhotoShare token", () => {
       { code: "IMG-01-2", filename: "IMG_01.CR3" },
       { code: "IMG-02", filename: "IMG_02.JPG" },
     ], "lightroom", false)).toBe("IMG_01, IMG_02");
+  });
+
+  it("derives a new key if the configured storage secret changes", () => {
+    try {
+      vi.stubEnv("TOKEN_ENCRYPTION_KEY", "test-key-a".repeat(4));
+      const first = encryptSecret("first");
+      vi.stubEnv("TOKEN_ENCRYPTION_KEY", "test-key-b".repeat(4));
+      expect(decryptSecret(first)).toBeNull();
+      expect(decryptSecret(encryptSecret("second"))).toBe("second");
+      vi.stubEnv("TOKEN_ENCRYPTION_KEY", "test-key-a".repeat(4));
+      expect(decryptSecret(first)).toBe("first");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

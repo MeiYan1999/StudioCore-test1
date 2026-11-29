@@ -1,19 +1,6 @@
 import { z } from "zod";
-import { STYLE_IDS } from "./styles";
-
-export const SECTION_KEYS = [
-  "hero",
-  "highlights",
-  "albums",
-  "videos",
-  "pricing",
-  "availability",
-  "reviews",
-  "about",
-  "faq",
-] as const;
-
-export type SectionKey = (typeof SECTION_KEYS)[number];
+import { canonicalWebsiteStyleId, STYLE_IDS } from "./styles";
+import { DEFAULT_BLOCK_TYPES, legacySectionsSchema, pageBlocksSchema, readPageBlocks } from "./page-blocks";
 
 export const ACCENT_PRESETS = [
   "#a65442",
@@ -23,18 +10,6 @@ export const ACCENT_PRESETS = [
   "#5d6f9c",
   "#252525",
 ] as const;
-
-const sectionDefaults: { key: SectionKey; visible: boolean }[] = [
-  { key: "hero", visible: true },
-  { key: "highlights", visible: true },
-  { key: "albums", visible: true },
-  { key: "videos", visible: true },
-  { key: "pricing", visible: true },
-  { key: "availability", visible: true },
-  { key: "reviews", visible: true },
-  { key: "about", visible: true },
-  { key: "faq", visible: true },
-];
 
 function toEmbedUrl(input: string): string | null {
   try {
@@ -125,15 +100,8 @@ const videoItemSchema = z
 
 export const websiteConfigSchema = z
   .object({
-    sections: z
-      .array(
-        z.object({
-          key: z.enum(SECTION_KEYS),
-          visible: z.boolean().default(true),
-        }),
-      )
-      .max(SECTION_KEYS.length)
-      .default(sectionDefaults),
+    pageBlocks: pageBlocksSchema.optional(),
+    sections: legacySectionsSchema.optional(),
     general: z
       .object({
         studioName: z.string().trim().max(120).default(""),
@@ -223,6 +191,13 @@ export const websiteConfigSchema = z
           .default([]),
       })
       .prefault({}),
+    blogPosts: z.array(z.object({
+      id: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
+      title: z.string().trim().max(160),
+      category: z.string().trim().max(80).default(""),
+      excerpt: z.string().trim().max(320).default(""),
+      content: z.string().trim().max(5000),
+    })).max(12).default([]),
     seo: z
       .object({
         title: z.string().trim().max(160).default(""),
@@ -231,7 +206,10 @@ export const websiteConfigSchema = z
       .prefault({}),
     theme: z
       .object({
-        styleId: z.enum(STYLE_IDS).default("tinh-te"),
+        styleId: z.preprocess(
+          (value) => typeof value === "string" ? canonicalWebsiteStyleId(value) : value,
+          z.enum(STYLE_IDS).default("tinh-te"),
+        ),
         accentOverride: z
           .string()
           .regex(/^#[0-9a-fA-F]{6}$/)
@@ -239,9 +217,17 @@ export const websiteConfigSchema = z
       })
       .prefault({}),
   })
-  .prefault({});
+  .prefault({})
+  .transform(({ pageBlocks, sections, ...config }) => ({
+    ...config,
+    pageBlocks: readPageBlocks(pageBlocks, sections),
+  }));
 
 export type WebsiteConfig = z.infer<typeof websiteConfigSchema>;
+
+export function isPublishableWebsitePost(post: WebsiteConfig["blogPosts"][number]): boolean {
+  return Boolean(post.title.trim() && post.content.trim());
+}
 
 export type WebsitePanelKey =
   | "template"
@@ -256,26 +242,11 @@ export type WebsitePanelKey =
   | "reviews"
   | "contact"
   | "faq"
+  | "blog"
   | "seo";
 
 export function defaultWebsiteConfig(): WebsiteConfig {
   return websiteConfigSchema.parse({});
-}
-
-function normalizeSections(
-  sections: WebsiteConfig["sections"],
-): WebsiteConfig["sections"] {
-  const seen = new Set<SectionKey>();
-  const ordered = sections.filter((section) => {
-    if (seen.has(section.key)) return false;
-    seen.add(section.key);
-    return true;
-  });
-
-  for (const section of sectionDefaults) {
-    if (!seen.has(section.key)) ordered.push(section);
-  }
-  return ordered;
 }
 
 export function parseWebsiteConfig(json: unknown): WebsiteConfig {
@@ -290,7 +261,7 @@ export function parseWebsiteConfig(json: unknown): WebsiteConfig {
 
   const result = websiteConfigSchema.safeParse(value);
   if (!result.success) return defaultWebsiteConfig();
-  return { ...result.data, sections: normalizeSections(result.data.sections) };
+  return result.data;
 }
 
 export function websiteCompletion(config: WebsiteConfig): {
@@ -301,7 +272,7 @@ export function websiteCompletion(config: WebsiteConfig): {
 } {
   const done: Record<WebsitePanelKey, boolean> = {
     template: true,
-    layout: config.sections.length === SECTION_KEYS.length,
+    layout: DEFAULT_BLOCK_TYPES.every((type) => config.pageBlocks.some((block) => block.type === type)),
     general: Boolean(config.general.studioName.trim()),
     theme: Boolean(config.theme.styleId),
     hero: Boolean(config.hero.title.trim()),
@@ -317,6 +288,7 @@ export function websiteCompletion(config: WebsiteConfig): {
         config.contact.address,
     ),
     faq: config.faq.items.length > 0,
+    blog: config.blogPosts.some(isPublishableWebsitePost),
     seo: Boolean(config.seo.title.trim() || config.seo.description.trim()),
   };
   const keys = Object.keys(done) as WebsitePanelKey[];

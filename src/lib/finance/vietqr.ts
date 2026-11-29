@@ -6,6 +6,24 @@ export type VietQrInput = {
   content: string;
 };
 
+export const NAPAS_BANKS = {
+  "970416": "ACB",
+  "970436": "Vietcombank",
+  "970407": "Techcombank",
+  "970422": "MB",
+  "970415": "VietinBank",
+  "970418": "BIDV",
+  "970405": "Agribank",
+  "970432": "VPBank",
+  "970423": "TPBank",
+  "970403": "Sacombank",
+  "970441": "VIB",
+  "970437": "HDBank",
+  "970448": "OCB",
+  "970426": "MSB",
+  "970443": "SHB",
+} as const;
+
 export function sanitizeTransferContent(value: string): string {
   return value
     .replace(/đ/g, "d")
