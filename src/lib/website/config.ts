@@ -62,15 +62,44 @@ function toEmbedUrl(input: string): string | null {
     } else if (host === "vimeo.com" || host === "player.vimeo.com") {
       const parts = url.pathname.split("/").filter(Boolean);
       if (host === "player.vimeo.com" && parts[0] === "video") {
-        videoId = parts[1] ?? null;
+        if (parts.length === 2) videoId = parts[1] ?? null;
         vimeoHash = url.searchParams.get("h");
       } else if (host === "vimeo.com") {
-        videoId = parts[0] ?? null;
-        vimeoHash = parts[1] ?? url.searchParams.get("h");
-        if (parts.length > 2) videoId = null;
+        const idIndex =
+          parts[0] === "channels" && parts.length === 3
+            ? 2
+            : parts[0] === "groups" &&
+                parts[2] === "videos" &&
+                parts.length === 4
+              ? 3
+              : parts[0] === "showcase" &&
+                  parts[2] === "video" &&
+                  parts.length === 4
+                ? 3
+                : /^\d+$/.test(parts[0] ?? "")
+                  ? 0
+                  : -1;
+        if (idIndex >= 0) {
+          videoId = parts[idIndex] ?? null;
+          const pathHash = parts[idIndex + 1] ?? null;
+          const queryHash = url.searchParams.has("h")
+            ? url.searchParams.get("h")
+            : null;
+          if (
+            (pathHash !== null && !/^[a-f0-9]{6,20}$/i.test(pathHash)) ||
+            (queryHash !== null && !/^[a-f0-9]{6,20}$/i.test(queryHash)) ||
+            (pathHash !== null &&
+              queryHash !== null &&
+              pathHash.toLowerCase() !== queryHash.toLowerCase())
+          ) {
+            return null;
+          }
+          if (parts.length > idIndex + 2) videoId = null;
+          vimeoHash = pathHash ?? queryHash;
+        }
       }
       if (videoId && !/^\d+$/.test(videoId)) videoId = null;
-      if (vimeoHash && !/^[a-f0-9]{6,20}$/i.test(vimeoHash)) {
+      if (vimeoHash !== null && !/^[a-f0-9]{6,20}$/i.test(vimeoHash)) {
         return null;
       }
     }

@@ -109,6 +109,15 @@ describe("website config", () => {
       "https://player.vimeo.com/video/123456789?h=aBcD12",
     );
     expect(
+      videoEmbedUrl("https://vimeo.com/channels/staffpicks/123456789"),
+    ).toBe("https://player.vimeo.com/video/123456789");
+    expect(
+      videoEmbedUrl("https://vimeo.com/groups/filmmakers/videos/123456789"),
+    ).toBe("https://player.vimeo.com/video/123456789");
+    expect(
+      videoEmbedUrl("https://vimeo.com/showcase/12345/video/123456789"),
+    ).toBe("https://player.vimeo.com/video/123456789");
+    expect(
       videoEmbedUrl("https://player.vimeo.com/video/123456789?h=aBcD12"),
     ).toBe("https://player.vimeo.com/video/123456789?h=aBcD12");
     expect(videoEmbedUrl("https://vimeo.com/123456789/not-valid")).toBe(null);
