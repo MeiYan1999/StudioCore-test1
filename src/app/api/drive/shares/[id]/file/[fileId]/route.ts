@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const SAFE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Content-Security-Policy": "default-src 'none'; sandbox",
-  "Cache-Control": "private, max-age=600",
+  "Cache-Control": "private, no-store",
 };
 
 /** Ảnh xem trước cho nhân viên studio (đã đăng nhập) để đối chiếu nét khách vẽ. */
