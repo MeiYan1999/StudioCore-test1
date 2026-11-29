@@ -226,6 +226,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   wardrobe: "Kho trang phục",
   rentals: "Phiếu thuê",
   "makeup-jobs": "Job makeup",
+  maintenance: "Bảo trì",
+  kits: "Combo Kit",
   equipment: "Thiết bị",
   contract: "Hợp đồng",
   receipt: "Phiếu thu",
