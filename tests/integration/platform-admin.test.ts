@@ -19,7 +19,15 @@ import { hashSecret, verifySecret } from "@/lib/auth/password";
 import { bootstrapPlatformAdmin, INTERNAL_PLATFORM_TENANT_ID, PlatformAdminConflictError } from "@/lib/auth/platform-admin";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import { createDb, getDb } from "@/lib/db/client";
-import { branches, googleCalendarConnections, staff, tenants } from "@/lib/db/schema";
+import {
+  branches,
+  googleCalendarConnections,
+  staff,
+  studioWebsites,
+  tenants,
+  websiteEvents,
+  websiteLeads,
+} from "@/lib/db/schema";
 import { formatVnd } from "@/lib/utils";
 import { passwordLoginSchema } from "@/lib/validators/staff";
 
@@ -169,6 +177,22 @@ describe("khởi tạo tài khoản quản trị nền tảng", () => {
         calendarId: `${id}@group.calendar.google.com`,
         refreshTokenEncrypted: "encrypted-fixture",
       }).run();
+      db.insert(studioWebsites).values({
+        id: `website-${id}`,
+        tenantId: id,
+        slug: id,
+      }).run();
+      db.insert(websiteEvents).values({
+        id: `website-event-${id}`,
+        tenantId: id,
+        type: "view",
+      }).run();
+      db.insert(websiteLeads).values({
+        id: `website-lead-${id}`,
+        tenantId: id,
+        name: "Website lead",
+        phone: "0901234567",
+      }).run();
     }
     vi.mocked(getDb).mockReturnValueOnce(db);
     const input = new FormData();
@@ -176,6 +200,22 @@ describe("khởi tạo tài khoản quản trị nền tảng", () => {
     await expect(deleteTenantFromPlatformAction(input)).resolves.toMatchObject({ success: true });
     expect(db.select().from(tenants).all()).toMatchObject([{ id: "preserved" }]);
     expect(db.select().from(googleCalendarConnections).all()).toMatchObject([{ tenantId: "preserved" }]);
+    expect(db.select().from(studioWebsites).all()).toMatchObject([
+      { tenantId: "preserved", slug: "preserved" },
+    ]);
+    expect(db.select().from(websiteEvents).all()).toMatchObject([
+      { tenantId: "preserved" },
+    ]);
+    expect(db.select().from(websiteLeads).all()).toMatchObject([
+      { tenantId: "preserved" },
+    ]);
+
+    db.insert(tenants)
+      .values({ id: "recreated", name: "Recreated", slug: "deleted" })
+      .run();
+    db.insert(studioWebsites)
+      .values({ id: "website-recreated", tenantId: "recreated", slug: "deleted" })
+      .run();
   });
 
   it("chỉ in hash khi mật khẩu stdin đạt chính sách 8–128 ký tự", () => {

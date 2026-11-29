@@ -7,6 +7,7 @@ import { albums, photos } from "@/lib/db/schema";
 import { getBranchScope } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db/client";
 import { isLiveShareDerivative } from "@/lib/services/share-service";
+import { isPublishedWebsiteDerivative } from "@/lib/services/website-service";
 import {
   isSafeStorageKey,
   looksLikeDerivativeKey,
@@ -23,16 +24,19 @@ export async function GET(
 ): Promise<Response> {
   const { key } = await params;
   const storageKey = key.join("/");
-  // A thumbnail/preview is served without a session only through a URL signed
-  // for a share gallery, and only while that album's link is still live.
+  // A signed derivative is public only while its share or website is enabled.
   const query = new URL(request.url).searchParams;
   const signedMs = isSafeStorageKey(storageKey)
     ? signedFileUrlRemainingMs(storageKey, query.get("exp"), query.get("sig"))
     : 0;
+  const isPublicDerivative =
+    signedMs > 0 &&
+    (isLiveShareDerivative(getDb(), storageKey) ||
+      isPublishedWebsiteDerivative(getDb(), storageKey));
   let access = resolveFileAccess(
     storageKey,
     null,
-    signedMs > 0 && isLiveShareDerivative(getDb(), storageKey),
+    isPublicDerivative,
   );
   const isDemo = access === "public" && signedMs === 0;
   if (access === "denied" && isSafeStorageKey(storageKey)) {

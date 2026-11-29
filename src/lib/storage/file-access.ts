@@ -22,11 +22,12 @@ export function isSafeStorageKey(key: string): boolean {
 }
 
 /**
- * The demo album is public. Recorded thumbnails/previews are served without a
- * session only through a signed, expiring URL issued to a share gallery. Every
- * other request is only readable by staff of the tenant that owns the key:
- * keys are `<tenantId>/<albumId>/…`. Customers get originals through the share
- * download route, which enforces token, password, expiry and download permission.
+ * The demo album is public. Recorded derivatives are served without a session
+ * only when the caller verifies a valid signed URL for a live share or enabled
+ * website. Every other request is only readable by staff of the tenant that
+ * owns the key: keys are `<tenantId>/<albumId>/…`. Customers get originals
+ * through the share download route, which enforces token, password, expiry and
+ * download permission.
  */
 export function looksLikeDerivativeKey(key: string): boolean {
   return DERIVATIVE_PATTERN.test(key);

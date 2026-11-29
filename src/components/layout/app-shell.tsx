@@ -17,6 +17,7 @@ import {
   CreditCard,
   DoorOpen,
   FileText,
+  Globe,
   HardDrive,
   Images,
   KeyRound,
@@ -104,6 +105,7 @@ export type NavIcon =
   | "staff"
   | "audit"
   | "studio"
+  | "website"
   | "branches"
   | "billing"
   | "settings";
@@ -175,6 +177,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   staff: UserCog,
   audit: ScrollText,
   studio: Settings2,
+  website: Globe,
   branches: Building2,
   billing: CreditCard,
   settings: Settings,

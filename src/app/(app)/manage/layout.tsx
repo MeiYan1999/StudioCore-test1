@@ -150,6 +150,19 @@ export default async function ManageLayout({
     );
   }
 
+  if (hasPermission(actor.permissions, "settings.manage")) {
+    groups.push({
+      label: "Website & tăng trưởng",
+      items: [
+        {
+          href: "/manage/website",
+          label: "Website Studio",
+          icon: "website",
+        },
+      ],
+    });
+  }
+
   const canManageSettings =
     hasPermission(actor.permissions, "settings.manage") ||
     hasPermission(actor.permissions, "settings.view");
