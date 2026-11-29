@@ -10,6 +10,7 @@ import {
   WEBSITE_TEMPLATES,
 } from "@/lib/website/templates";
 import { WEBSITE_STYLES } from "@/lib/website/styles";
+import { CUSTOM_BLOCK_TYPES, DEFAULT_BLOCK_TYPES, createCustomBlock } from "@/lib/website/page-blocks";
 
 describe("website config", () => {
   it("fills defaults for empty or invalid JSON", () => {
@@ -17,7 +18,7 @@ describe("website config", () => {
     const invalid = parseWebsiteConfig("{");
     const defaults = defaultWebsiteConfig();
 
-    expect(empty.sections).toHaveLength(9);
+    expect(empty.pageBlocks).toHaveLength(10);
     expect(invalid).toEqual(defaults);
     expect(empty.general.announcement).toEqual({
       enabled: false,
@@ -68,13 +69,65 @@ describe("website config", () => {
     expect(
       WEBSITE_TEMPLATES.every((template) => styleIds.has(template.styleId)),
     ).toBe(true);
+    expect(WEBSITE_STYLES.find((style) => style.id === "suong-som-dalat")).toMatchObject({
+      category: "wedding", defaultMenu: "left", heroStyle: "split", albumAspect: "4 / 5",
+    });
+    expect(WEBSITE_STYLES.find((style) => style.id === "rental-pro")?.category).toBe("commercial");
+    for (const template of WEBSITE_TEMPLATES) {
+      const config = applyWebsiteTemplate(defaultWebsiteConfig(), template.id);
+      expect(config.pageBlocks.filter((block) => block.enabled)).toHaveLength(template.blockCount);
+      expect(config.pageBlocks.filter((block) => block.enabled)).toEqual(template.pageBlocks);
+      expect(parseWebsiteConfig(JSON.stringify(config))).toEqual(config);
+    }
+  });
+
+  it("migrates legacy block order, toggles and theme identifiers without resetting other fields", () => {
+    const config = parseWebsiteConfig({
+      sections: [
+        { key: "albums", visible: false },
+        { key: "hero", visible: true },
+        { key: "highlights", visible: false },
+      ],
+      theme: { styleId: "mua-thu-da-lat", accentOverride: "#123456" },
+      general: { studioName: "Existing studio" },
+    });
+    expect(config.pageBlocks.slice(0, 3)).toEqual([
+      { id: "portfolio", type: "portfolio", enabled: false },
+      { id: "hero", type: "hero", enabled: true },
+      { id: "featured", type: "featured", enabled: false },
+    ]);
+    expect(config.pageBlocks.find(({ type }) => type === "blog")?.enabled).toBe(false);
+    expect(config.pageBlocks).toHaveLength(DEFAULT_BLOCK_TYPES.length);
+    expect(config.theme).toEqual({ styleId: "mua-thu", accentOverride: "#123456" });
+    expect(config.general.studioName).toBe("Existing studio");
+  });
+
+  it("round-trips each custom block and preserves the order of repeated block types", () => {
+    const customBlocks = CUSTOM_BLOCK_TYPES.map((type) => createCustomBlock(type, `first-${type}`));
+    const cta = { id: "second-cta", type: "custom_cta", enabled: false, data: {
+      heading: "Liên hệ studio", buttonLabel: "Đặt lịch", buttonHref: "#dat-lich",
+    } };
+    const config = parseWebsiteConfig({ pageBlocks: [...customBlocks, cta] });
+    expect(config.pageBlocks.slice(0, 5)).toEqual([...customBlocks, cta]);
+    expect(config.pageBlocks.slice(5).every(({ enabled }) => !enabled)).toBe(true);
+    expect(parseWebsiteConfig(JSON.stringify(config))).toEqual(config);
+  });
+
+  it("keeps the reference preset's custom blocks in order and clones their editable data", () => {
+    const config = applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house");
+    expect(config.theme.styleId).toBe("rental-pro");
+    expect(config.pageBlocks.filter((block) => block.enabled).map((block) => block.type)).toEqual([
+      "hero", "custom_cta", "custom_stats", "pricing", "testimonials", "faq", "about",
+    ]);
+    config.pageBlocks[2].data!.items![0].title = "Đổi nội dung";
+    expect(applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house").pageBlocks[2].data!.items![0].title).not.toBe("Đổi nội dung");
   });
 
   it("reports done and missing states with a stable completion count", () => {
     const config = defaultWebsiteConfig();
     const initial = websiteCompletion(config);
-    expect(initial.total).toBe(13);
-    expect(initial.label).toBe("4/13");
+    expect(initial.total).toBe(14);
+    expect(initial.label).toBe("4/14");
     expect(initial.panels.contact.missing).toBe(true);
 
     config.general.studioName = "MeiYing Studio";
@@ -87,11 +140,12 @@ describe("website config", () => {
     config.reviews.items = [{ name: "Mai", content: "Rất đẹp", rating: 5 }];
     config.contact.phone = "0901234567";
     config.faq.items = [{ question: "Khi nào?", answer: "Bất cứ lúc nào." }];
+    config.blogPosts = [{ id: "post", title: "Chuẩn bị cho buổi chụp", content: "Chọn trang phục trước.", category: "", excerpt: "" }];
     config.seo.title = "MeiYing Studio";
 
     const complete = websiteCompletion(config);
-    expect(complete.completed).toBe(13);
-    expect(complete.label).toBe("13/13");
+    expect(complete.completed).toBe(14);
+    expect(complete.label).toBe("14/14");
     expect(complete.panels.seo.done).toBe(true);
   });
 

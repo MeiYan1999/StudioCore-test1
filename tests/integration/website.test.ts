@@ -370,11 +370,11 @@ describe("website service", () => {
 
       const hiddenPhotoSections = defaultWebsiteConfig();
       hiddenPhotoSections.featuredAlbumIds = [photo.albumId];
-      hiddenPhotoSections.sections = hiddenPhotoSections.sections.map(
-        (section) =>
-          section.key === "highlights" || section.key === "albums"
-            ? { ...section, visible: false }
-            : section,
+      hiddenPhotoSections.pageBlocks = hiddenPhotoSections.pageBlocks.map(
+        (block) =>
+          block.type === "featured" || block.type === "portfolio"
+            ? { ...block, enabled: false }
+            : block,
       );
       db.update(studioWebsites)
         .set({

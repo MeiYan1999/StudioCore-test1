@@ -4,7 +4,8 @@ import { WebsiteContactCta } from "@/components/website/website-contact-cta";
 import { WebsiteLeadForm } from "@/components/website/website-lead-form";
 import { WebsitePackageInquiryLink } from "@/components/website/website-package-inquiry-link";
 import type { WebsitePublicData } from "@/lib/services/website-service";
-import type { SectionKey, WebsiteConfig } from "@/lib/website/config";
+import type { WebsiteConfig } from "@/lib/website/config";
+import { safeBlockHref, type PageBlock } from "@/lib/website/page-blocks";
 import { websiteFontFamily, websiteFontVariables } from "@/lib/website/fonts";
 import { getWebsiteStyle } from "@/lib/website/styles";
 import { normalizeVietnamesePhone } from "@/lib/utils/phone";
@@ -106,7 +107,7 @@ function SectionHeading({
 }
 
 function websiteContent(
-  key: SectionKey,
+  block: PageBlock,
   config: WebsiteConfig,
   data: WebsitePublicData,
   preview: boolean,
@@ -114,7 +115,7 @@ function websiteContent(
 ) {
   const style = getWebsiteStyle(config.theme.styleId);
   const showEmptyPlaceholder = preview || demo;
-  switch (key) {
+  switch (block.type) {
     case "hero": {
       const cover = safeImageUrl(config.hero.coverImageUrl);
       const fallbackImage = (
@@ -161,14 +162,14 @@ function websiteContent(
           </p>
           <a
             href="#dat-lich"
-            className="mt-8 inline-flex h-12 items-center rounded-full bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-fg)] shadow-lg transition hover:opacity-90"
+            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-fg)] shadow-lg transition hover:opacity-90 ${style.buttonRadius}`}
           >
             Đặt lịch tư vấn
           </a>
         </div>
       );
 
-      if (style.heroLayout === "split") {
+      if (style.heroStyle === "split") {
         return (
           <section id="hero" className="grid min-h-[620px] md:grid-cols-2">
             {image}
@@ -178,7 +179,7 @@ function websiteContent(
           </section>
         );
       }
-      if (style.heroLayout === "exhibition") {
+      if (style.heroStyle === "framed") {
         return (
           <section id="hero" className="px-4 pb-10 pt-24 sm:px-10">
             <div className="relative mx-auto min-h-[580px] max-w-6xl overflow-hidden border-[10px] border-[var(--website-surface)] sm:min-h-[680px]">
@@ -190,7 +191,7 @@ function websiteContent(
           </section>
         );
       }
-      if (style.heroLayout === "magazine") {
+      if (style.heroStyle === "magazine") {
         return (
           <section id="hero" className="grid min-h-[620px] gap-8 px-5 pb-12 pt-28 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-12">
             <div className="max-w-xl">{copy()}</div>
@@ -207,27 +208,15 @@ function websiteContent(
           </section>
         );
       }
-      if (style.heroLayout === "sidebar") {
+      if (style.heroStyle === "minimal") {
         return (
-          <section id="hero" className="grid min-h-[660px] md:grid-cols-[210px_1fr]">
-            <aside className="flex flex-col justify-between bg-[var(--website-surface)] px-6 py-10">
-              <span className="text-sm font-semibold">{config.general.studioName}</span>
-              <nav className="flex flex-row gap-4 text-xs md:flex-col">
-                <a href="#bo-suu-tap">Bộ sưu tập</a>
-                <a href="#bang-gia">Dịch vụ</a>
-                <a href="#dat-lich">Đặt lịch</a>
-              </nav>
-              <span className="text-xs text-[var(--website-muted)]">{config.general.city || "Việt Nam"}</span>
-            </aside>
-            <div className="relative flex min-h-[580px] items-end overflow-hidden p-6 sm:p-12">
-              {image}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <div className="relative z-10">{copy("text-left", true)}</div>
-            </div>
+          <section id="hero" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 sm:px-10">
+            {copy()}
+            {cover ? image : null}
           </section>
         );
       }
-      const centered = style.heroLayout === "centered";
+      const centered = style.heroStyle === "centered";
       return (
         <section
           id="hero"
@@ -249,7 +238,7 @@ function websiteContent(
         </section>
       );
     }
-    case "highlights": {
+    case "featured": {
       const photos = data.photos.length
         ? data.photos.slice(0, 12)
         : demo
@@ -273,7 +262,7 @@ function websiteContent(
                 {photos.map((photo, index) => (
                   <figure
                     key={photo.id}
-                    className={`relative isolate mb-3 break-inside-avoid overflow-hidden rounded-2xl bg-[var(--website-surface)] sm:mb-5 ${
+                    className={`relative isolate mb-3 break-inside-avoid overflow-hidden bg-[var(--website-surface)] sm:mb-5 ${style.cardRadius} ${
                       index % 4 === 0 ? "aspect-[4/5]" : "aspect-[4/3]"
                     }`}
                   >
@@ -303,7 +292,7 @@ function websiteContent(
         </section>
       );
     }
-    case "albums": {
+    case "portfolio": {
       const albums = data.albums.length
         ? data.albums
         : demo
@@ -333,9 +322,9 @@ function websiteContent(
                 {albums.map((album, index) => (
                   <article
                     key={album.id}
-                    className="overflow-hidden rounded-2xl border border-[var(--website-border)] bg-[var(--website-bg)] shadow-sm"
+                    className={`overflow-hidden border border-[var(--website-border)] bg-[var(--website-bg)] shadow-sm ${style.cardRadius}`}
                   >
-                    <div className="relative aspect-[4/3] bg-[var(--website-surface)]">
+                    <div className="relative bg-[var(--website-surface)]" style={{ aspectRatio: style.albumAspect }}>
                       {album.coverUrl ? (
                         <WebsiteImage
                           src={album.coverUrl}
@@ -434,7 +423,7 @@ function websiteContent(
                 {packages.map((item, index) => (
                   <article
                     key={`package-${item.name}-${index}`}
-                    className="flex flex-col rounded-2xl border border-[var(--website-border)] bg-[var(--website-surface)] p-6"
+                    className={`flex flex-col border border-[var(--website-border)] bg-[var(--website-surface)] p-6 ${style.cardRadius}`}
                   >
                     <h3
                       className="text-xl font-semibold"
@@ -464,7 +453,7 @@ function websiteContent(
                 {data.services.map((service) => (
                   <article
                     key={service.id}
-                    className="flex flex-col rounded-2xl border border-[var(--website-border)] bg-[var(--website-surface)] p-6"
+                    className={`flex flex-col border border-[var(--website-border)] bg-[var(--website-surface)] p-6 ${style.cardRadius}`}
                   >
                     <h3
                       className="text-xl font-semibold"
@@ -501,7 +490,7 @@ function websiteContent(
         </section>
       );
     }
-    case "availability":
+    case "schedule":
       return (
         <section id="lich-nhan-chup" className="bg-[var(--website-bg)] px-5 py-16 sm:py-24">
           <div className="mx-auto max-w-6xl">
@@ -534,7 +523,7 @@ function websiteContent(
           </div>
         </section>
       );
-    case "reviews":
+    case "testimonials":
       return (
         <section id="danh-gia" className="bg-[var(--website-surface)] px-5 py-16 sm:py-24">
           <div className="mx-auto max-w-6xl">
@@ -547,7 +536,7 @@ function websiteContent(
                 {config.reviews.items.map((review, index) => (
                   <figure
                     key={`${review.name}-${index}`}
-                    className="rounded-2xl border border-[var(--website-border)] bg-[var(--website-bg)] p-6 shadow-sm"
+                    className={`border border-[var(--website-border)] bg-[var(--website-bg)] p-6 shadow-sm ${style.cardRadius}`}
                   >
                     <p
                       aria-label={`${review.rating} trên 5 sao`}
@@ -569,6 +558,27 @@ function websiteContent(
                 Đánh giá của khách hàng sẽ sớm được cập nhật.
               </p>
             ) : null}
+          </div>
+        </section>
+      );
+    case "blog":
+      return (
+        <section className="bg-[var(--website-surface)] px-5 py-16 sm:py-24" id="blog">
+          <div className="mx-auto max-w-3xl">
+            <SectionHeading eyebrow="Blog studio" title="Nhật ký & kinh nghiệm" />
+            <div className="space-y-3">
+              {config.blogPosts.map((post) => (
+                <details key={post.id} className={`border border-[var(--website-border)] bg-[var(--website-bg)] p-5 ${style.cardRadius}`}>
+                  <summary className="cursor-pointer text-lg font-semibold">{post.title}</summary>
+                  {post.category ? <p className="mt-2 text-sm text-[var(--website-muted)]">{post.category}</p> : null}
+                  {post.excerpt ? <p className="mt-2 text-sm leading-7">{post.excerpt}</p> : null}
+                  <p className="mt-4 whitespace-pre-wrap text-sm leading-7">{post.content}</p>
+                </details>
+              ))}
+              {config.blogPosts.length === 0 ? (
+                <p className="text-center text-sm text-[var(--website-muted)]">Studio chưa đăng bài viết.</p>
+              ) : null}
+            </div>
           </div>
         </section>
       );
@@ -696,6 +706,46 @@ function websiteContent(
           </div>
         </section>
       );
+    case "custom_stats":
+    case "custom_steps":
+    case "custom_cta":
+    case "custom_text": {
+      const { eyebrow, heading, body, buttonLabel, buttonHref, items = [] } = block.data ?? {};
+      const isList = block.type === "custom_stats" || block.type === "custom_steps";
+      const isCta = block.type === "custom_cta";
+      const href = isCta && buttonHref ? safeBlockHref(buttonHref) : null;
+      const entries = items.filter((item) => item.title || item.subtitle);
+      if (!heading && !eyebrow && !(isList ? entries.length : body || (href && buttonLabel))) return null;
+      return (
+        <section id={`block-${block.id}`} className={`px-5 py-16 sm:py-24 ${isCta ? "bg-[var(--website-surface)]" : "bg-[var(--website-bg)]"}`}>
+          <div className="mx-auto max-w-6xl">
+            {heading || eyebrow ? <SectionHeading eyebrow={eyebrow ?? ""} title={heading ?? ""} /> : null}
+            {isList ? (
+              <div className={`grid gap-4 sm:grid-cols-2 ${block.type === "custom_stats" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                {entries.map((item, index) => (
+                  <div key={index} className={`border border-[var(--website-border)] p-5 ${style.cardRadius}`}>
+                    {block.type === "custom_steps" ? (
+                      <p className="text-sm font-semibold text-[var(--website-accent)]">{String(index + 1).padStart(2, "0")}</p>
+                    ) : null}
+                    <p className="text-xl font-semibold" style={{ fontFamily: "var(--website-font-heading)" }}>{item.title}</p>
+                    <p className="mt-2 text-sm text-[var(--website-muted)]">{item.subtitle}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mx-auto max-w-2xl text-center">
+                {body ? <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--website-muted)]">{body}</p> : null}
+                {href && buttonLabel ? (
+                  <a href={href} className={`mt-6 inline-flex bg-[var(--website-accent)] px-6 py-3 text-sm font-semibold hover:opacity-90 ${style.buttonRadius}`}>
+                    {buttonLabel}
+                  </a>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
   }
 }
 
@@ -715,7 +765,7 @@ export function WebsiteRenderer({
   preview?: boolean;
 }) {
   const style = getWebsiteStyle(config.theme.styleId);
-  const hasHeroCover = Boolean(safeImageUrl(config.hero.coverImageUrl));
+  const leftMenu = style.defaultMenu === "left";
   const phone = normalizeVietnamesePhone(config.contact.phone);
   const zalo = contactUrl(config.contact.zalo);
   const contactPhone = phone ? `tel:${phone}` : null;
@@ -725,33 +775,42 @@ export function WebsiteRenderer({
     "--website-fg": style.palette.fg,
     "--website-muted": style.palette.muted,
     "--website-border": `color-mix(in srgb, ${style.palette.muted} 30%, ${style.palette.bg})`,
-    "--website-image-fg": style.mode === "dark" ? style.palette.fg : "white",
+    "--website-image-fg": "white",
     "--website-accent": config.theme.accentOverride ?? style.palette.accent,
-    "--website-font-heading": websiteFontFamily(style.fontPair.heading),
+    "--website-font-heading": websiteFontFamily(style.headingStyle === "editorial" ? style.fontPair.heading : "Be Vietnam Pro"),
     "--website-font-body": websiteFontFamily(style.fontPair.body),
   } as CSSProperties;
-  const visibleSections = config.sections.filter((section) => {
-    if (!section.visible) return false;
+  const visibleBlocks = config.pageBlocks.filter((block) => {
+    if (!block.enabled) return false;
     if (preview || demo) return true;
-    switch (section.key) {
-      case "highlights":
+    switch (block.type) {
+      case "featured":
         return data.photos.length > 0;
-      case "albums":
+      case "portfolio":
         return data.albums.length > 0;
       case "videos":
         return config.videos.items.length > 0;
-      case "reviews":
+      case "testimonials":
         return config.reviews.items.length > 0;
       case "faq":
         return config.faq.items.length > 0;
+      case "blog":
+        return config.blogPosts.length > 0;
       default:
         return true;
     }
   });
+  const navLinks = [
+    { type: "portfolio", id: "bo-suu-tap", text: "Bộ sưu tập" },
+    { type: "pricing", id: "bang-gia", text: "Dịch vụ" },
+    { type: "blog", id: "blog", text: "Blog" },
+    { type: "about", id: "gioi-thieu", text: "Giới thiệu" },
+  ].filter(({ type }) => visibleBlocks.some((block) => block.type === type));
 
   return (
     <div
-      className={`${websiteFontVariables} website-public min-h-screen bg-[var(--website-bg)] text-[var(--website-fg)]`}
+      id="website-top"
+      className={`${websiteFontVariables} website-public min-h-screen bg-[var(--website-bg)] text-[var(--website-fg)] ${style.headingStyle === "uppercase" ? "[&_h1]:uppercase [&_h2]:uppercase [&_h3]:uppercase" : ""}`}
       style={{ ...accentStyle, fontFamily: "var(--website-font-body)" }}
     >
       {config.general.announcement.enabled && config.general.announcement.text ? (
@@ -759,46 +818,37 @@ export function WebsiteRenderer({
           {config.general.announcement.text}
         </div>
       ) : null}
-      <header className="absolute left-0 right-0 top-0 z-20">
+      <div className={leftMenu ? "lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]" : undefined}>
+      <header className={`border-b border-[var(--website-border)] bg-[var(--website-surface)] ${leftMenu ? "lg:sticky lg:top-0 lg:self-start lg:border-r" : ""}`}>
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 ${
-            hasHeroCover
-              ? "text-[var(--website-image-fg)]"
-              : "text-[var(--website-fg)]"
-          }`}
+          className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 ${leftMenu ? "lg:items-start lg:flex-col" : ""}`}
         >
           <a
-            href="#hero"
+            href="#website-top"
             className="truncate text-base font-semibold sm:text-lg"
             style={{ fontFamily: "var(--website-font-heading)" }}
           >
             {config.general.studioName || studioName}
           </a>
           <nav
-            className={`hidden items-center gap-5 text-xs font-medium md:flex ${
-              hasHeroCover
-                ? "text-[var(--website-image-fg)]"
-                : "text-[var(--website-muted)]"
-            }`}
+            className={`hidden items-center gap-5 text-xs font-medium text-[var(--website-muted)] md:flex ${leftMenu ? "lg:flex-col lg:items-start" : ""}`}
           >
-            <a href="#bo-suu-tap" className="hover:opacity-75">Bộ sưu tập</a>
-            <a href="#bang-gia" className="hover:opacity-75">Dịch vụ</a>
-            <a href="#gioi-thieu" className="hover:opacity-75">Giới thiệu</a>
+            {navLinks.map(({ id, text }) => (
+              <a key={id} href={`#${id}`} className="hover:opacity-75">{text}</a>
+            ))}
           </nav>
           <a
             href="#dat-lich"
-            className="shrink-0 rounded-full bg-[var(--website-surface)] px-4 py-2 text-xs font-semibold text-[var(--website-fg)]"
+            className={`shrink-0 border border-[var(--website-border)] px-4 py-2 text-xs font-semibold ${style.buttonRadius}`}
           >
             Đặt lịch
           </a>
         </div>
       </header>
       <main>
-        {visibleSections.map((section) => (
-            <div key={section.key}>
-              {websiteContent(section.key, config, data, preview, demo)}
-            </div>
-          ))}
+        {visibleBlocks.map((block) => (
+          <div key={block.id}>{websiteContent(block, config, data, preview, demo)}</div>
+        ))}
         <section id="dat-lich" className="bg-[var(--website-surface)] px-5 py-16 text-[var(--website-fg)] sm:py-24">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
@@ -831,6 +881,7 @@ export function WebsiteRenderer({
           </div>
         </section>
       </main>
+      </div>
       <footer className="border-t border-[var(--website-border)] bg-[var(--website-bg)] px-5 pb-8 pt-4 text-center text-xs text-[var(--website-muted)]">
         {config.general.studioName || studioName} · {config.general.city || "Việt Nam"}
       </footer>

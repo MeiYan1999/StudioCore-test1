@@ -29,10 +29,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   websiteCompletion,
-  type SectionKey,
   type WebsiteConfig,
   type WebsitePanelKey,
 } from "@/lib/website/config";
+import {
+  BLOCK_TEXT_LIMIT,
+  createCustomBlock,
+  CUSTOM_BLOCK_TYPES,
+  isCustomBlock,
+  MAX_CUSTOM_BLOCKS,
+  safeBlockHref,
+  type PageBlock,
+  type PageBlockData,
+} from "@/lib/website/page-blocks";
 import {
   applyWebsiteTemplate,
   TEMPLATE_CATEGORIES,
@@ -74,21 +83,27 @@ const panels: { key: WebsitePanelKey; label: string }[] = [
   { key: "videos", label: "Video" },
   { key: "pricing", label: "Bảng giá" },
   { key: "reviews", label: "Đánh giá" },
+  { key: "blog", label: "Blog" },
   { key: "contact", label: "Liên hệ" },
   { key: "faq", label: "FAQ" },
   { key: "seo", label: "SEO" },
 ];
 
-const sectionLabels: Record<SectionKey, string> = {
+const blockLabels: Record<PageBlock["type"], string> = {
   hero: "Banner đầu trang",
-  highlights: "Ảnh nổi bật",
-  albums: "Bộ sưu tập album",
+  featured: "Ảnh nổi bật",
+  portfolio: "Bộ sưu tập album",
   videos: "Video",
   pricing: "Bảng giá",
-  availability: "Lịch nhận chụp",
-  reviews: "Đánh giá khách hàng",
+  schedule: "Lịch nhận chụp",
+  testimonials: "Đánh giá khách hàng",
+  blog: "Blog studio",
   about: "Giới thiệu và liên hệ",
   faq: "Câu hỏi thường gặp",
+  custom_stats: "Con số nổi bật",
+  custom_steps: "Các bước thực hiện",
+  custom_cta: "Banner kêu gọi đặt lịch",
+  custom_text: "Nội dung tự do",
 };
 
 function TextField({
@@ -152,6 +167,76 @@ function TextareaField({
         onChange={(event) => onChange(event.target.value)}
         className="w-full resize-y rounded-lg border border-[var(--input-border)] bg-surface px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
       />
+    </div>
+  );
+}
+
+function CustomBlockFields({
+  block,
+  onChange,
+}: {
+  block: PageBlock;
+  onChange: (data: PageBlockData) => void;
+}) {
+  const data = block.data ?? {};
+  const itemCount = block.type === "custom_stats" ? 4 : block.type === "custom_steps" ? 3 : 0;
+  const items = Array.from({ length: itemCount }, (_, index) =>
+    data.items?.[index] ?? { title: "", subtitle: "" },
+  );
+  const field = (
+    key: "eyebrow" | "heading" | "buttonLabel" | "buttonHref",
+    label: string,
+    maxLength: number,
+    placeholder?: string,
+  ) => (
+    <TextField
+      id={`${block.id}-${key}`}
+      label={label}
+      value={data[key] ?? ""}
+      maxLength={maxLength}
+      placeholder={placeholder}
+      onChange={(value) => onChange({ ...data, [key]: value })}
+    />
+  );
+
+  return (
+    <div className="space-y-3 border-t border-border pt-3">
+      {field("eyebrow", "Nhãn trên tiêu đề", 100)}
+      {field("heading", "Tiêu đề", 160)}
+      {itemCount === 0 ? (
+        <TextareaField
+          id={`${block.id}-body`}
+          label="Nội dung"
+          value={data.body ?? ""}
+          maxLength={BLOCK_TEXT_LIMIT}
+          onChange={(body) => onChange({ ...data, body })}
+        />
+      ) : items.map((item, index) => (
+        <div key={index} className="grid gap-3 sm:grid-cols-2">
+          {(["title", "subtitle"] as const).map((key) => (
+            <TextField
+              key={key}
+              id={`${block.id}-${index}-${key}`}
+              label={`${key === "title" ? "Tiêu đề" : "Mô tả"} ${index + 1}`}
+              value={item[key]}
+              maxLength={key === "title" ? 100 : 300}
+              onChange={(value) => onChange({
+                ...data,
+                items: items.map((entry, i) => i === index ? { ...entry, [key]: value } : entry),
+              })}
+            />
+          ))}
+        </div>
+      ))}
+      {block.type === "custom_cta" ? (
+        <>
+          {field("buttonLabel", "Nhãn nút", 80)}
+          {field("buttonHref", "Liên kết nút", 2000, "#dat-lich hoặc https://…")}
+          {data.buttonHref && !safeBlockHref(data.buttonHref.trim()) ? (
+            <p className="text-sm text-destructive">Hãy nhập liên kết HTTP(S) hoặc liên kết đến một mục trên trang.</p>
+          ) : null}
+        </>
+      ) : null}
     </div>
   );
 }
@@ -314,17 +399,24 @@ export function WebsiteStudioEditor({
     link.click();
   }
 
-  function moveSection(index: number, offset: number) {
-    const nextIndex = index + offset;
-    if (nextIndex < 0 || nextIndex >= config.sections.length) return;
-    setConfig((current) => {
-      const sections = [...current.sections];
-      [sections[index], sections[nextIndex]] = [
-        sections[nextIndex],
-        sections[index],
-      ];
-      return { ...current, sections };
+  function updateBlocks(update: (blocks: PageBlock[]) => PageBlock[]) {
+    setConfig((current) => ({ ...current, pageBlocks: update(current.pageBlocks) }));
+    setDirty(true);
+  }
+
+  function moveBlock(id: string, offset: number) {
+    updateBlocks((blocks) => {
+      const index = blocks.findIndex((block) => block.id === id);
+      const nextIndex = index + offset;
+      if (index < 0 || nextIndex < 0 || nextIndex >= blocks.length) return blocks;
+      const next = [...blocks];
+      [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+      return next;
     });
+  }
+
+  function updateBlog(update: (posts: WebsiteConfig["blogPosts"]) => WebsiteConfig["blogPosts"]) {
+    setConfig((current) => ({ ...current, blogPosts: update(current.blogPosts) }));
     setDirty(true);
   }
 
@@ -416,7 +508,7 @@ export function WebsiteStudioEditor({
                     {item.description}
                   </p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Phong cách {style.name} ({style.mode === "dark" ? "Nền tối" : "Nền sáng"})
+                    Phong cách {style.name} ({style.defaultMode === "dark" ? "Nền tối" : "Nền sáng"})
                   </p>
                   <div className="mt-3 flex gap-2">
                     <Button
@@ -449,75 +541,80 @@ export function WebsiteStudioEditor({
           </div>
         );
       }
-      case "layout":
+      case "layout": {
+        const canAddBlock = config.pageBlocks.filter((block) => isCustomBlock(block.type)).length < MAX_CUSTOM_BLOCKS;
         return (
           <div className="space-y-4">
             <div>
               <h2 className="text-lg font-semibold">Bố cục website</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Ẩn hoặc hiện từng phần, dùng mũi tên để đổi thứ tự hiển thị.
+                Sắp xếp hoặc ẩn từng khối. Bạn có thể thêm nhiều khối nội dung tùy chỉnh.
               </p>
             </div>
-            <div className="space-y-2">
-              {config.sections.map((section, index) => (
-                <div
-                  key={section.key}
-                  className="flex items-center gap-2 rounded-xl border border-border bg-surface p-3"
+            <div className="flex flex-wrap gap-2">
+              {CUSTOM_BLOCK_TYPES.map((type) => (
+                <Button
+                  key={type}
+                  variant="outline"
+                  size="sm"
+                  disabled={!canAddBlock}
+                  onClick={() => {
+                    const block = createCustomBlock(type, crypto.randomUUID());
+                    updateBlocks((blocks) => [...blocks, block]);
+                  }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => moveSection(index, -1)}
-                    disabled={index === 0}
-                    aria-label={`Đưa ${sectionLabels[section.key]} lên trên`}
-                    className="rounded-md p-1 text-muted-foreground hover:bg-accent disabled:opacity-30"
-                  >
-                    <ArrowUp className="h-4 w-4" aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveSection(index, 1)}
-                    disabled={index === config.sections.length - 1}
-                    aria-label={`Đưa ${sectionLabels[section.key]} xuống dưới`}
-                    className="rounded-md p-1 text-muted-foreground hover:bg-accent disabled:opacity-30"
-                  >
-                    <ArrowDown className="h-4 w-4" aria-hidden />
-                  </button>
-                  <span className="min-w-0 flex-1 text-sm font-medium">
-                    {sectionLabels[section.key]}
-                  </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={section.visible}
-                    aria-label={`${section.visible ? "Ẩn" : "Hiện"} ${sectionLabels[section.key]}`}
-                    onClick={() => {
-                      setConfig((current) => ({
-                        ...current,
-                        sections: current.sections.map((item) =>
-                          item.key === section.key
-                            ? { ...item, visible: !item.visible }
-                            : item,
-                        ),
-                      }));
-                      setDirty(true);
-                    }}
-                    className={`rounded-full p-1 ${
-                      section.visible
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {section.visible ? (
-                      <Eye className="h-4 w-4" aria-hidden />
-                    ) : (
-                      <EyeOff className="h-4 w-4" aria-hidden />
-                    )}
-                  </button>
+                  <Plus className="h-4 w-4" aria-hidden />
+                  {blockLabels[type]}
+                </Button>
+              ))}
+            </div>
+            <div className="space-y-2">
+              {config.pageBlocks.map((block, index) => (
+                <div key={block.id} className="space-y-3 rounded-xl border border-border bg-surface p-3">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost" size="icon" onClick={() => moveBlock(block.id, -1)}
+                      disabled={index === 0} aria-label={`Đưa ${blockLabels[block.type]} lên trên`}
+                    >
+                      <ArrowUp className="h-4 w-4" aria-hidden />
+                    </Button>
+                    <Button
+                      variant="ghost" size="icon" onClick={() => moveBlock(block.id, 1)}
+                      disabled={index === config.pageBlocks.length - 1}
+                      aria-label={`Đưa ${blockLabels[block.type]} xuống dưới`}
+                    >
+                      <ArrowDown className="h-4 w-4" aria-hidden />
+                    </Button>
+                    <span className="min-w-0 flex-1 text-sm font-medium">{blockLabels[block.type]}</span>
+                    <Button
+                      variant="ghost" size="icon" role="switch" aria-checked={block.enabled}
+                      aria-label={`Hiển thị ${blockLabels[block.type]}`}
+                      onClick={() => updateBlocks((blocks) => blocks.map((item) =>
+                        item.id === block.id ? { ...item, enabled: !item.enabled } : item,
+                      ))}
+                    >
+                      {block.enabled ? <Eye className="h-4 w-4" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />}
+                    </Button>
+                    {isCustomBlock(block.type) ? (
+                      <Button
+                        variant="ghost" size="icon" aria-label={`Xóa ${blockLabels[block.type]}`}
+                        onClick={() => updateBlocks((blocks) => blocks.filter((item) => item.id !== block.id))}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </Button>
+                    ) : null}
+                  </div>
+                  {isCustomBlock(block.type) ? (
+                    <CustomBlockFields block={block} onChange={(data) =>
+                      updateBlocks((blocks) => blocks.map((item) => item.id === block.id ? { ...item, data } : item))
+                    } />
+                  ) : null}
                 </div>
               ))}
             </div>
           </div>
         );
+      }
       case "general":
         return (
           <div className="space-y-4">
@@ -578,7 +675,7 @@ export function WebsiteStudioEditor({
       case "theme": {
         const activeStyle = getWebsiteStyle(config.theme.styleId);
         const visibleStyles = WEBSITE_STYLES.filter(
-          (style) => styleGroup === "all" || style.group === styleGroup,
+          (style) => styleGroup === "all" || style.category === styleGroup,
         );
         return (
           <div className="space-y-5">
@@ -627,15 +724,16 @@ export function WebsiteStudioEditor({
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-sm font-semibold">{style.name}</span>
                     <span className="text-[10px] text-muted-foreground">
-                      {style.mode === "dark" ? "Nền tối" : "Nền sáng"} ·{" "}
+                      {style.defaultMode === "dark" ? "Nền tối" : "Nền sáng"} ·{" "}
                       {{
-                        fullscreen: "Toàn màn",
+                        "full-bleed": "Toàn màn",
                         centered: "Căn giữa",
                         split: "2 cột",
-                        exhibition: "Khung triển lãm",
+                        framed: "Khung triển lãm",
                         magazine: "Tạp chí 2 ảnh",
-                        sidebar: "Menu dọc",
-                      }[style.heroLayout]}
+                        minimal: "Tối giản",
+                      }[style.heroStyle]}
+                      {style.defaultMenu === "left" ? " · Menu dọc" : ""}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -1389,6 +1487,47 @@ export function WebsiteStudioEditor({
               <Plus className="h-4 w-4" aria-hidden />
               Thêm câu hỏi
             </Button>
+          </div>
+        );
+      case "blog":
+        return (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-lg font-semibold">Blog studio</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Bài có tiêu đề và nội dung sẽ xuất hiện khi khối Blog studio được bật trong Bố cục.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={config.blogPosts.length >= 12}
+              onClick={() => {
+                const post = { id: crypto.randomUUID(), title: "", category: "", excerpt: "", content: "" };
+                updateBlog((posts) => [post, ...posts]);
+              }}
+            >
+              <Plus className="h-4 w-4" aria-hidden /> Viết bài mới
+            </Button>
+            {config.blogPosts.map((post, index) => {
+              const updatePost = (field: "title" | "category" | "excerpt" | "content", value: string) =>
+                updateBlog((posts) => posts.map((item) => item.id === post.id ? { ...item, [field]: value } : item));
+              return (
+                <div key={post.id} className="space-y-3 rounded-xl border border-border p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold">Bài viết {index + 1}</span>
+                    <Button variant="ghost" size="icon" aria-label={`Xóa bài viết ${index + 1}`}
+                      onClick={() => updateBlog((posts) => posts.filter((item) => item.id !== post.id))}>
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                    </Button>
+                  </div>
+                  <TextField id={`${post.id}-title`} label="Tiêu đề" value={post.title} maxLength={160} onChange={(value) => updatePost("title", value)} />
+                  <TextField id={`${post.id}-category`} label="Chuyên mục" value={post.category} maxLength={80} onChange={(value) => updatePost("category", value)} />
+                  <TextField id={`${post.id}-excerpt`} label="Tóm tắt" value={post.excerpt} maxLength={320} onChange={(value) => updatePost("excerpt", value)} />
+                  <TextareaField id={`${post.id}-content`} label="Nội dung" value={post.content} maxLength={5000} onChange={(value) => updatePost("content", value)} />
+                </div>
+              );
+            })}
           </div>
         );
       case "seo":

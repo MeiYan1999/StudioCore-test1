@@ -34,6 +34,7 @@ import {
   type WebsiteConfig,
 } from "@/lib/website/config";
 import { websiteLeadSchema, websiteSaveSchema } from "@/lib/validators/website";
+import { getWebsiteTemplate } from "@/lib/website/templates";
 import { normalizeVietnamesePhone } from "@/lib/utils/phone";
 
 export type WebsiteStats = {
@@ -177,7 +178,7 @@ export function getOrCreateWebsite(
     tenantName,
     slug: website.slug,
     enabled: website.enabled,
-    template: website.template,
+    template: website.template ? getWebsiteTemplate(website.template)?.id ?? website.template : null,
     config,
   };
 }
@@ -199,7 +200,7 @@ export function getPublicWebsite(
     tenantName: website.tenantName,
     slug: website.slug,
     enabled: website.enabled,
-    template: website.template,
+    template: website.template ? getWebsiteTemplate(website.template)?.id ?? website.template : null,
     config,
   };
 }
@@ -241,9 +242,9 @@ export function isPublishedWebsiteDerivative(
 
   return rows.some(({ config, albumId }) => {
     const websiteConfig = parseWebsiteConfig(config);
-    const hasVisiblePhotoSection = websiteConfig.sections.some(
-      ({ key, visible }) =>
-        visible && (key === "highlights" || key === "albums"),
+    const hasVisiblePhotoSection = websiteConfig.pageBlocks.some(
+      ({ type, enabled }) =>
+        enabled && (type === "featured" || type === "portfolio"),
     );
     return (
       hasVisiblePhotoSection &&
@@ -270,7 +271,7 @@ export function saveWebsiteConfig(
   );
   db.update(studioWebsites)
     .set({
-      config: JSON.stringify(parseWebsiteConfig(parsed.data.config)),
+      config: JSON.stringify(parsed.data.config),
       template: parsed.data.template,
       updatedAt: new Date(),
     })

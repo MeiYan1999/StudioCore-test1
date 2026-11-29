@@ -186,7 +186,7 @@ export default async function ManageLayout({
       label: "Website & tăng trưởng",
       items: [
         {
-          href: "/manage/website",
+          href: "/website-studio",
           label: "Website Studio",
           icon: "website",
         },
