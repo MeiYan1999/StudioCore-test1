@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, like, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, like, ne, or, sql } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
   appointments,
@@ -102,8 +102,8 @@ export function listEquipment(
       branchName: branches.name,
       name: equipment.name,
       category: equipment.category,
-      depositRequired: equipment.depositRequired,
-      purchasePrice: equipment.purchasePrice,
+      depositRequired: sql<number>`coalesce(${equipment.depositRequired}, 0)`,
+      purchasePrice: sql<number>`coalesce(${equipment.purchasePrice}, 0)`,
       accessories: equipment.accessories,
       serialNumber: equipment.serialNumber,
       status: equipment.status,
@@ -169,8 +169,8 @@ export function getEquipmentDetail(
     branchName: row.branchName ?? "Không xác định",
     name: row.item.name,
     category: row.item.category,
-    depositRequired: row.item.depositRequired,
-    purchasePrice: row.item.purchasePrice,
+    depositRequired: row.item.depositRequired ?? 0,
+    purchasePrice: row.item.purchasePrice ?? 0,
     accessories: row.item.accessories,
     serialNumber: row.item.serialNumber,
     status: row.item.status,

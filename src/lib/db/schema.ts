@@ -814,8 +814,9 @@ export const equipment = sqliteTable(
     serialNumber: text("serial_number").notNull(),
     status: text("status").notNull().default("available"),
     dailyRate: integer("daily_rate").notNull().default(0),
-    depositRequired: integer("deposit_required").notNull().default(0),
-    purchasePrice: integer("purchase_price").notNull().default(0),
+    // Nullable on purpose: drizzle-kit push truncates a table when adding NOT NULL DEFAULT 0.
+    depositRequired: integer("deposit_required").default(0),
+    purchasePrice: integer("purchase_price").default(0),
     accessories: text("accessories"),
     notes: text("notes"),
     createdAt: createdAtColumn(),
@@ -881,7 +882,8 @@ export const equipmentRentals = sqliteTable(
     rentalDays: integer("rental_days").notNull().default(1),
     totalAmount: integer("total_amount").notNull().default(0),
     deposit: integer("deposit").notNull().default(0),
-    discount: integer("discount").notNull().default(0),
+    // Nullable on purpose: drizzle-kit push truncates a table when adding NOT NULL DEFAULT 0.
+    discount: integer("discount").default(0),
     extraFee: integer("extra_fee").notNull().default(0),
     checkedOutAt: integer("checked_out_at", { mode: "timestamp_ms" }),
     returnedAt: integer("returned_at", { mode: "timestamp_ms" }),

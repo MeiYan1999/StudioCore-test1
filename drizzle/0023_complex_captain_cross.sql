@@ -38,10 +38,10 @@ CREATE TABLE `equipment_maintenance` (
 --> statement-breakpoint
 CREATE INDEX `equipment_maintenance_equipment_idx` ON `equipment_maintenance` (`tenant_id`,`equipment_id`);--> statement-breakpoint
 CREATE INDEX `equipment_maintenance_status_idx` ON `equipment_maintenance` (`tenant_id`,`status`);--> statement-breakpoint
-ALTER TABLE `equipment` ADD `deposit_required` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE `equipment` ADD `purchase_price` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE `equipment` ADD `deposit_required` integer DEFAULT 0;--> statement-breakpoint
+ALTER TABLE `equipment` ADD `purchase_price` integer DEFAULT 0;--> statement-breakpoint
 ALTER TABLE `equipment` ADD `accessories` text;--> statement-breakpoint
-ALTER TABLE `equipment_rentals` ADD `discount` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE `equipment_rentals` ADD `discount` integer DEFAULT 0;--> statement-breakpoint
 UPDATE `equipment` SET `category` = 'body' WHERE `category` = 'camera';--> statement-breakpoint
 UPDATE `equipment` SET `category` = 'lighting' WHERE `category` = 'light';--> statement-breakpoint
 UPDATE `equipment` SET `category` = 'accessory' WHERE `category` = 'other';

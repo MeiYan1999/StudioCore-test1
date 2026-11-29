@@ -567,7 +567,7 @@ export function listEquipmentRentals(
     status: rental.status,
     rentalDays: rental.rentalDays,
     totalAmount: rental.totalAmount,
-    discount: rental.discount,
+    discount: rental.discount ?? 0,
     deposit: rental.deposit,
     extraFee: rental.extraFee,
     checkedOutAt: rental.checkedOutAt,

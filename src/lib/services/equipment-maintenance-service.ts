@@ -253,13 +253,13 @@ export function getMaintenanceOverview(db: AppDb, actor: ActorContext): Maintena
         name: item.name,
         serialNumber: item.serialNumber,
         category: item.category,
-        purchasePrice: item.purchasePrice,
+        purchasePrice: item.purchasePrice ?? 0,
         revenue,
         rentalCount: rentals.length,
         maintenanceCost: ticketRows
           .filter((ticket) => ticket.equipmentId === item.id)
           .reduce((sum, ticket) => sum + ticket.cost, 0),
-        roi: roiPercent(revenue, item.purchasePrice),
+        roi: roiPercent(revenue, item.purchasePrice ?? 0),
       };
     })
     .sort((left, right) => right.revenue - left.revenue);
