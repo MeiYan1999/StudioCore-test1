@@ -1949,3 +1949,72 @@ export const assistantReplies = sqliteTable("assistant_replies", {
   conversationId: text("conversation_id").notNull().references(() => conversations.id),
   status: text("status").notNull().default("pending"),
 }, t => [index("assistant_replies_queue").on(t.status)]);
+
+export const studioWebsites = sqliteTable(
+  "studio_websites",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    slug: text("slug").notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+    template: text("template"),
+    config: text("config").notNull().default("{}"),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    uniqueIndex("studio_websites_tenant_unique").on(table.tenantId),
+    uniqueIndex("studio_websites_slug_unique").on(table.slug),
+  ],
+);
+
+export const websiteEvents = sqliteTable(
+  "website_events",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    type: text("type")
+      .$type<"view" | "contact_click" | "booking_submit">()
+      .notNull(),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [
+    index("website_events_tenant_type_created_idx").on(
+      table.tenantId,
+      table.type,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const websiteLeads = sqliteTable(
+  "website_leads",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    preferredDate: text("preferred_date"),
+    serviceId: text("service_id").references(() => services.id),
+    message: text("message").notNull().default(""),
+    status: text("status").notNull().default("new"),
+    ip: text("ip").notNull().default(""),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [
+    index("website_leads_tenant_created_idx").on(
+      table.tenantId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export type StudioWebsite = typeof studioWebsites.$inferSelect;
+export type WebsiteEvent = typeof websiteEvents.$inferSelect;
+export type WebsiteLead = typeof websiteLeads.$inferSelect;
