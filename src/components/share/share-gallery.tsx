@@ -213,6 +213,7 @@ export function ShareGallery({
   const currentPhoto = openPhotoId
     ? page.photos.find((photo) => photo.id === openPhotoId) ?? null
     : null;
+  const currentPhotoId = currentPhoto?.id;
 
   const loadPage = useCallback(
     async (nextTab: "all" | "selected" | "notes", nextFolderId: string) => {
@@ -472,14 +473,14 @@ export function ShareGallery({
   }, [page.photos]);
 
   useEffect(() => {
-    if (!openPhotoId) return;
+    if (!currentPhotoId) return;
     const handleKey = (event: KeyboardEvent) => {
       if (
         event.target instanceof Element &&
         event.target.closest("input, textarea, select, [contenteditable], [data-drive-markup-editor]")
       ) return;
       const photos = photosRef.current;
-      const index = photos.findIndex((photo) => photo.id === openPhotoId);
+      const index = photos.findIndex((photo) => photo.id === currentPhotoId);
       if (event.key === "Escape") {
         setOpenPhotoId(null);
       } else if (event.key === "ArrowRight" && index >= 0) {
@@ -500,7 +501,7 @@ export function ShareGallery({
       window.clearTimeout(timer);
       lastTriggerRef.current?.focus();
     };
-  }, [openPhotoId]);
+  }, [currentPhotoId]);
 
   const currentIndex = currentPhoto
     ? page.photos.findIndex((photo) => photo.id === currentPhoto.id)
