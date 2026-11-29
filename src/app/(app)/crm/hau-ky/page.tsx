@@ -79,12 +79,12 @@ export default async function ProductionPage({ searchParams }: {
   searchParams: Promise<{ tab?: string; booking?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "schedule.view")) return <ForbiddenState />;
+  if (!hasPermission(actor.permissions, "lichchup.xem")) return <ForbiddenState />;
   const { tab: requested, booking: bookingId } = await searchParams;
   const canSeeCommission = hasPermission(actor.permissions, "finance.view");
   const visibleTabs = (Object.keys(tabs) as ProductionSection[]).filter((tab) => tab !== "salesCommission" || canSeeCommission);
   const tab = visibleTabs.find((item) => item === requested) ?? "printLab";
-  const canManage = !actor.readOnly && !actor.planLapsed && hasPermission(actor.permissions, "schedule.manage");
+  const canManage = !actor.readOnly && !actor.planLapsed && hasPermission(actor.permissions, "lichchup.sua");
   const canPublish = canManage && hasPermission(actor.permissions, "orders.manage");
   const canEdit = canManage && (tab !== "salesCommission" || hasPermission(actor.permissions, "finance.manage"));
   const bookings = listProductionBookings(getDb(), actor, bookingId);
