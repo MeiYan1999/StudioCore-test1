@@ -93,6 +93,9 @@ export function createContractWithAppointments(
     throw new AuthorizationError("Bạn không có quyền ghi nhận thanh toán.");
   }
   const depositMethod = input.depositMethod || "bank_transfer";
+  if (!["bank_transfer", "cash", "vietqr", "card"].includes(depositMethod)) {
+    throw new ValidationError("Phương thức thanh toán cọc không hợp lệ.");
+  }
   const mappedMethod = depositMethod === "vietqr" ? "bank_transfer" : depositMethod;
 
   const now = new Date();
