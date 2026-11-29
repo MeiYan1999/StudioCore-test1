@@ -144,14 +144,13 @@ describe("Báo giá và cổng khách", () => {
 });
 
 describe("Hậu kỳ theo lịch chụp", () => {
-  it("revokes a booking link and clears production data when the shoot is reassigned", async () => {
+  it("revokes a reassigned booking link and prevents moving shoots with production records", async () => {
     const { token: quoteToken } = shareProposal({ ...quote, clientPhone: "0987100245" });
     const sourceId = acceptProposal(db, quoteToken, accepted);
     const [session] = db.select().from(appointments).where(eq(appointments.orderId, sourceId)).all();
     const { token: replacementToken } = shareProposal({ ...quote, clientPhone: "0987100246", startTime: "", endTime: "" });
     const replacementId = acceptProposal(db, replacementToken, accepted);
     setBookingPortal(db, owner, session.id, true);
-    updateProduction(db, owner, session.id, { printLab: { items: "Prior customer's album" } });
     const [published] = listProductionBookings(db, owner, session.id);
     const token = revealShareToken(published.portalEncrypted)!;
     expect(getCustomerPortal(db, token)).not.toBeNull();
@@ -167,6 +166,11 @@ describe("Hậu kỳ theo lịch chụp", () => {
     expect(() => savePortalClientNotes(db, token, "Not for the new customer")).toThrow(NotFoundError);
     const [updated] = listProductionBookings(db, owner, session.id);
     expect(updated).toMatchObject({ questionnaire: null, portalEncrypted: null });
+
+    updateProduction(db, owner, session.id, { salesCommission: { paid: true } });
+    await expect(updateAppointment(db, owner, session.id, input)).rejects.toThrow(ValidationError);
+    expect(listProductionBookings(db, owner, session.id)[0])
+      .toMatchObject({ orderId: replacementId, questionnaire: { salesCommission: { paid: true } } });
   });
 
   it("merges all four sections; only allows public fields and eligible albums", () => {
