@@ -15,6 +15,7 @@ import {
   type Photo,
 } from "../db/schema";
 import { AuthorizationError, NotFoundError, ValidationError } from "../errors";
+import { parseDriveMarkup, type DriveMarkup } from "../drive/markup";
 import { writeAudit } from "../audit";
 import { verifySecret } from "../auth/password";
 import { looksLikeDerivativeKey } from "../storage/file-access";
@@ -57,6 +58,7 @@ export type SharePhotoView = {
   selected: boolean;
   favorite: boolean;
   note: string | null;
+  markup: DriveMarkup | null;
 };
 
 export type ShareGalleryPage = {
@@ -254,7 +256,7 @@ function countsForAlbum(
         and(
           eq(photoSelections.albumId, album.id),
           eq(photoSelections.tenantId, album.tenantId),
-          sql`length(trim(coalesce(${photoSelections.note}, ''))) > 0`,
+          sql`(length(trim(coalesce(${photoSelections.note}, ''))) > 0 OR ${photoSelections.markup} IS NOT NULL)`,
         ),
       )
       .get()?.value ?? 0;
@@ -290,7 +292,7 @@ export function getShareGalleryPage(
     conditions.push(eq(photoSelections.selected, true));
   } else if (tab === "notes") {
     conditions.push(
-      sql`length(trim(coalesce(${photoSelections.note}, ''))) > 0`,
+      sql`(length(trim(coalesce(${photoSelections.note}, ''))) > 0 OR ${photoSelections.markup} IS NOT NULL)`,
     );
   }
 
@@ -394,6 +396,7 @@ export function getShareGalleryPage(
       selected: row.selection?.selected ?? false,
       favorite: row.selection?.favorite ?? false,
       note: row.selection?.note ?? null,
+      markup: parseDriveMarkup(row.selection?.markup),
     })),
     folders: folders.map((folder) => ({
       id: folder.id,
@@ -432,7 +435,7 @@ function currentSelectionSummary(
   return {
     selectedCount,
     favoriteCount: rows.filter((row) => row.favorite).length,
-    noteCount: rows.filter((row) => Boolean(row.note?.trim())).length,
+    noteCount: rows.filter((row) => row.note?.trim() || row.markup).length,
     extraCount,
     extraFee: extraCount * album.extraPhotoPrice,
   };
@@ -452,7 +455,7 @@ export function updateSharePhotoSelection(
   rawToken: string,
   passwordVerified: boolean,
   photoId: string,
-  patch: { favorite?: boolean; selected?: boolean; note?: string },
+  patch: { favorite?: boolean; selected?: boolean; note?: string; markup?: DriveMarkup | null },
 ): ShareSelectionSummary {
   const access = evaluateShareAccess(db, rawToken, passwordVerified);
   if (!access.ok) {
@@ -492,6 +495,7 @@ export function updateSharePhotoSelection(
           and(
             eq(photoSelections.albumId, fresh.id),
             eq(photoSelections.photoId, photoId),
+            eq(photoSelections.tenantId, fresh.tenantId),
           ),
         )
         .get();
@@ -499,7 +503,7 @@ export function updateSharePhotoSelection(
       if (patch.favorite === true && !fresh.allowFavorites) {
         throw new ValidationError("Album này không bật tính năng thả tim.");
       }
-      if (patch.note !== undefined && !fresh.allowNotes) {
+      if ((patch.note !== undefined || patch.markup !== undefined) && !fresh.allowNotes) {
         throw new ValidationError("Album này không bật ghi chú ảnh.");
       }
       if (patch.note !== undefined && patch.note.trim().length > 500) {
@@ -535,7 +539,11 @@ export function updateSharePhotoSelection(
           ? patch.note.trim() || null
           : existing?.note ?? null;
 
-      if (!nextFavorite && !nextSelected && !nextNote) {
+      const nextMarkup = patch.markup === undefined
+        ? existing?.markup ?? null
+        : patch.markup && JSON.stringify(patch.markup);
+
+      if (!nextFavorite && !nextSelected && !nextNote && !nextMarkup) {
         if (existing) {
           tx.delete(photoSelections)
             .where(eq(photoSelections.id, existing.id))
@@ -547,6 +555,7 @@ export function updateSharePhotoSelection(
             favorite: nextFavorite,
             selected: nextSelected,
             note: nextNote,
+            markup: nextMarkup,
             codeSnapshot: photo.code,
             updatedAt: new Date(),
           })
@@ -562,6 +571,7 @@ export function updateSharePhotoSelection(
             favorite: nextFavorite,
             selected: nextSelected,
             note: nextNote,
+            markup: nextMarkup,
             codeSnapshot: photo.code,
             extraFee: 0,
           })
@@ -584,6 +594,7 @@ export function updateSharePhotoSelection(
       selected: patch.selected,
       favorite: patch.favorite,
       noteChanged: patch.note !== undefined,
+      markupChanged: patch.markup !== undefined,
     },
   });
 

@@ -52,4 +52,12 @@ describe("PhotoShare token", () => {
       "ANH-001 [Xóa mụn], ANH-002",
     );
   });
+
+  it("xuất một mã mỗi ảnh và không đưa ghi chú vào bộ lọc Lightroom", () => {
+    expect(formatPhotoCodes([
+      { code: "IMG_01", filename: "IMG_01.JPG", note: "Chỉnh sáng" },
+      { code: "IMG_01", filename: "IMG_01.CR3" },
+      { code: "IMG_02", filename: "IMG_02.JPG" },
+    ], "lightroom", true)).toBe("IMG_01, IMG_02");
+  });
 });

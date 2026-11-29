@@ -45,7 +45,9 @@ import {
   updateDriveShareAction,
 } from "@/lib/actions/drive-actions";
 import { formatDriveBytes } from "@/lib/drive/constants";
-import type { DriveDeviceView, DrivePick, DriveShareSummary } from "@/lib/services/drive-service";
+import { formatVideoTime } from "@/lib/drive/video-time";
+import { formatLightroomFilter } from "@/lib/share/copy-formats";
+import type { DriveDeviceView, DriveShareSummary } from "@/lib/services/drive-service";
 
 type Props = {
   devices: DriveDeviceView[];
@@ -77,7 +79,7 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
   const [pending, startTransition] = useTransition();
   const [pairing, setPairing] = useState<{ code: string; expiresAt: number } | null>(null);
   const [picksFor, setPicksFor] = useState<DriveShareSummary | null>(null);
-  const [picks, setPicks] = useState<{ picks: DrivePick[]; codes: string[] } | null>(null);
+  const [picks, setPicks] = useState<Extract<Awaited<ReturnType<typeof getDrivePicksAction>>, { ok: true }> | null>(null);
   const [messageFor, setMessageFor] = useState<DriveShareSummary | null>(null);
   const [messageDraft, setMessageDraft] = useState("");
   const [filter, setFilter] = useState<"all" | "active" | "submitted" | "paused">("all");
@@ -127,7 +129,7 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
     setPicks(null);
     startTransition(async () => {
       const result = await getDrivePicksAction(share.id);
-      if (result.ok) setPicks({ picks: result.picks, codes: result.codes });
+      if (result.ok) setPicks(result);
       else toast.error(result.error);
     });
   }
@@ -322,12 +324,10 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
                             <ExternalLink className="h-4 w-4" aria-hidden />
                           </a>
                         </Button>
-                        {share.kind === "select" ? (
-                          <Button size="sm" variant="outline" onClick={() => openPicks(share)}>
-                            <ListChecks className="h-4 w-4" aria-hidden />
-                            Ảnh đã chọn
-                          </Button>
-                        ) : null}
+                        <Button size="sm" variant="outline" onClick={() => openPicks(share)}>
+                          <ListChecks className="h-4 w-4" aria-hidden />
+                          {share.kind === "select" ? "Ảnh đã chọn & phản hồi" : "Phản hồi video"}
+                        </Button>
                         {canManage ? (
                           <>
                             {share.submittedAt ? (
@@ -426,14 +426,14 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
       <Dialog open={!!picksFor} onOpenChange={(open) => !open && setPicksFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ảnh khách đã chọn</DialogTitle>
+            <DialogTitle>Phản hồi từ khách</DialogTitle>
             <DialogDescription>{picksFor?.title}</DialogDescription>
           </DialogHeader>
           {!picks ? (
             <p className="text-sm text-muted-foreground">Đang tải…</p>
-          ) : picks.picks.length === 0 ? (
+          ) : picks.picks.length === 0 && picksFor?.kind === "select" ? (
             <p className="text-sm text-muted-foreground">Khách chưa chọn ảnh nào.</p>
-          ) : (
+          ) : picks.picks.length ? (
             <div className="space-y-3">
               <ul className="max-h-64 space-y-1 overflow-auto rounded-lg border border-border p-2 text-sm">
                 {picks.picks.map((pick) => (
@@ -460,7 +460,7 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
                 ))}
               </ul>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => copyText(picks.codes.join(", "), "Đã sao chép mã ảnh (dán vào bộ lọc Lightroom).")}>
+                <Button disabled={!picks.codes.length} onClick={() => copyText(formatLightroomFilter(picks.codes), "Đã sao chép mã ảnh (dán vào bộ lọc Lightroom).")}>
                   <Copy className="h-4 w-4" aria-hidden />
                   Sao chép mã cho Lightroom
                 </Button>
@@ -475,7 +475,22 @@ export function DriveManager({ devices, shares, canManage, siteUrl }: Props) {
                 Trên máy tính, ứng dụng StudioCore Drive có thể tự chép ảnh đã chọn (kèm RAW cùng tên) ra thư mục riêng.
               </p>
             </div>
-          )}
+          ) : null}
+          {picks ? (
+            <section aria-label="Bình luận video" className="space-y-2">
+              <h3 className="text-sm font-semibold">Bình luận video</h3>
+              {picks.comments.length ? (
+                <ul className="max-h-48 space-y-2 overflow-auto rounded-lg border border-border p-2 text-sm">
+                  {picks.comments.map((comment) => (
+                    <li key={comment.id}>
+                      <span className="font-mono">{comment.filename} · {formatVideoTime(comment.atSeconds)}</span>
+                      <p className="whitespace-pre-wrap break-words text-muted-foreground">{comment.body}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-sm text-muted-foreground">Chưa có bình luận video.</p>}
+            </section>
+          ) : null}
         </DialogContent>
       </Dialog>
 

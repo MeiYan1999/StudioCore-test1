@@ -18,7 +18,7 @@ type Props = {
   imageUrl: string;
   markup: DriveMarkup | null;
   editable: boolean;
-  onSave: (markup: DriveMarkup) => Promise<boolean>;
+  onSave?: (markup: DriveMarkup) => Promise<boolean>;
   startInDrawingMode?: boolean;
   drawingRequest?: number;
   hideStartButton?: boolean;
@@ -216,7 +216,7 @@ export function DriveMarkupEditor({
     setLimitMessage("");
     setBusy(true);
     try {
-      if (await onSave(nextMarkup)) {
+      if (await onSave?.(nextMarkup)) {
         setDrawing(false);
         onDrawingChange?.(false);
       }
@@ -361,6 +361,7 @@ export function DriveMarkupEditor({
             ref={imageRef}
             src={imageUrl}
             alt={fileName}
+            referrerPolicy="no-referrer"
             className="block h-full w-full object-contain"
             style={{ visibility: imageSize ? "visible" : "hidden" }}
           />

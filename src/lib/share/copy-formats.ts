@@ -1,4 +1,4 @@
-export type CopyFormat = "newline" | "comma" | "space" | "filename";
+export type CopyFormat = "newline" | "comma" | "space" | "filename" | "lightroom";
 
 export type CopyCodeItem = {
   code: string;
@@ -11,7 +11,16 @@ export const COPY_FORMAT_LABELS: Record<CopyFormat, string> = {
   comma: "Dấu phẩy",
   space: "Dấu cách",
   filename: "Có đuôi file",
+  lightroom: "Bộ lọc Lightroom",
 };
+
+export function photoCodeFromFilename(filename: string): string {
+  return filename.replace(/\.[^.]+$/, "");
+}
+
+export function formatLightroomFilter(codes: string[]): string {
+  return [...new Set(codes)].join(", ");
+}
 
 function extensionOf(filename: string): string {
   const index = filename.lastIndexOf(".");
@@ -23,6 +32,7 @@ export function formatPhotoCodes(
   format: CopyFormat,
   includeNotes: boolean,
 ): string {
+  if (format === "lightroom") return formatLightroomFilter(items.map(({ code }) => code));
   const withExtension = format === "filename";
   const values = items.map((item) => {
     const base = withExtension ? `${item.code}${extensionOf(item.filename)}` : item.code;

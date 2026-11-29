@@ -18,6 +18,7 @@ import type { ActorContext } from "../auth/types";
 import { writeAudit } from "../audit";
 import { parseDriveMarkup, type DriveMarkup } from "../drive/markup";
 import { AuthorizationError, NotFoundError, ValidationError } from "../errors";
+import { photoCodeFromFilename } from "../share/copy-formats";
 
 export class DriveSuspendedError extends AuthorizationError {
   constructor(message = "Studio đang bị tạm khóa.") {
@@ -592,7 +593,7 @@ export function listDriveSharesForTenant(db: AppDb, actor: ActorContext): DriveS
 
 export type DrivePick = { key: string; name: string; note: string | null; markup: DriveMarkup | null };
 
-function picksOf(db: AppDb, shareId: string): DrivePick[] {
+function picksOf(db: AppDb, shareId: string, photosOnly = false): DrivePick[] {
   return db
     .select({
       key: driveShareFiles.fileKey,
@@ -601,7 +602,11 @@ function picksOf(db: AppDb, shareId: string): DrivePick[] {
       markup: driveShareFiles.markup,
     })
     .from(driveShareFiles)
-    .where(and(eq(driveShareFiles.shareId, shareId), eq(driveShareFiles.picked, true)))
+    .where(and(
+      eq(driveShareFiles.shareId, shareId),
+      eq(driveShareFiles.picked, true),
+      photosOnly ? inArray(driveShareFiles.kind, ["image", "raw"]) : undefined,
+    ))
     .orderBy(asc(driveShareFiles.sortIndex))
     .all()
     .map((pick) => ({ ...pick, markup: parseDriveMarkup(pick.markup) }));
@@ -612,8 +617,16 @@ export function getDrivePicksForDevice(db: AppDb, device: DriveDevice, shareId: 
 }
 
 export function getDrivePicksForActor(db: AppDb, actor: ActorContext, shareId: string): DrivePick[] {
+  return picksOf(db, getDriveShareForActor(db, actor, shareId).id);
+}
+
+export function getDriveShareForActor(db: AppDb, actor: ActorContext, shareId: string): DriveShareRow {
   assertPermission(actor, "albums.view");
-  return picksOf(db, getTenantShare(db, actor, shareId).id);
+  return getTenantShare(db, actor, shareId);
+}
+
+export function getDrivePhotoCodesForActor(db: AppDb, actor: ActorContext, shareId: string): string[] {
+  return drivePickCodes(picksOf(db, getDriveShareForActor(db, actor, shareId).id, true));
 }
 
 /** Các link khách đã gửi lựa chọn sau mốc `since` (để máy studio thông báo). */
@@ -775,5 +788,5 @@ export function submitDriveSelection(db: AppDb, share: DriveShareRow, note: stri
 
 /** Mã ảnh = tên tệp bỏ phần mở rộng, dùng để dán vào bộ lọc Lightroom/Capture One. */
 export function drivePickCodes(picks: DrivePick[]): string[] {
-  return picks.map((p) => p.name.replace(/\.[^.]+$/, ""));
+  return picks.map((p) => photoCodeFromFilename(p.name));
 }
