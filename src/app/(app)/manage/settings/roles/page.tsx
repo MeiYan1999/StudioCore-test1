@@ -35,6 +35,9 @@ const TENANT_PERMISSION_GROUPS = [
     ),
   })),
 ];
+const EDITABLE_PERMISSIONS = new Set<string>(
+  TENANT_PERMISSION_GROUPS.flatMap(({ items }) => items.map(([permission]) => permission)),
+);
 
 export default async function RolesPage({
   searchParams,
@@ -86,7 +89,7 @@ export default async function RolesPage({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>{role.label}</CardTitle>
                 <Badge tone={role.readOnly ? "neutral" : "info"}>
-                  {role.readOnly ? "Cố định" : `${role.permissions.length} quyền`}
+                  {role.readOnly ? "Cố định" : `${role.permissions.filter((permission) => EDITABLE_PERMISSIONS.has(permission)).length} quyền`}
                 </Badge>
               </div>
               <CardDescription>{role.description}</CardDescription>
