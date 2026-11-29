@@ -69,6 +69,7 @@ function rental(overrides: Partial<EquipmentRentalView>): EquipmentRentalView {
     status: "reserved",
     rentalDays: 1,
     totalAmount: 0,
+    discount: 0,
     deposit: 0,
     extraFee: 0,
     checkedOutAt: null,

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, like, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, like, lt, or } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
   branches,
@@ -648,10 +648,11 @@ export function checkRentalRisk(
     .where(
       and(
         eq(equipmentRentals.tenantId, actor.tenantId),
-        like(equipmentRentals.customerPhone, `%${digits.slice(-4)}%`),
+        isNotNull(equipmentRentals.customerPhone),
       ),
     )
     .all()
+    // Stored numbers keep the spacing staff typed, so they are compared digit by digit.
     .filter((row) => row.phone && phoneDigits(row.phone) === digits);
   if (rows.length === 0) return { ...counts, level: rentalRiskLevel(counts) };
 
