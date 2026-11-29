@@ -4,6 +4,7 @@ import {
   appointments,
   branches,
   equipment,
+  equipmentMaintenance,
   equipmentRentalItems,
   equipmentRentals,
   equipmentUsages,
@@ -283,6 +284,25 @@ export function updateEquipment(
       ),
     )
     .get();
+  if (input.status !== "maintenance" && input.status !== "retired") {
+    const lockingTicket = db
+      .select({ id: equipmentMaintenance.id })
+      .from(equipmentMaintenance)
+      .where(
+        and(
+          eq(equipmentMaintenance.tenantId, actor.tenantId),
+          eq(equipmentMaintenance.equipmentId, equipmentId),
+          eq(equipmentMaintenance.status, "open"),
+          eq(equipmentMaintenance.lockEquipment, true),
+        ),
+      )
+      .get();
+    if (lockingTicket) {
+      throw new ValidationError(
+        "Thiết bị đang bị khóa bởi phiếu bảo trì. Hoàn tất phiếu bảo trì trước khi đổi trạng thái.",
+      );
+    }
+  }
   if (
     (openUsage || openRental) &&
     (input.status !== "in_use" || input.branchId !== existing.branchId)
