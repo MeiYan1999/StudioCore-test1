@@ -24,6 +24,8 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ComparePhotoButton, PhotoComparison, usePhotoComparison } from "@/components/albums/photo-comparison";
+import { DriveMarkupEditor } from "@/components/drive/drive-markup-editor";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,7 +50,9 @@ import { cn, formatVnd } from "@/lib/utils";
 import type {
   ShareGalleryPage,
   SharePhotoView,
+  ShareSelectionSummary,
 } from "@/lib/services/share-service";
+import { DRIVE_MARKUP_PALETTE, type DriveMarkup } from "@/lib/drive/markup";
 import {
   loadShareCodesAction,
   loadSharePageAction,
@@ -121,8 +125,8 @@ function countsAfterPatch(
   }
   let notes = counts.notes;
   if (patch.note !== undefined) {
-    const hadNote = Boolean(photo.note?.trim());
-    const hasNote = Boolean(patch.note.trim());
+    const hadNote = Boolean(photo.note?.trim() || photo.markup);
+    const hasNote = Boolean(patch.note.trim() || photo.markup);
     if (!hadNote && hasNote) notes += 1;
     if (hadNote && !hasNote) notes -= 1;
   }
@@ -183,6 +187,7 @@ export function ShareGallery({
   initial: ShareGalleryPage;
 }) {
   const [page, setPage] = useState<ShareGalleryPage>(initial);
+  const comparison = usePhotoComparison();
   const [tab, setTab] = useState<"all" | "selected" | "notes">("all");
   const [folderId, setFolderId] = useState<string>("");
   const [loading, setLoading] = useState(false);
@@ -208,6 +213,7 @@ export function ShareGallery({
   const currentPhoto = openPhotoId
     ? page.photos.find((photo) => photo.id === openPhotoId) ?? null
     : null;
+  const currentPhotoId = currentPhoto?.id;
 
   const loadPage = useCallback(
     async (nextTab: "all" | "selected" | "notes", nextFolderId: string) => {
@@ -316,7 +322,7 @@ export function ShareGallery({
           patch.note !== undefined &&
           !patch.note.trim()
         ) {
-          photos = photos.filter((item) => item.id !== photoId);
+          photos = photos.filter((item) => item.id !== photoId || item.markup);
         }
         return {
           ...previous,
@@ -351,7 +357,7 @@ export function ShareGallery({
         toast.error("Bạn chưa chọn ảnh nào.");
         return;
       }
-      const text = formatPhotoCodes(result.items, format, copyNotes);
+      const text = formatPhotoCodes(result.items, format, format !== "lightroom" && copyNotes);
       const copied = await copyText(text);
       if (copied) {
         toast.success(`Đã copy ${result.items.length} mã ảnh.`);
@@ -361,6 +367,32 @@ export function ShareGallery({
     },
     [copyNotes, token],
   );
+
+  async function saveMarkup(photoId: string, markup: DriveMarkup): Promise<boolean> {
+    try {
+      const response = await fetch("/api/g/annotate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: token, photoId, strokes: markup.strokes, notes: markup.notes }),
+      });
+      const data = await response.json() as { error?: string; markup: DriveMarkup | null; summary: ShareSelectionSummary };
+      if (!response.ok) throw new Error(data.error ?? "Không lưu được nét vẽ.");
+      setPage((previous) => ({
+        ...previous,
+        photos: previous.photos.flatMap((photo) => {
+          if (photo.id !== photoId) return [photo];
+          if (tab === "notes" && !photo.note && !data.markup) return [];
+          return [{ ...photo, markup: data.markup }];
+        }),
+        counts: { ...previous.counts, notes: data.summary.noteCount },
+      }));
+      toast.success("Đã lưu nét vẽ cho ảnh.");
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không lưu được nét vẽ.");
+      return false;
+    }
+  }
 
   const handleCopyLink = useCallback(async () => {
     const copied = await copyText(window.location.href);
@@ -441,10 +473,14 @@ export function ShareGallery({
   }, [page.photos]);
 
   useEffect(() => {
-    if (!openPhotoId) return;
+    if (!currentPhotoId) return;
     const handleKey = (event: KeyboardEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("input, textarea, select, [contenteditable], [data-drive-markup-editor]")
+      ) return;
       const photos = photosRef.current;
-      const index = photos.findIndex((photo) => photo.id === openPhotoId);
+      const index = photos.findIndex((photo) => photo.id === currentPhotoId);
       if (event.key === "Escape") {
         setOpenPhotoId(null);
       } else if (event.key === "ArrowRight" && index >= 0) {
@@ -465,7 +501,7 @@ export function ShareGallery({
       window.clearTimeout(timer);
       lastTriggerRef.current?.focus();
     };
-  }, [openPhotoId]);
+  }, [currentPhotoId]);
 
   const currentIndex = currentPhoto
     ? page.photos.findIndex((photo) => photo.id === currentPhoto.id)
@@ -576,6 +612,7 @@ export function ShareGallery({
 
       <div className="sticky top-0 z-30 border-y border-slate-200 bg-white/95 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
         <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+          <PhotoComparison photos={comparison.photos} clear={comparison.clear} />
           <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-slate-100 p-1 dark:bg-neutral-800">
             <button
               type="button"
@@ -853,10 +890,15 @@ export function ShareGallery({
                       </button>
                     ) : null}
                     {page.folders.length > 1 && photo.folderName ? (
-                      <span className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-md bg-black/55 px-2 py-1 text-[10px] text-white">
+                      <span className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-3.5rem)] truncate rounded-md bg-black/55 px-2 py-1 text-[10px] text-white">
                         {photo.folderName}
                       </span>
                     ) : null}
+                    <ComparePhotoButton
+                      name={photo.filename}
+                      selected={comparison.photos.some(({ id }) => id === photo.id)}
+                      onClick={() => comparison.toggle({ id: photo.id, name: photo.filename, url: photo.previewUrl })}
+                    />
                   </div>
                   <div className="flex min-h-12 items-center gap-1.5 px-2 py-1.5">
                     <button
@@ -1089,15 +1131,14 @@ export function ShareGallery({
             </div>
 
             <div className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="flex items-center justify-center rounded-lg bg-black/5 p-2 dark:bg-black/30">
-                <Image
-                  src={currentPhoto.previewUrl}
-                  alt={`Xem trước ảnh ${currentPhoto.code}`}
-                  width={1440}
-                  height={960}
-                  unoptimized
-                  referrerPolicy="no-referrer"
-                  className="max-h-[62vh] w-auto max-w-full object-contain"
+              <div className="flex h-[min(62vh,40rem)] items-stretch justify-center rounded-lg bg-neutral-950 p-2 text-white">
+                <DriveMarkupEditor
+                  key={currentPhoto.id}
+                  fileName={`Xem trước ảnh ${currentPhoto.code}`}
+                  imageUrl={currentPhoto.previewUrl}
+                  markup={currentPhoto.markup}
+                  editable={page.album.allowNotes && !locked}
+                  onSave={(markup) => saveMarkup(currentPhoto.id, markup)}
                 />
               </div>
               <aside className="space-y-4">
@@ -1175,6 +1216,18 @@ export function ShareGallery({
                     Album này không bật ghi chú.
                   </p>
                 )}
+
+                {locked || !page.album.allowNotes
+                  ? DRIVE_MARKUP_PALETTE.map(({ color, name }) => {
+                      const note = currentPhoto.markup?.notes[color];
+                      return note ? (
+                        <p key={color} className="break-words text-sm">
+                          <span aria-hidden className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: color }} />
+                          Màu {name}: <span className="whitespace-pre-wrap">{note}</span>
+                        </p>
+                      ) : null;
+                    })
+                  : null}
 
                 <p className="text-xs text-muted-foreground">
                   Dùng phím ←/→ để chuyển ảnh, Esc để đóng. Hình ảnh hiển thị là

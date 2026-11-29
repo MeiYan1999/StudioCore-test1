@@ -1227,6 +1227,7 @@ export const photoSelections = sqliteTable(
     favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
     selected: integer("selected", { mode: "boolean" }).notNull().default(false),
     note: text("note"),
+    markup: text("markup"),
     codeSnapshot: text("code_snapshot"),
     extraFee: integer("extra_fee").notNull().default(0),
     createdAt: createdAtColumn(),
@@ -2080,6 +2081,18 @@ export const driveShareFiles = sqliteTable(
 export type DriveDevice = typeof driveDevices.$inferSelect;
 export type DriveShareRow = typeof driveShares.$inferSelect;
 export type DriveShareFileRow = typeof driveShareFiles.$inferSelect;
+
+export const driveVideoComments = sqliteTable(
+  "drive_video_comments",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+    videoId: text("video_id").notNull().references(() => driveShareFiles.id, { onDelete: "cascade" }),
+    atSeconds: real("at_seconds").notNull(),
+    body: text("body").notNull(),
+  },
+  (table) => [index("drive_video_comments_video_idx").on(table.videoId, table.atSeconds)],
+);
 
 export const reviewRequests = sqliteTable("review_requests", {
   orderId: text("order_id").primaryKey().references(() => orders.id),

@@ -8,13 +8,15 @@ import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors
 import {
   createDrivePairingCode,
   deleteDriveShareByActor,
-  drivePickCodes,
+  getDrivePhotoCodesForActor,
   getDrivePicksForActor,
+  getDriveShareForActor,
   revokeDriveDevice,
   updateDriveShareByActor,
   type DrivePick,
   type DriveSharePatch,
 } from "@/lib/services/drive-service";
+import { listDriveShareVideoComments } from "@/lib/services/drive-video-comments";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -88,12 +90,22 @@ export async function deleteDriveShareAction(shareId: string): Promise<Result> {
   }
 }
 
-export async function getDrivePicksAction(shareId: string): Promise<Result<{ picks: DrivePick[]; codes: string[] }>> {
+export async function getDrivePicksAction(shareId: string): Promise<Result<{
+  picks: DrivePick[];
+  codes: string[];
+  comments: ReturnType<typeof listDriveShareVideoComments>;
+}>> {
   try {
     const actor = await getActorContext();
     if (!actor) throw new AuthorizationError("Vui lòng đăng nhập lại.");
-    const picks = getDrivePicksForActor(getDb(), actor, String(shareId));
-    return { ok: true, picks, codes: drivePickCodes(picks) };
+    const db = getDb();
+    const share = getDriveShareForActor(db, actor, String(shareId));
+    return {
+      ok: true,
+      picks: getDrivePicksForActor(db, actor, share.id),
+      codes: getDrivePhotoCodesForActor(db, actor, share.id),
+      comments: listDriveShareVideoComments(db, share),
+    };
   } catch (error) {
     return fail(error);
   }

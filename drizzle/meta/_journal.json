@@ -173,8 +173,15 @@
     {
       "idx": 24,
       "version": "6",
-      "when": 1795972234878,
-      "tag": "0024_booking_crew_payroll",
+      "when": 1795972192533,
+      "tag": "0024_advanced_album_proofing",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795973355542,
+      "tag": "0025_booking_crew_payroll",
       "breakpoints": true
     }
   ]

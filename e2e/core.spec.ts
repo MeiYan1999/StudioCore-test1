@@ -107,6 +107,33 @@ test.describe("app thật và vai trò", () => {
     await expect(page.getByText("Không thể đổi mật khẩu trong phiên demo chỉ xem.")).toBeVisible();
   });
 
+  test("PhotoShare so sánh đúng hai ảnh cạnh nhau", async ({ page }) => {
+    await page.goto("/a/demo-share-album-01");
+    const compare = page.getByRole("button", { name: /^So sánh \(\d\/2\)$/ });
+    const candidates = page.getByRole("button", { name: /^So sánh .*\.jpg$/i });
+    await expect(compare).toBeDisabled();
+    const labels = await Promise.all([candidates.nth(0).getAttribute("aria-label"), candidates.nth(1).getAttribute("aria-label")]);
+    await candidates.nth(0).click();
+    await expect(compare).toBeDisabled();
+    await candidates.nth(1).click();
+    await compare.click();
+    const dialog = page.getByRole("dialog", { name: "So sánh 2 ảnh" });
+    await expect(dialog.getByRole("img")).toHaveCount(2);
+    for (const label of labels) {
+      await expect(dialog.getByRole("img", { name: label?.replace("So sánh ", ""), exact: true })).toBeVisible();
+    }
+    const images = dialog.getByRole("img");
+    await expect.poll(() => images.evaluateAll((elements) => elements.every((element) =>
+      element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0,
+    ))).toBe(true);
+    const first = await images.nth(0).boundingBox();
+    const second = await images.nth(1).boundingBox();
+    expect(first!.x + first!.width).toBeLessThanOrEqual(second!.x);
+    await dialog.getByRole("button", { name: "Đóng" }).click();
+    await page.getByRole("button", { name: "Bỏ so sánh" }).click();
+    await expect(compare).toBeDisabled();
+  });
+
   test("platform admin vào /platform, không vào dữ liệu tenant", async ({ page }) => {
     await login(page, "platform@studiocore.demo");
     await page.waitForURL("**/platform");

@@ -23,6 +23,7 @@ import {
   getBranchScope,
 } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
+import { parseDriveMarkup, type DriveMarkup } from "../drive/markup";
 import { writeAudit } from "../audit";
 import { hashSecret } from "../auth/password";
 import { getEnv } from "../env";
@@ -126,6 +127,7 @@ export type AlbumPhotoView = {
   selected: boolean;
   favorite: boolean;
   note: string | null;
+  markup: DriveMarkup | null;
   extraFee: number;
   selectedAt: Date | null;
 };
@@ -940,6 +942,7 @@ export function getAlbumDetail(
       selected: selection?.selected ?? false,
       favorite: selection?.favorite ?? false,
       note: selection?.note ?? null,
+      markup: parseDriveMarkup(selection?.markup),
       extraFee: selection?.extraFee ?? 0,
       selectedAt:
         selection?.selected === true ? selection.updatedAt : null,
@@ -1016,7 +1019,7 @@ export function getAlbumDetail(
       photoCount: photoViews.filter((photo) => photo.status !== "missing").length,
       selectedCount: selected.length,
       favoriteCount: photoViews.filter((photo) => photo.favorite).length,
-      noteCount: photoViews.filter((photo) => Boolean(photo.note?.trim())).length,
+      noteCount: photoViews.filter((photo) => photo.note?.trim() || photo.markup).length,
       extraCount: row.album.extraPhotoEnabled ? extraCount : 0,
       extraFee: row.album.extraPhotoEnabled
         ? extraCount * row.album.extraPhotoPrice

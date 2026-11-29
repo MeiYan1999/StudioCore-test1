@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "39aac88b-e57d-4fce-90b3-f42e657cfd92",
+  "id": "83f071ec-405a-43f8-be4e-7b44ee2f5e36",
   "prevId": "a5b93029-c03f-42c1-8a1c-35b992742dd7",
   "tables": {
     "activity_logs": {
@@ -1146,14 +1146,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "crew": {
-          "name": "crew",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
         },
         "start_at": {
           "name": "start_at",
@@ -4226,6 +4218,87 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "drive_video_comments": {
+      "name": "drive_video_comments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "video_id": {
+          "name": "video_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "at_seconds": {
+          "name": "at_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "drive_video_comments_video_idx": {
+          "name": "drive_video_comments_video_idx",
+          "columns": [
+            "video_id",
+            "at_seconds"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "drive_video_comments_tenant_id_tenants_id_fk": {
+          "name": "drive_video_comments_tenant_id_tenants_id_fk",
+          "tableFrom": "drive_video_comments",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "drive_video_comments_video_id_drive_share_files_id_fk": {
+          "name": "drive_video_comments_video_id_drive_share_files_id_fk",
+          "tableFrom": "drive_video_comments",
+          "tableTo": "drive_share_files",
+          "columnsFrom": [
+            "video_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -8928,6 +9001,13 @@
         },
         "note": {
           "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "markup": {
+          "name": "markup",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

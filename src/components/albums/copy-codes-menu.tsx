@@ -63,7 +63,7 @@ export function CopyCodesMenu({
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Kèm ghi chú</DropdownMenuLabel>
-        {formats.map((format) => (
+        {formats.filter((format) => format !== "lightroom").map((format) => (
           <DropdownMenuItem key={`notes-${format}`} onSelect={() => void copy(format, true)}>
             {COPY_FORMAT_LABELS[format]}
           </DropdownMenuItem>
