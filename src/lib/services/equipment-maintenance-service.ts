@@ -227,11 +227,13 @@ export function getMaintenanceOverview(db: AppDb, actor: ActorContext): Maintena
     .orderBy(desc(equipmentMaintenance.createdAt))
     .all();
   // Revenue counts returned rentals at the rate snapshot taken when the order was made.
-  const revenueRows = db
+  const allReturnedRows = db
     .select({
+      rentalId: equipmentRentalItems.rentalId,
       equipmentId: equipmentRentalItems.equipmentId,
       dailyRate: equipmentRentalItems.dailyRate,
       rentalDays: equipmentRentals.rentalDays,
+      discount: equipmentRentals.discount,
     })
     .from(equipmentRentalItems)
     .innerJoin(equipmentRentals, eq(equipmentRentalItems.rentalId, equipmentRentals.id))
@@ -239,15 +241,27 @@ export function getMaintenanceOverview(db: AppDb, actor: ActorContext): Maintena
       and(
         eq(equipmentRentalItems.tenantId, actor.tenantId),
         eq(equipmentRentals.status, "returned"),
-        inArray(equipmentRentalItems.equipmentId, itemIds),
       ),
     )
     .all();
+  // The order discount is spread over its items in proportion to their rate.
+  const rateSumByRental = new Map<string, number>();
+  for (const row of allReturnedRows) {
+    rateSumByRental.set(row.rentalId, (rateSumByRental.get(row.rentalId) ?? 0) + row.dailyRate);
+  }
+  const revenueRows = allReturnedRows
+    .filter((row) => byId.has(row.equipmentId))
+    .map((row) => {
+      const gross = row.dailyRate * row.rentalDays;
+      const rateSum = rateSumByRental.get(row.rentalId) ?? 0;
+      const share = rateSum > 0 ? Math.round(((row.discount ?? 0) * row.dailyRate) / rateSum) : 0;
+      return { equipmentId: row.equipmentId, revenue: gross - share };
+    });
 
   const roi = items
     .map((item) => {
       const rentals = revenueRows.filter((row) => row.equipmentId === item.id);
-      const revenue = rentals.reduce((sum, row) => sum + row.dailyRate * row.rentalDays, 0);
+      const revenue = rentals.reduce((sum, row) => sum + row.revenue, 0);
       return {
         equipmentId: item.id,
         name: item.name,
