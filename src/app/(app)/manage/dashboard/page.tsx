@@ -114,13 +114,20 @@ export default async function DashboardPage({
   const canCalendar = hasPermission(actor.permissions, "schedule.view");
   const layout = dashboardLayoutForMode(getBusinessMode(db, actor.tenantId));
   const now = new Date();
+  // Only open work is summarised, so finished rows never crowd it out of the lists' row limit.
   const makeup =
     layout.showMakeup && canCalendar
-      ? summarizeMakeupJobs(listMakeupJobs(db, actor), now)
+      ? summarizeMakeupJobs(listMakeupJobs(db, actor, { status: "booked" }), now)
       : null;
   const rentals =
     layout.showRentals && canCalendar
-      ? summarizeEquipmentRentals(listEquipmentRentals(db, actor, {}, now), now)
+      ? summarizeEquipmentRentals(
+          [
+            ...listEquipmentRentals(db, actor, { status: "reserved" }, now),
+            ...listEquipmentRentals(db, actor, { status: "checked_out" }, now),
+          ],
+          now,
+        )
       : null;
   const maxMonthly = Math.max(
     1,
