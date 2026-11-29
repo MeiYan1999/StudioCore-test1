@@ -1,6 +1,15 @@
 import { and, asc, desc, eq, isNull, like, ne, or } from "drizzle-orm";
 import type { AppDb } from "../db/client";
-import { appointments, branches, equipment, equipmentUsages, orders, staff } from "../db/schema";
+import {
+  appointments,
+  branches,
+  equipment,
+  equipmentRentalItems,
+  equipmentRentals,
+  equipmentUsages,
+  orders,
+  staff,
+} from "../db/schema";
 import type { ActorContext } from "../auth/types";
 import { assertBranchAccess, assertPermission, getBranchScope } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
@@ -247,9 +256,24 @@ export function updateEquipment(
       ),
     )
     .get();
-  if (openUsage && (input.status !== "in_use" || input.branchId !== existing.branchId)) {
+  const openRental = db
+    .select({ id: equipmentRentalItems.id })
+    .from(equipmentRentalItems)
+    .innerJoin(equipmentRentals, eq(equipmentRentalItems.rentalId, equipmentRentals.id))
+    .where(
+      and(
+        eq(equipmentRentalItems.tenantId, actor.tenantId),
+        eq(equipmentRentalItems.equipmentId, equipmentId),
+        eq(equipmentRentals.status, "checked_out"),
+      ),
+    )
+    .get();
+  if (
+    (openUsage || openRental) &&
+    (input.status !== "in_use" || input.branchId !== existing.branchId)
+  ) {
     throw new ValidationError(
-      "Thiết bị đang được mượn. Hãy nhận lại thiết bị trước khi đổi trạng thái hoặc chi nhánh.",
+      "Thiết bị đang được mượn hoặc cho thuê. Hãy nhận lại thiết bị trước khi đổi trạng thái hoặc chi nhánh.",
     );
   }
 
