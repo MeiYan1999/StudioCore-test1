@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, inArray, isNull, ne, or } from "drizzle-orm";
 import { clientNotesSchema } from "../crm/model";
 import type { AppDb } from "../db/client";
-import { albums, appointments, branches, customers, orderItems, orders, tenants } from "../db/schema";
+import { albums, appointments, branches, customers, orderItems, orders, smartProposals, tenants } from "../db/schema";
 import { AuthorizationError, NotFoundError, ValidationError } from "../errors";
 import { buildVietQrPayload, NAPAS_BANKS, validateVietQrInput } from "../finance/vietqr";
 import { hashShareToken, revealShareToken, shareLinkFor } from "../share/token";
@@ -11,14 +11,14 @@ import { getTenantSettings } from "./settings-service";
 
 function resolvePortal(db: AppDb, token: string) {
   if (!isCrmShareToken(token)) return null;
-  const proposal = findPublicProposal(db, token)?.proposal;
-  const appointment = proposal ? null : db.select({
+  const linkedProposal = findPublicProposal(db, token)?.proposal;
+  const appointment = linkedProposal ? null : db.select({
     id: appointments.id, orderId: appointments.orderId, tenantId: appointments.tenantId, branchId: appointments.branchId,
   }).from(appointments).where(and(
     eq(appointments.questionnaireToken, hashShareToken(token)),
     ne(appointments.status, "cancelled"), ne(appointments.status, "no_show"), isNull(appointments.archivedAt),
   )).get();
-  const scope = proposal?.acceptedAt ? proposal : appointment;
+  const scope = linkedProposal?.acceptedAt ? linkedProposal : appointment;
   if (!scope?.orderId) return null;
   const row = db.select({
     id: orders.id, tenantId: orders.tenantId, branchId: orders.branchId, customerId: orders.customerId,
@@ -34,6 +34,10 @@ function resolvePortal(db: AppDb, token: string) {
       ne(orders.status, "cancelled"), isNull(orders.archivedAt),
     )).get();
   if (!row) return null;
+  const proposal = linkedProposal ?? db.select().from(smartProposals).where(and(
+    eq(smartProposals.orderId, row.id), eq(smartProposals.tenantId, row.tenantId),
+    eq(smartProposals.branchId, row.branchId),
+  )).get();
   const sessions = db.select({
     id: appointments.id, startAt: appointments.startAt, endAt: appointments.endAt,
     questionnaire: appointments.questionnaire,

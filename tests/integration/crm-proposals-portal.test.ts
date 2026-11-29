@@ -72,19 +72,25 @@ describe("Báo giá và cổng khách", () => {
     expect(db.select().from(orderItems).where(eq(orderItems.orderId, orderId)).all().map((row) => row.total).sort()).toEqual([2_000_000, 5_000_000]);
     expect(db.select().from(customers).where(eq(customers.id, order.customerId)).get()).toMatchObject({ phone: "0987100244", email: quote.clientEmail });
     expect(db.select().from(payments).where(eq(payments.orderId, orderId)).all()).toHaveLength(0);
-    expect(db.select().from(appointments).where(eq(appointments.orderId, orderId)).all()).toMatchObject([{ startAt: new Date("2030-09-02T02:00:00Z") }]);
+    const sessions = db.select().from(appointments).where(eq(appointments.orderId, orderId)).all();
+    expect(sessions).toMatchObject([{ startAt: new Date("2030-09-02T02:00:00Z") }]);
     expect(db.select().from(notifications).where(and(eq(notifications.userId, owner.staffId), eq(notifications.link, `/manage/orders/${orderId}`))).all()).toHaveLength(1);
     expect(getCustomerPortal(db, token)).toMatchObject({
       acceptance: { signer: "Khách kiểm thử", terms: quote.terms },
       depositDue: 2_100_000, payment: { amount: 2_100_000, bankBin: "970436" },
     });
-    db.update(orders).set({ paid: 500_000, remaining: 6_500_000 }).where(eq(orders.id, orderId)).run();
-    expect(getCustomerPortal(db, token)?.payment?.amount).toBe(1_600_000);
-    db.update(orders).set({ paid: 2_100_000, remaining: 4_900_000 }).where(eq(orders.id, orderId)).run();
-    expect(getCustomerPortal(db, token)?.payment?.amount).toBe(4_900_000);
+    setBookingPortal(db, owner, sessions[0].id, true);
+    const [booking] = listProductionBookings(db, owner, sessions[0].id);
+    const bookingToken = revealShareToken(booking.portalEncrypted)!;
+    expect(getCustomerPortal(db, bookingToken)?.payment?.amount).toBe(2_100_000);
     revokeProposal(db, owner, id);
     expect(findPublicProposal(db, token)).toBeNull();
     expect(getCustomerPortal(db, token)).toBeNull();
+    expect(getCustomerPortal(db, bookingToken)?.payment?.amount).toBe(2_100_000);
+    db.update(orders).set({ paid: 500_000, remaining: 6_500_000 }).where(eq(orders.id, orderId)).run();
+    expect(getCustomerPortal(db, bookingToken)?.payment?.amount).toBe(1_600_000);
+    db.update(orders).set({ paid: 2_100_000, remaining: 4_900_000 }).where(eq(orders.id, orderId)).run();
+    expect(getCustomerPortal(db, bookingToken)?.payment?.amount).toBe(4_900_000);
     expect(db.select().from(orders).where(eq(orders.id, orderId)).get()).toBeTruthy();
   });
 
