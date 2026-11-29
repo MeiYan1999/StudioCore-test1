@@ -254,6 +254,7 @@ export async function deleteTenantFromPlatformAction(formData: FormData): Promis
     "customer_interactions",
     "order_items",
     "order_status_history",
+    "smart_proposals",
     "orders",
     "payments",
     "products",
