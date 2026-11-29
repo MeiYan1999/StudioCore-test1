@@ -558,19 +558,31 @@ export function getWebsitePublicData(
         .limit(12)
         .all()
     : [];
-  const firstPhotoByAlbum = new Map<string, string>();
   const publicPhotos = photoRows.map((photo) => {
-    const imageUrl = signedFileUrl(photo.thumbnailKey);
-    if (!firstPhotoByAlbum.has(photo.albumId)) {
-      firstPhotoByAlbum.set(photo.albumId, imageUrl);
-    }
     return {
       id: photo.id,
       albumId: photo.albumId,
       filename: photo.filename,
-      imageUrl,
+      imageUrl: signedFileUrl(photo.thumbnailKey),
     };
   });
+  const coverByAlbum = new Map(
+    selectedAlbums.map((album) => {
+      const cover = db
+        .select({ thumbnailKey: photos.thumbnailKey })
+        .from(photos)
+        .where(
+          and(
+            eq(photos.tenantId, tenantId),
+            eq(photos.albumId, album.id),
+            eq(photos.status, "ready"),
+          ),
+        )
+        .orderBy(asc(photos.sortOrder))
+        .get();
+      return [album.id, cover ? signedFileUrl(cover.thumbnailKey) : null];
+    }),
+  );
 
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const end = new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -600,7 +612,7 @@ export function getWebsitePublicData(
     services: serviceQuery,
     albums: selectedAlbums.map((album) => ({
       ...album,
-      coverUrl: firstPhotoByAlbum.get(album.id) ?? null,
+      coverUrl: coverByAlbum.get(album.id) ?? null,
     })),
     photos: publicPhotos,
     availability,

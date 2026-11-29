@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { Buffer } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
 import * as storage from "@/lib/adapters/storage";
@@ -109,6 +109,67 @@ describe("website service", () => {
 
     expect(data.albums).toEqual([]);
     expect(data.photos).toEqual([]);
+  });
+
+  it("finds an album cover even when its photos fall beyond the 12 highlights", () => {
+    const db = createTestDb();
+    const selectedAlbums = db
+      .select({ id: albums.id })
+      .from(albums)
+      .where(eq(albums.tenantId, DEMO_TENANT.id))
+      .orderBy(asc(albums.title))
+      .limit(2)
+      .all();
+    expect(selectedAlbums).toHaveLength(2);
+    if (selectedAlbums.length < 2) return;
+
+    const [highlightAlbum, laterAlbum] = selectedAlbums;
+    const photoValues = Array.from({ length: 13 }, (_, index) => {
+      const key = `${DEMO_TENANT.id}/${highlightAlbum.id}/website-cover-${index}`;
+      return {
+        id: `website-cover-highlight-${index}`,
+        tenantId: DEMO_TENANT.id,
+        albumId: highlightAlbum.id,
+        code: `WEBSITE-HIGHLIGHT-${index}`,
+        filename: `highlight-${index}.jpg`,
+        relativePath: `highlight-${index}.jpg`,
+        storageKey: `${key}.jpg`,
+        thumbnailKey: `${key}-thumb.jpg`,
+        previewKey: `${key}-preview.jpg`,
+        status: "ready",
+        sortOrder: index - 13,
+      };
+    });
+    const laterCoverKey = `${DEMO_TENANT.id}/${laterAlbum.id}/website-later-cover`;
+    photoValues.push({
+      id: "website-cover-later",
+      tenantId: DEMO_TENANT.id,
+      albumId: laterAlbum.id,
+      code: "WEBSITE-LATER-COVER",
+      filename: "later-cover.jpg",
+      relativePath: "later-cover.jpg",
+      storageKey: `${laterCoverKey}.jpg`,
+      thumbnailKey: `${laterCoverKey}-thumb.jpg`,
+      previewKey: `${laterCoverKey}-preview.jpg`,
+      status: "ready",
+      sortOrder: 100,
+    });
+    db.insert(photos).values(photoValues).run();
+
+    const config = defaultWebsiteConfig();
+    config.featuredAlbumIds = selectedAlbums.map((album) => album.id);
+    const data = getWebsitePublicData(db, DEMO_TENANT.id, config);
+    const laterPublicAlbum = data.albums.find(
+      (album) => album.id === laterAlbum.id,
+    );
+
+    expect(data.photos).toHaveLength(12);
+    expect(data.photos.every((photo) => photo.albumId === highlightAlbum.id)).toBe(
+      true,
+    );
+    expect(laterPublicAlbum?.coverUrl).toContain(
+      `${laterAlbum.id}/website-later-cover-thumb.jpg`,
+    );
   });
 
   it("serves signed thumbnails only for albums featured on enabled websites", async () => {
