@@ -53,6 +53,22 @@ describe("PhotoShare token", () => {
     );
   });
 
+  it("xuất một mã mỗi ảnh và không đưa ghi chú vào bộ lọc Lightroom", () => {
+    expect(formatPhotoCodes([
+      { code: "IMG_01", filename: "IMG_01.JPG", note: "Chỉnh sáng" },
+      { code: "IMG_01", filename: "IMG_01.CR3" },
+      { code: "IMG_02", filename: "IMG_02.JPG" },
+    ], "lightroom", true)).toBe("IMG_01, IMG_02");
+  });
+
+  it("dùng tên file gốc thay vì mã ảnh đã chuẩn hóa trong bộ lọc Lightroom", () => {
+    expect(formatPhotoCodes([
+      { code: "IMG-01", filename: "IMG_01.JPG" },
+      { code: "IMG-01-2", filename: "IMG_01.CR3" },
+      { code: "IMG-02", filename: "IMG_02.JPG" },
+    ], "lightroom", false)).toBe("IMG_01, IMG_02");
+  });
+
   it("derives a new key if the configured storage secret changes", () => {
     try {
       vi.stubEnv("TOKEN_ENCRYPTION_KEY", "test-key-a".repeat(4));

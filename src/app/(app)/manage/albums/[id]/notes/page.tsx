@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
 import { CopyCodesMenu } from "@/components/albums/copy-codes-menu";
+import { PhotoMarkupPreview } from "@/components/albums/photo-markup-preview";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -50,6 +51,7 @@ export default async function AlbumNotesPage({
   }
 
   const selected = album.photos.filter((photo) => photo.selected);
+  const feedback = album.photos.filter((photo) => photo.selected || photo.note || photo.markup);
   const copyItems = selected.map((photo) => ({
     code: photo.code,
     filename: photo.filename,
@@ -81,14 +83,13 @@ export default async function AlbumNotesPage({
     {
       key: "note",
       header: "Ghi chú của khách",
-      cell: (row) =>
-        row.note ? (
-          <p className="max-w-md whitespace-pre-wrap text-sm text-foreground">
-            {row.note}
-          </p>
-        ) : (
-          <span className="text-xs text-muted-foreground">Không có ghi chú</span>
-        ),
+      cell: (row) => (
+        <div className="space-y-2">
+          {row.note ? <p className="max-w-md whitespace-pre-wrap text-sm text-foreground">{row.note}</p> : null}
+          {row.markup ? <PhotoMarkupPreview name={row.filename} url={row.previewUrl} markup={row.markup} /> : null}
+          {!row.note && !row.markup ? <span className="text-xs text-muted-foreground">Không có ghi chú</span> : null}
+        </div>
+      ),
     },
     {
       key: "selectedAt",
@@ -160,9 +161,9 @@ export default async function AlbumNotesPage({
 
       <DataTable
         columns={columns}
-        rows={selected}
+        rows={feedback}
         getRowKey={(row) => row.id}
-        caption="Danh sách ảnh khách đã chọn kèm ghi chú"
+        caption="Danh sách ảnh khách đã chọn hoặc để lại ghi chú"
         empty={
           <EmptyState
             icon={<FileText className="h-6 w-6" aria-hidden />}

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7f0003f9-3de9-4d53-9f42-f0196a91b742",
+  "id": "83f071ec-405a-43f8-be4e-7b44ee2f5e36",
   "prevId": "a5b93029-c03f-42c1-8a1c-35b992742dd7",
   "tables": {
     "activity_logs": {
@@ -4225,6 +4225,87 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "drive_video_comments": {
+      "name": "drive_video_comments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "video_id": {
+          "name": "video_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "at_seconds": {
+          "name": "at_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "drive_video_comments_video_idx": {
+          "name": "drive_video_comments_video_idx",
+          "columns": [
+            "video_id",
+            "at_seconds"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "drive_video_comments_tenant_id_tenants_id_fk": {
+          "name": "drive_video_comments_tenant_id_tenants_id_fk",
+          "tableFrom": "drive_video_comments",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "drive_video_comments_video_id_drive_share_files_id_fk": {
+          "name": "drive_video_comments_video_id_drive_share_files_id_fk",
+          "tableFrom": "drive_video_comments",
+          "tableTo": "drive_share_files",
+          "columnsFrom": [
+            "video_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "equipment": {
       "name": "equipment",
       "columns": {
@@ -4285,29 +4366,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": 0
-        },
-        "deposit_required": {
-          "name": "deposit_required",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "purchase_price": {
-          "name": "purchase_price",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "accessories": {
-          "name": "accessories",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         },
         "notes": {
           "name": "notes",
@@ -4371,436 +4429,6 @@
           "tableTo": "branches",
           "columnsFrom": [
             "branch_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "equipment_bundles": {
-      "name": "equipment_bundles",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "tenant_id": {
-          "name": "tenant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "items_json": {
-          "name": "items_json",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch() * 1000)"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch() * 1000)"
-        }
-      },
-      "indexes": {
-        "equipment_bundles_tenant_branch_idx": {
-          "name": "equipment_bundles_tenant_branch_idx",
-          "columns": [
-            "tenant_id",
-            "branch_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "equipment_bundles_tenant_id_tenants_id_fk": {
-          "name": "equipment_bundles_tenant_id_tenants_id_fk",
-          "tableFrom": "equipment_bundles",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_bundles_branch_id_branches_id_fk": {
-          "name": "equipment_bundles_branch_id_branches_id_fk",
-          "tableFrom": "equipment_bundles",
-          "tableTo": "branches",
-          "columnsFrom": [
-            "branch_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_bundles_created_by_staff_id_fk": {
-          "name": "equipment_bundles_created_by_staff_id_fk",
-          "tableFrom": "equipment_bundles",
-          "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "equipment_maintenance": {
-      "name": "equipment_maintenance",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "tenant_id": {
-          "name": "tenant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "branch_id": {
-          "name": "branch_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "equipment_id": {
-          "name": "equipment_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "rental_id": {
-          "name": "rental_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "cost": {
-          "name": "cost",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'open'"
-        },
-        "lock_equipment": {
-          "name": "lock_equipment",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "completed_at": {
-          "name": "completed_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch() * 1000)"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch() * 1000)"
-        }
-      },
-      "indexes": {
-        "equipment_maintenance_equipment_idx": {
-          "name": "equipment_maintenance_equipment_idx",
-          "columns": [
-            "tenant_id",
-            "equipment_id"
-          ],
-          "isUnique": false
-        },
-        "equipment_maintenance_status_idx": {
-          "name": "equipment_maintenance_status_idx",
-          "columns": [
-            "tenant_id",
-            "status"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "equipment_maintenance_tenant_id_tenants_id_fk": {
-          "name": "equipment_maintenance_tenant_id_tenants_id_fk",
-          "tableFrom": "equipment_maintenance",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_maintenance_branch_id_branches_id_fk": {
-          "name": "equipment_maintenance_branch_id_branches_id_fk",
-          "tableFrom": "equipment_maintenance",
-          "tableTo": "branches",
-          "columnsFrom": [
-            "branch_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_maintenance_equipment_id_equipment_id_fk": {
-          "name": "equipment_maintenance_equipment_id_equipment_id_fk",
-          "tableFrom": "equipment_maintenance",
-          "tableTo": "equipment",
-          "columnsFrom": [
-            "equipment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_maintenance_rental_id_equipment_rentals_id_fk": {
-          "name": "equipment_maintenance_rental_id_equipment_rentals_id_fk",
-          "tableFrom": "equipment_maintenance",
-          "tableTo": "equipment_rentals",
-          "columnsFrom": [
-            "rental_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_maintenance_created_by_staff_id_fk": {
-          "name": "equipment_maintenance_created_by_staff_id_fk",
-          "tableFrom": "equipment_maintenance",
-          "tableTo": "staff",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "equipment_rental_files": {
-      "name": "equipment_rental_files",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "tenant_id": {
-          "name": "tenant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "rental_id": {
-          "name": "rental_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "storage_key": {
-          "name": "storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "uploaded_by": {
-          "name": "uploaded_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch() * 1000)"
-        }
-      },
-      "indexes": {
-        "equipment_rental_files_rental_idx": {
-          "name": "equipment_rental_files_rental_idx",
-          "columns": [
-            "tenant_id",
-            "rental_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "equipment_rental_files_tenant_id_tenants_id_fk": {
-          "name": "equipment_rental_files_tenant_id_tenants_id_fk",
-          "tableFrom": "equipment_rental_files",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_rental_files_rental_id_equipment_rentals_id_fk": {
-          "name": "equipment_rental_files_rental_id_equipment_rentals_id_fk",
-          "tableFrom": "equipment_rental_files",
-          "tableTo": "equipment_rentals",
-          "columnsFrom": [
-            "rental_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "equipment_rental_files_uploaded_by_staff_id_fk": {
-          "name": "equipment_rental_files_uploaded_by_staff_id_fk",
-          "tableFrom": "equipment_rental_files",
-          "tableTo": "staff",
-          "columnsFrom": [
-            "uploaded_by"
           ],
           "columnsTo": [
             "id"
@@ -5018,14 +4646,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "discount": {
-          "name": "discount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false,
           "default": 0
         },
@@ -9381,6 +9001,13 @@
         },
         "note": {
           "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "markup": {
+          "name": "markup",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
