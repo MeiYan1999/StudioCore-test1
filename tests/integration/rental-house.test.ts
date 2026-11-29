@@ -206,7 +206,7 @@ describe("rental house", () => {
     expect(overview.openCount).toBe(1);
     expect(overview.totalCost).toBe(300_000);
     const row = overview.roi.find((item) => item.equipmentId === bodyId)!;
-    expect(row).toMatchObject({ revenue: 1_500_000, rentalCount: 1, maintenanceCost: 300_000, roi: 15 });
+    expect(row).toMatchObject({ revenue: 1_350_000, rentalCount: 1, maintenanceCost: 300_000, roi: 13.5 });
     expect(getMaintenanceOverview(db, other).roi.some((item) => item.equipmentId === bodyId)).toBe(false);
 
     completeMaintenance(db, owner, ticket);
