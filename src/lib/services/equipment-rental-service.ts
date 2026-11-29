@@ -352,6 +352,7 @@ export function checkOutEquipmentRental(
             and(
               eq(equipment.id, equipmentId),
               eq(equipment.tenantId, actor.tenantId),
+              eq(equipment.branchId, rental.branchId),
               eq(equipment.status, "available"),
             ),
           )
@@ -363,7 +364,7 @@ export function checkOutEquipmentRental(
             .where(eq(equipment.id, equipmentId))
             .get();
           throw new ValidationError(
-            `${item?.name ?? "Thiết bị"} chưa sẵn sàng (đang được dùng hoặc bảo trì).`,
+            `${item?.name ?? "Thiết bị"} chưa sẵn sàng (đang được dùng, bảo trì hoặc đã chuyển chi nhánh).`,
           );
         }
       }
