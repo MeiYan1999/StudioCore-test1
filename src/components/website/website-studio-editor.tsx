@@ -54,6 +54,14 @@ import {
   WEBSITE_STYLES,
   type WebsiteStyleGroupId,
 } from "@/lib/website/styles";
+import {
+  BrandPanel,
+  ContactExtras,
+  PanelTip,
+  SchedulePanel,
+  ThemeOptions,
+  VoucherEditor,
+} from "@/components/website/website-studio-extra-panels";
 import type {
   WebsiteEditorAlbum,
   WebsiteEditorService,
@@ -73,20 +81,22 @@ type WebsiteStudioEditorProps = {
 };
 
 const panels: { key: WebsitePanelKey; label: string }[] = [
-  { key: "template", label: "Mẫu trọn bộ" },
-  { key: "layout", label: "Bố cục" },
+  { key: "template", label: "Mẫu trọn bộ (16)" },
+  { key: "layout", label: "Bố cục kéo thả" },
   { key: "general", label: "Cài đặt chung" },
   { key: "theme", label: "Giao diện" },
   { key: "hero", label: "Banner đầu trang" },
   { key: "about", label: "Giới thiệu" },
   { key: "albums", label: "Album ảnh" },
   { key: "videos", label: "Video" },
-  { key: "pricing", label: "Bảng giá" },
-  { key: "reviews", label: "Đánh giá" },
-  { key: "blog", label: "Blog" },
-  { key: "contact", label: "Liên hệ" },
+  { key: "pricing", label: "Báo giá & Voucher" },
+  { key: "schedule", label: "Lịch nhận chụp" },
+  { key: "contact", label: "Liên hệ & Chi nhánh" },
   { key: "faq", label: "FAQ" },
+  { key: "reviews", label: "Đánh giá" },
+  { key: "blog", label: "Nhật ký / Blog" },
   { key: "seo", label: "SEO" },
+  { key: "brand", label: "Tên miền & logo" },
 ];
 
 const blockLabels: Record<PageBlock["type"], string> = {
@@ -420,6 +430,11 @@ export function WebsiteStudioEditor({
     setDirty(true);
   }
 
+  const updateConfig = (updater: (current: WebsiteConfig) => WebsiteConfig) => {
+    setConfig(updater);
+    setDirty(true);
+  };
+
   function renderPanel() {
     switch (selectedPanel) {
       case "template": {
@@ -712,7 +727,7 @@ export function WebsiteStudioEditor({
                   onClick={() => {
                     setConfig((current) => ({
                       ...current,
-                      theme: { styleId: style.id },
+                      theme: { ...current.theme, styleId: style.id, accentOverride: undefined },
                     }));
                     setDirty(true);
                   }}
@@ -778,7 +793,7 @@ export function WebsiteStudioEditor({
                   onClick={() => {
                     setConfig((current) => ({
                       ...current,
-                      theme: { styleId: current.theme.styleId },
+                      theme: { ...current.theme, accentOverride: undefined },
                     }));
                     setDirty(true);
                   }}
@@ -787,6 +802,7 @@ export function WebsiteStudioEditor({
                 </Button>
               </div>
             </fieldset>
+            <ThemeOptions config={config} update={updateConfig} />
           </div>
         );
       }
@@ -1226,6 +1242,7 @@ export function WebsiteStudioEditor({
                 </div>
               ))}
             </div>
+            <VoucherEditor config={config} update={updateConfig} />
           </div>
         );
       case "reviews":
@@ -1390,8 +1407,13 @@ export function WebsiteStudioEditor({
               maxLength={2000}
               onChange={(value) => updateContact("mapUrl", value)}
             />
+            <ContactExtras config={config} update={updateConfig} />
           </div>
         );
+      case "schedule":
+        return <SchedulePanel config={config} update={updateConfig} />;
+      case "brand":
+        return <BrandPanel config={config} update={updateConfig} />;
       case "faq":
         return (
           <div className="space-y-4">
@@ -1738,7 +1760,10 @@ export function WebsiteStudioEditor({
         </aside>
 
         <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-          <div className="min-h-[380px]">{renderPanel()}</div>
+          <div className="min-h-[380px]">
+            <PanelTip panel={selectedPanel} />
+            {renderPanel()}
+          </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <p
               aria-live="polite"
