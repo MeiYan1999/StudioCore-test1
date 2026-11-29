@@ -34,7 +34,7 @@ export function WebsiteContactCta({
           target="_blank"
           rel="noreferrer"
           onClick={recordClick}
-          className="flex h-12 items-center gap-2 rounded-full bg-[var(--website-accent)] px-4 text-sm font-semibold text-[var(--website-fg)] shadow-lg"
+          className="flex h-12 items-center gap-2 rounded-full bg-[var(--website-accent)] px-4 text-sm font-semibold text-[var(--website-on-accent)] shadow-lg"
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
           Zalo

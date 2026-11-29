@@ -5,6 +5,10 @@ import {
   parseWebsiteConfig,
   videoEmbedUrl,
   websiteCompletion,
+  describeWebsiteVoucher,
+  findWebsiteVoucher,
+  websiteBackgroundPalette,
+  websiteOnAccentColor,
 } from "@/lib/website/config";
 import {
   applyWebsiteTemplate,
@@ -99,7 +103,12 @@ describe("website config", () => {
     ]);
     expect(config.pageBlocks.find(({ type }) => type === "blog")?.enabled).toBe(false);
     expect(config.pageBlocks).toHaveLength(DEFAULT_BLOCK_TYPES.length);
-    expect(config.theme).toEqual({ styleId: "mua-thu", accentOverride: "#123456" });
+    expect(config.theme).toEqual({
+      styleId: "mua-thu",
+      accentOverride: "#123456",
+      background: "auto",
+      menuLayout: "auto",
+    });
     expect(config.general.studioName).toBe("Existing studio");
   });
 
@@ -177,8 +186,8 @@ describe("website config", () => {
   it("reports done and missing states with a stable completion count", () => {
     const config = defaultWebsiteConfig();
     const initial = websiteCompletion(config);
-    expect(initial.total).toBe(14);
-    expect(initial.label).toBe("4/14");
+    expect(initial.total).toBe(16);
+    expect(initial.label).toBe("5/16");
     expect(initial.panels.contact.missing).toBe(true);
 
     config.general.studioName = "MeiYing Studio";
@@ -193,10 +202,11 @@ describe("website config", () => {
     config.faq.items = [{ question: "Khi nào?", answer: "Bất cứ lúc nào." }];
     config.blogPosts = [{ id: "post", title: "Chuẩn bị cho buổi chụp", content: "Chọn trang phục trước.", category: "", excerpt: "" }];
     config.seo.title = "MeiYing Studio";
+    config.general.customDomain = "anh.meiying.vn";
 
     const complete = websiteCompletion(config);
-    expect(complete.completed).toBe(14);
-    expect(complete.label).toBe("14/14");
+    expect(complete.completed).toBe(16);
+    expect(complete.label).toBe("16/16");
     expect(complete.panels.seo.done).toBe(true);
   });
 
@@ -244,5 +254,87 @@ describe("website config", () => {
         title: "Phim",
       },
     ]);
+  });
+});
+
+describe("website studio extras", () => {
+  it("defaults the new schedule, voucher, contact and theme fields for saved sites", () => {
+    const config = parseWebsiteConfig({ theme: { styleId: "tinh-te" }, contact: { phone: "0901234567" } });
+    expect(config.schedule).toEqual({ status: "open", busyDates: [] });
+    expect(config.vouchers).toEqual([]);
+    expect(config.contact.branches).toEqual([]);
+    expect(config.theme.background).toBe("auto");
+    expect(config.theme.menuLayout).toBe("auto");
+    expect(config.contact.phone).toBe("0901234567");
+  });
+
+  it("finds only active vouchers, ignoring case", () => {
+    const config = parseWebsiteConfig({
+      vouchers: [
+        { code: "muacuoi10", kind: "percent", value: 10 },
+        { code: "GIAM200K", kind: "amount", value: 200000, active: false },
+      ],
+    });
+    const voucher = findWebsiteVoucher(config, " MuaCuoi10 ");
+    expect(voucher?.code).toBe("MUACUOI10");
+    expect(describeWebsiteVoucher(voucher!)).toBe("Giảm 10%");
+    expect(findWebsiteVoucher(config, "GIAM200K")).toBeNull();
+    expect(findWebsiteVoucher(config, "")).toBeNull();
+  });
+
+  it("drops only invalid or duplicate vouchers", () => {
+    const config = parseWebsiteConfig({
+      vouchers: [
+        { code: "TET", kind: "percent", value: 5 },
+        { code: "X", kind: "percent", value: 5 },
+        { code: "tet", kind: "amount", value: 1000 },
+      ],
+    });
+    expect(config.vouchers.map((voucher) => [voucher.code, voucher.kind])).toEqual([
+      ["TET", "percent"],
+    ]);
+  });
+
+  it("drops an invalid custom domain without losing the rest of the config", () => {
+    const config = parseWebsiteConfig({
+      general: { studioName: "Studio A", customDomain: "not a domain" },
+    });
+    expect(config.general.customDomain).toBe("");
+    expect(config.general.studioName).toBe("Studio A");
+    expect(
+      parseWebsiteConfig({ general: { customDomain: "Anh.Studio.VN" } }).general.customDomain,
+    ).toBe("anh.studio.vn");
+  });
+
+  it("overrides the palette only when the chosen background differs from the style", () => {
+    const palette = { bg: "#fff", surface: "#fff", fg: "#000", muted: "#666", accent: "#f00" };
+    const theme = parseWebsiteConfig({}).theme;
+    expect(websiteBackgroundPalette(theme, palette, "light")).toBe(palette);
+    const dark = websiteBackgroundPalette({ ...theme, background: "dark" }, palette, "light");
+    expect(dark.bg).not.toBe("#fff");
+    expect(dark.accent).toBe("#f00");
+  });
+
+  it("picks readable button text once accent or background is overridden", () => {
+    const theme = parseWebsiteConfig({}).theme;
+    const style = { fg: "#222222", accent: "#b4603a" };
+    expect(websiteOnAccentColor(theme, style)).toBe("#222222");
+    expect(websiteOnAccentColor({ ...theme, accentOverride: "#0ea5e9" }, style)).toBe("#111111");
+    expect(websiteOnAccentColor({ ...theme, accentOverride: "#27272a" }, style)).toBe("#ffffff");
+  });
+
+  it("keeps schedule, vouchers and branches when applying a template", () => {
+    const current = parseWebsiteConfig({
+      schedule: { status: "limited", busyDates: ["2026-12-24"] },
+      vouchers: [{ code: "TET", kind: "percent", value: 5 }],
+      contact: { branches: [{ name: "Quận 1" }] },
+      theme: { background: "dark", menuLayout: "side" },
+    });
+    const next = applyWebsiteTemplate(current, "wedding-classic");
+    expect(next.schedule.busyDates).toEqual(["2026-12-24"]);
+    expect(next.vouchers[0].code).toBe("TET");
+    expect(next.contact.branches[0].name).toBe("Quận 1");
+    expect(next.theme.background).toBe("dark");
+    expect(next.theme.menuLayout).toBe("side");
   });
 });

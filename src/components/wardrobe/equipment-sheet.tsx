@@ -9,7 +9,11 @@ import {
   updateEquipmentAction,
 } from "@/lib/actions/wardrobe-actions";
 import { initialActionState } from "@/lib/actions/action-state";
-import { EQUIPMENT_CATEGORIES, EQUIPMENT_STATUSES } from "@/lib/wardrobe/constants";
+import { EQUIPMENT_STATUSES } from "@/lib/wardrobe/constants";
+import {
+  EQUIPMENT_CATEGORY_OPTIONS,
+  normalizeEquipmentCategory,
+} from "@/lib/equipment-rental-pricing";
 import type { EquipmentItem } from "@/lib/services/equipment-service";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -120,12 +124,15 @@ export function EquipmentSheet({
               <Select
                 id="equipment-category"
                 name="category"
-                defaultValue={values?.category ?? equipment?.category ?? "camera"}
+                defaultValue={
+                  values?.category ??
+                  (equipment ? normalizeEquipmentCategory(equipment.category) : "body")
+                }
                 className="mt-1.5"
               >
-                {EQUIPMENT_CATEGORIES.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
+                {EQUIPMENT_CATEGORY_OPTIONS.map((category) => (
+                  <option key={category.key} value={category.key}>
+                    {category.label}
                   </option>
                 ))}
               </Select>
@@ -173,6 +180,53 @@ export function EquipmentSheet({
                 className="mt-1.5"
               />
               <FieldError id="equipment-daily-rate-error" message={state.fieldErrors?.dailyRate} />
+            </div>
+            <div>
+              <Label htmlFor="equipment-deposit-required">Tiền cọc yêu cầu (đ)</Label>
+              <Input
+                id="equipment-deposit-required"
+                name="depositRequired"
+                type="number"
+                min={0}
+                step={1000}
+                inputMode="numeric"
+                defaultValue={
+                  values?.depositRequired ?? String(equipment?.depositRequired ?? 0)
+                }
+                className="mt-1.5"
+              />
+              <FieldError
+                id="equipment-deposit-required-error"
+                message={state.fieldErrors?.depositRequired}
+              />
+            </div>
+            <div>
+              <Label htmlFor="equipment-purchase-price">Giá mua (đ, để tính hoàn vốn)</Label>
+              <Input
+                id="equipment-purchase-price"
+                name="purchasePrice"
+                type="number"
+                min={0}
+                step={1000}
+                inputMode="numeric"
+                defaultValue={values?.purchasePrice ?? String(equipment?.purchasePrice ?? 0)}
+                className="mt-1.5"
+              />
+              <FieldError
+                id="equipment-purchase-price-error"
+                message={state.fieldErrors?.purchasePrice}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="equipment-accessories">Phụ kiện đi kèm</Label>
+              <Input
+                id="equipment-accessories"
+                name="accessories"
+                maxLength={500}
+                placeholder="Pin, sạc, thẻ nhớ, túi..."
+                defaultValue={values?.accessories ?? equipment?.accessories ?? ""}
+                className="mt-1.5"
+              />
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-notes">Ghi chú</Label>

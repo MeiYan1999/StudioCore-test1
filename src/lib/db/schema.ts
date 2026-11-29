@@ -861,6 +861,10 @@ export const equipment = sqliteTable(
     serialNumber: text("serial_number").notNull(),
     status: text("status").notNull().default("available"),
     dailyRate: integer("daily_rate").notNull().default(0),
+    // Nullable on purpose: drizzle-kit push truncates a table when adding NOT NULL DEFAULT 0.
+    depositRequired: integer("deposit_required").default(0),
+    purchasePrice: integer("purchase_price").default(0),
+    accessories: text("accessories"),
     notes: text("notes"),
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn(),
@@ -925,6 +929,8 @@ export const equipmentRentals = sqliteTable(
     rentalDays: integer("rental_days").notNull().default(1),
     totalAmount: integer("total_amount").notNull().default(0),
     deposit: integer("deposit").notNull().default(0),
+    // Nullable on purpose: drizzle-kit push truncates a table when adding NOT NULL DEFAULT 0.
+    discount: integer("discount").default(0),
     extraFee: integer("extra_fee").notNull().default(0),
     checkedOutAt: integer("checked_out_at", { mode: "timestamp_ms" }),
     returnedAt: integer("returned_at", { mode: "timestamp_ms" }),
@@ -946,6 +952,80 @@ export const equipmentRentals = sqliteTable(
       table.startAt,
     ),
   ],
+);
+
+export const equipmentBundles = sqliteTable(
+  "equipment_bundles",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    branchId: text("branch_id")
+      .notNull()
+      .references(() => branches.id),
+    name: text("name").notNull(),
+    itemsJson: text("items_json").notNull().default("[]"),
+    notes: text("notes"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [index("equipment_bundles_tenant_branch_idx").on(table.tenantId, table.branchId)],
+);
+
+export const equipmentMaintenance = sqliteTable(
+  "equipment_maintenance",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    branchId: text("branch_id")
+      .notNull()
+      .references(() => branches.id),
+    equipmentId: text("equipment_id")
+      .notNull()
+      .references(() => equipment.id),
+    rentalId: text("rental_id").references(() => equipmentRentals.id),
+    kind: text("kind").notNull(),
+    description: text("description").notNull(),
+    cost: integer("cost").notNull().default(0),
+    status: text("status").notNull().default("open"),
+    lockEquipment: integer("lock_equipment", { mode: "boolean" }).notNull().default(false),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    index("equipment_maintenance_equipment_idx").on(table.tenantId, table.equipmentId),
+    index("equipment_maintenance_status_idx").on(table.tenantId, table.status),
+  ],
+);
+
+export const equipmentRentalFiles = sqliteTable(
+  "equipment_rental_files",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    rentalId: text("rental_id")
+      .notNull()
+      .references(() => equipmentRentals.id),
+    kind: text("kind").notNull(),
+    storageKey: text("storage_key").notNull(),
+    uploadedBy: text("uploaded_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [index("equipment_rental_files_rental_idx").on(table.tenantId, table.rentalId)],
 );
 
 export const makeupJobs = sqliteTable(

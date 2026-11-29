@@ -29,6 +29,13 @@ export const websiteLeadSchema = z.object({
     .optional()
     .transform((value) => value || null),
   message: z.string().trim().max(2000).default(""),
+  voucherCode: z
+    .string()
+    .trim()
+    .max(24)
+    .nullable()
+    .optional()
+    .transform((value) => value || null),
 });
 
 export type WebsiteLeadInput = z.infer<typeof websiteLeadSchema>;

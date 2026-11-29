@@ -1,9 +1,10 @@
-import { and, asc, desc, eq, isNull, like, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, like, ne, or, sql } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
   appointments,
   branches,
   equipment,
+  equipmentMaintenance,
   equipmentRentalItems,
   equipmentRentals,
   equipmentUsages,
@@ -24,6 +25,9 @@ export type EquipmentItem = {
   serialNumber: string;
   status: string;
   dailyRate: number;
+  depositRequired: number;
+  purchasePrice: number;
+  accessories: string | null;
   notes: string | null;
 };
 
@@ -50,6 +54,9 @@ export type EquipmentInput = {
   serialNumber: string;
   status: string;
   dailyRate?: number;
+  depositRequired?: number;
+  purchasePrice?: number;
+  accessories?: string;
   notes: string;
 };
 
@@ -96,6 +103,9 @@ export function listEquipment(
       branchName: branches.name,
       name: equipment.name,
       category: equipment.category,
+      depositRequired: sql<number>`coalesce(${equipment.depositRequired}, 0)`,
+      purchasePrice: sql<number>`coalesce(${equipment.purchasePrice}, 0)`,
+      accessories: equipment.accessories,
       serialNumber: equipment.serialNumber,
       status: equipment.status,
       dailyRate: equipment.dailyRate,
@@ -160,6 +170,9 @@ export function getEquipmentDetail(
     branchName: row.branchName ?? "Không xác định",
     name: row.item.name,
     category: row.item.category,
+    depositRequired: row.item.depositRequired ?? 0,
+    purchasePrice: row.item.purchasePrice ?? 0,
+    accessories: row.item.accessories,
     serialNumber: row.item.serialNumber,
     status: row.item.status,
     dailyRate: row.item.dailyRate,
@@ -196,6 +209,9 @@ export function createEquipment(
       branchId: input.branchId,
       name: input.name.trim(),
       category: input.category,
+      depositRequired: input.depositRequired ?? 0,
+      purchasePrice: input.purchasePrice ?? 0,
+      accessories: input.accessories?.trim() || null,
       serialNumber,
       status: input.status,
       dailyRate: input.dailyRate ?? 0,
@@ -268,6 +284,25 @@ export function updateEquipment(
       ),
     )
     .get();
+  if (input.status !== "maintenance" && input.status !== "retired") {
+    const lockingTicket = db
+      .select({ id: equipmentMaintenance.id })
+      .from(equipmentMaintenance)
+      .where(
+        and(
+          eq(equipmentMaintenance.tenantId, actor.tenantId),
+          eq(equipmentMaintenance.equipmentId, equipmentId),
+          eq(equipmentMaintenance.status, "open"),
+          eq(equipmentMaintenance.lockEquipment, true),
+        ),
+      )
+      .get();
+    if (lockingTicket) {
+      throw new ValidationError(
+        "Thiết bị đang bị khóa bởi phiếu bảo trì. Hoàn tất phiếu bảo trì trước khi đổi trạng thái.",
+      );
+    }
+  }
   if (
     (openUsage || openRental) &&
     (input.status !== "in_use" || input.branchId !== existing.branchId)
@@ -282,6 +317,9 @@ export function updateEquipment(
       branchId: input.branchId,
       name: input.name.trim(),
       category: input.category,
+      depositRequired: input.depositRequired ?? 0,
+      purchasePrice: input.purchasePrice ?? 0,
+      accessories: input.accessories?.trim() || null,
       serialNumber,
       status: input.status,
       ...(input.dailyRate === undefined ? {} : { dailyRate: input.dailyRate }),

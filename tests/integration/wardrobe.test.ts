@@ -139,7 +139,7 @@ describe("thiết bị", () => {
     const id = createEquipment(db, owner, {
       branchId: "branch-demo-q1",
       name: "Máy test",
-      category: "camera",
+      category: "body",
       serialNumber: "TEST-CAM-001",
       status: "available",
       notes: "Thiết bị test.",
@@ -151,7 +151,7 @@ describe("thiết bị", () => {
     updateEquipment(db, owner, id, {
       branchId: "branch-demo-q1",
       name: "Máy test cập nhật",
-      category: "camera",
+      category: "body",
       serialNumber: "TEST-CAM-001",
       status: "maintenance",
       notes: "",
@@ -162,7 +162,7 @@ describe("thiết bị", () => {
       createEquipment(db, owner, {
         branchId: "branch-demo-q1",
         name: "Máy trùng",
-        category: "camera",
+        category: "body",
         serialNumber: "TEST-CAM-001",
         status: "available",
         notes: "",

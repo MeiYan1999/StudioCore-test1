@@ -4,7 +4,14 @@ import { WebsiteContactCta } from "@/components/website/website-contact-cta";
 import { WebsiteLeadForm } from "@/components/website/website-lead-form";
 import { WebsitePackageInquiryLink } from "@/components/website/website-package-inquiry-link";
 import type { WebsitePublicData } from "@/lib/services/website-service";
-import { isPublishableWebsitePost, type WebsiteConfig } from "@/lib/website/config";
+import {
+  WEBSITE_SCHEDULE_STATUS_LABELS,
+  describeWebsiteVoucher,
+  isPublishableWebsitePost,
+  websiteBackgroundPalette,
+  websiteOnAccentColor,
+  type WebsiteConfig,
+} from "@/lib/website/config";
 import { safeBlockHref, type PageBlock } from "@/lib/website/page-blocks";
 import { websiteFontFamily, websiteFontVariables } from "@/lib/website/fonts";
 import { getWebsiteStyle } from "@/lib/website/styles";
@@ -53,7 +60,9 @@ function placeholderGradient(index: number): string {
 }
 
 function hasContactDetails(contact: WebsiteConfig["contact"]): boolean {
-  return Object.values(contact).some((value) => value.trim().length > 0);
+  return Object.values(contact).some((value) =>
+    typeof value === "string" ? value.trim().length > 0 : value.length > 0,
+  );
 }
 
 function WebsiteImage({
@@ -162,7 +171,7 @@ function websiteContent(
           </p>
           <a
             href="#dat-lich"
-            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-fg)] shadow-lg transition hover:opacity-90 ${style.buttonRadius}`}
+            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-on-accent)] shadow-lg transition hover:opacity-90 ${style.buttonRadius}`}
           >
             Đặt lịch tư vấn
           </a>
@@ -486,6 +495,20 @@ function websiteContent(
                 Vui lòng liên hệ studio để được tư vấn dịch vụ.
               </p>
             )}
+            {config.vouchers.some((voucher) => voucher.active) ? (
+              <div className="mt-8 flex flex-wrap justify-center gap-2">
+                {config.vouchers
+                  .filter((voucher) => voucher.active)
+                  .map((voucher) => (
+                    <span
+                      key={voucher.code}
+                      className="rounded-full border border-dashed border-[var(--website-accent)] px-4 py-2 text-xs font-semibold text-[var(--website-accent)]"
+                    >
+                      {voucher.code} · {describeWebsiteVoucher(voucher)}
+                    </span>
+                  ))}
+              </div>
+            ) : null}
           </div>
         </section>
       );
@@ -499,6 +522,11 @@ function websiteContent(
               title="Chọn ngày bạn muốn giữ lịch"
               subtitle="Lịch được cập nhật theo tình trạng nhận chụp của studio."
             />
+            <p className="mb-6 text-center">
+              <span className="inline-flex rounded-full border border-[var(--website-border)] px-3 py-1 text-xs font-semibold text-[var(--website-accent)]">
+                {WEBSITE_SCHEDULE_STATUS_LABELS[config.schedule.status]}
+              </span>
+            </p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-10">
               {data.availability.map((day) => (
                 <div
@@ -667,6 +695,61 @@ function websiteContent(
                       </a>
                     </p>
                   ) : null}
+                  {config.contact.email ? (
+                    <p>
+                      <a
+                        className="font-semibold text-[var(--website-accent)] hover:underline"
+                        href={`mailto:${config.contact.email}`}
+                      >
+                        {config.contact.email}
+                      </a>
+                    </p>
+                  ) : null}
+                  <p className="flex flex-wrap gap-x-4 gap-y-1">
+                    {(
+                      [
+                        ["Instagram", config.contact.instagram],
+                        ["TikTok", config.contact.tiktok],
+                        ["YouTube", config.contact.youtube],
+                        ["Messenger", config.contact.messenger],
+                      ] as const
+                    ).map(([label, value]) =>
+                      safeHttpUrl(value) ? (
+                        <a
+                          key={label}
+                          className="font-semibold text-[var(--website-accent)] hover:underline"
+                          href={safeHttpUrl(value) ?? undefined}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {label}
+                        </a>
+                      ) : null,
+                    )}
+                  </p>
+                  {config.contact.branches
+                    .filter((branch) => branch.name || branch.address || safeHttpUrl(branch.mapUrl))
+                    .map((branch, index) => (
+                      <p key={index}>
+                        <span className="font-semibold text-[var(--website-fg)]">
+                          {branch.name || `Chi nhánh ${index + 1}`}
+                        </span>
+                        {branch.address ? ` · ${branch.address}` : ""}
+                        {safeHttpUrl(branch.mapUrl) ? (
+                          <>
+                            {" · "}
+                            <a
+                              className="text-[var(--website-accent)] hover:underline"
+                              href={safeHttpUrl(branch.mapUrl) ?? undefined}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Bản đồ
+                            </a>
+                          </>
+                        ) : null}
+                      </p>
+                    ))}
                 </div>
               </div>
             ) : null}
@@ -767,18 +850,24 @@ export function WebsiteRenderer({
   preview?: boolean;
 }) {
   const style = getWebsiteStyle(config.theme.styleId);
-  const leftMenu = style.defaultMenu === "left";
+  const leftMenu =
+    config.theme.menuLayout === "auto"
+      ? style.defaultMenu === "left"
+      : config.theme.menuLayout === "side";
+  const palette = websiteBackgroundPalette(config.theme, style.palette, style.defaultMode);
+  const logoUrl = safeImageUrl(config.general.logoUrl);
   const phone = normalizeVietnamesePhone(config.contact.phone);
   const zalo = contactUrl(config.contact.zalo);
   const contactPhone = phone ? `tel:${phone}` : null;
   const accentStyle = {
-    "--website-bg": style.palette.bg,
-    "--website-surface": style.palette.surface,
-    "--website-fg": style.palette.fg,
-    "--website-muted": style.palette.muted,
-    "--website-border": `color-mix(in srgb, ${style.palette.muted} 30%, ${style.palette.bg})`,
+    "--website-bg": palette.bg,
+    "--website-surface": palette.surface,
+    "--website-fg": palette.fg,
+    "--website-muted": palette.muted,
+    "--website-border": `color-mix(in srgb, ${palette.muted} 30%, ${palette.bg})`,
     "--website-image-fg": "white",
     "--website-accent": config.theme.accentOverride ?? style.palette.accent,
+    "--website-on-accent": websiteOnAccentColor(config.theme, style.palette),
     "--website-font-heading": websiteFontFamily(style.headingStyle === "editorial" ? style.fontPair.heading : "Be Vietnam Pro"),
     "--website-font-body": websiteFontFamily(style.fontPair.body),
   } as CSSProperties;
@@ -816,7 +905,7 @@ export function WebsiteRenderer({
       style={{ ...accentStyle, fontFamily: "var(--website-font-body)" }}
     >
       {config.general.announcement.enabled && config.general.announcement.text ? (
-        <div className="bg-[var(--website-accent)] px-4 py-2 text-center text-xs font-medium text-[var(--website-fg)] sm:text-sm">
+        <div className="bg-[var(--website-accent)] px-4 py-2 text-center text-xs font-medium text-[var(--website-on-accent)] sm:text-sm">
           {config.general.announcement.text}
         </div>
       ) : null}
@@ -830,7 +919,16 @@ export function WebsiteRenderer({
             className="truncate text-base font-semibold sm:text-lg"
             style={{ fontFamily: "var(--website-font-heading)" }}
           >
-            {config.general.studioName || studioName}
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt={config.general.studioName || studioName}
+                className="h-9 w-auto max-w-[10rem] object-contain"
+              />
+            ) : (
+              config.general.studioName || studioName
+            )}
           </a>
           <nav
             className={`hidden items-center gap-5 text-xs font-medium text-[var(--website-muted)] md:flex ${leftMenu ? "lg:flex-col lg:items-start" : ""}`}

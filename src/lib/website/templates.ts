@@ -58,6 +58,8 @@ function createTemplate(input: TemplateInput): WebsiteTemplate {
       city: "",
       announcement: { enabled: false, text: "" },
       floatingContact: true,
+      logoUrl: "",
+      customDomain: "",
     },
     blockCount: pageBlocks.length,
   };
@@ -768,6 +770,8 @@ export function applyWebsiteTemplate(
       city: current.general.city,
       announcement: { ...current.general.announcement },
       floatingContact: current.general.floatingContact,
+      logoUrl: current.general.logoUrl,
+      customDomain: current.general.customDomain,
     },
     hero: { ...template.hero },
     about: { ...template.about },
@@ -781,10 +785,16 @@ export function applyWebsiteTemplate(
       })),
     },
     reviews: { items: template.reviews.items.map((item) => ({ ...item })) },
-    contact: { ...current.contact },
+    contact: { ...current.contact, branches: current.contact.branches.map((item) => ({ ...item })) },
+    schedule: { ...current.schedule, busyDates: [...current.schedule.busyDates] },
+    vouchers: current.vouchers.map((item) => ({ ...item })),
     faq: { items: template.faq.items.map((item) => ({ ...item })) },
     blogPosts: [...current.blogPosts],
     seo: { ...template.seo },
-    theme: { styleId: template.styleId },
+    theme: {
+      styleId: template.styleId,
+      background: current.theme.background,
+      menuLayout: current.theme.menuLayout,
+    },
   };
 }

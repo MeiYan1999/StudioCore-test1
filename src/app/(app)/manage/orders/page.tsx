@@ -77,7 +77,7 @@ export default async function OrdersPage({
   const defaultBranchId = actor.activeBranchId ?? actor.branches[0]?.id ?? "";
 
   const services = listServices(getDb(), actor);
-  const rooms = listRooms(getDb(), actor);
+  const rooms = hasPermission(actor.permissions, "lichchup.xem") ? listRooms(getDb(), actor) : [];
   const tenantSettings = getTenantSettings(getDb(), actor.tenantId);
   const studioBankConfig = {
     bankBin: tenantSettings["payment.bankBin"] || "970422",

@@ -229,6 +229,9 @@ export async function createEquipmentAction(
     "serialNumber",
     "status",
     "dailyRate",
+    "depositRequired",
+    "purchasePrice",
+    "accessories",
     "notes",
   ]);
   const parsed = equipmentSchema.safeParse(values);
@@ -268,6 +271,9 @@ export async function updateEquipmentAction(
     "serialNumber",
     "status",
     "dailyRate",
+    "depositRequired",
+    "purchasePrice",
+    "accessories",
     "notes",
   ]);
   const parsed = equipmentSchema.safeParse(values);
