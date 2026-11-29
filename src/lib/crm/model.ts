@@ -57,7 +57,6 @@ export type ProductionPatch = z.infer<typeof productionPatchSchema>;
 export type ProductionSection = keyof ProductionPatch;
 export type Questionnaire = ProductionPatch & {
   salesCommission?: ProductionPatch["salesCommission"] & { amount?: number };
-  clientNotes?: string;
   [key: string]: unknown;
 };
 

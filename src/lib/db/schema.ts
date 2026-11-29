@@ -511,6 +511,7 @@ export const orders = sqliteTable(
     paid: integer("paid").notNull().default(0),
     remaining: integer("remaining").notNull().default(0),
     notes: text("notes"),
+    portalClientNotes: text("portal_client_notes"),
     cancelReason: text("cancel_reason"),
     contractConfirmedAt: integer("contract_confirmed_at", { mode: "timestamp_ms" }),
     contractConfirmedBy: text("contract_confirmed_by").references(() => staff.id),
@@ -586,6 +587,7 @@ export const smartProposals = sqliteTable(
   },
   (table) => [
     uniqueIndex("smart_proposals_token_unique").on(table.token),
+    uniqueIndex("smart_proposals_order_unique").on(table.orderId),
     index("smart_proposals_tenant_branch_idx").on(table.tenantId, table.branchId, table.createdAt),
   ],
 );

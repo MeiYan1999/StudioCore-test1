@@ -31,6 +31,7 @@ function listBookings(db: AppDb, actor: ActorContext, bookingId?: string) {
     portalEncrypted: appointments.questionnaireTokenEncrypted,
     orderId: orders.id,
     orderCode: orders.code,
+    clientNotes: orders.portalClientNotes,
     price: orders.total,
     customerName: customers.name,
   }).from(appointments)

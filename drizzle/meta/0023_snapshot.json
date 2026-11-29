@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c8005e7b-a467-4a08-a75f-eaf44baec06e",
+  "id": "a5b93029-c03f-42c1-8a1c-35b992742dd7",
   "prevId": "413ce81f-2610-4399-a3f3-04ae8f655a0c",
   "tables": {
     "activity_logs": {
@@ -7284,6 +7284,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "portal_client_notes": {
+          "name": "portal_client_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "cancel_reason": {
           "name": "cancel_reason",
           "type": "text",
@@ -10507,6 +10514,13 @@
           "name": "smart_proposals_token_unique",
           "columns": [
             "token"
+          ],
+          "isUnique": true
+        },
+        "smart_proposals_order_unique": {
+          "name": "smart_proposals_order_unique",
+          "columns": [
+            "order_id"
           ],
           "isUnique": true
         },

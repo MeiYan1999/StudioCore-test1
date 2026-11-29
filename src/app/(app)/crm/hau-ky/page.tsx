@@ -121,9 +121,9 @@ export default async function ProductionPage({ searchParams }: {
                 <SectionFields tab={tab} questionnaire={questionnaire} price={booking.price} />
               </fieldset>
             </CrmActionForm>
-            {questionnaire.clientNotes && <div className="rounded-lg bg-surface-muted p-3 text-sm">
+            {booking.clientNotes && <div className="rounded-lg bg-surface-muted p-3 text-sm">
               <h3 className="font-medium">Yêu cầu chụp từ khách</h3>
-              <p className="mt-1 whitespace-pre-wrap break-words">{questionnaire.clientNotes}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words">{booking.clientNotes}</p>
             </div>}
             {(href || canPublish) && <div className="flex flex-wrap items-start gap-2 border-t border-border pt-3">
               {href && <>

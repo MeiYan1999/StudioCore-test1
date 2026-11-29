@@ -29,8 +29,10 @@ CREATE TABLE `smart_proposals` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `smart_proposals_token_unique` ON `smart_proposals` (`token`);--> statement-breakpoint
+CREATE UNIQUE INDEX `smart_proposals_order_unique` ON `smart_proposals` (`order_id`);--> statement-breakpoint
 CREATE INDEX `smart_proposals_tenant_branch_idx` ON `smart_proposals` (`tenant_id`,`branch_id`,`created_at`);--> statement-breakpoint
 ALTER TABLE `appointments` ADD `questionnaire` text;--> statement-breakpoint
 ALTER TABLE `appointments` ADD `questionnaire_token` text;--> statement-breakpoint
 ALTER TABLE `appointments` ADD `questionnaire_token_encrypted` text;--> statement-breakpoint
-CREATE UNIQUE INDEX `appointments_questionnaire_token_unique` ON `appointments` (`questionnaire_token`);
+CREATE UNIQUE INDEX `appointments_questionnaire_token_unique` ON `appointments` (`questionnaire_token`);--> statement-breakpoint
+ALTER TABLE `orders` ADD `portal_client_notes` text;

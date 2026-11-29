@@ -7,7 +7,7 @@ import type { AppDb } from "@/lib/db/client";
 import { albums, appointments, customers, notifications, orderItems, orders, payments, smartProposals, tenants } from "@/lib/db/schema";
 import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { NAPAS_BANKS } from "@/lib/finance/vietqr";
-import { updateAppointment } from "@/lib/services/appointment-service";
+import { cancelAppointment, createAppointment, updateAppointment } from "@/lib/services/appointment-service";
 import { buildPortalPayment, getCustomerPortal, savePortalClientNotes } from "@/lib/services/customer-portal-service";
 import { listProductionBookings, setBookingPortal, updateProduction } from "@/lib/services/production-service";
 import { acceptProposal, createProposal, findPublicProposal, listProposals, revokeProposal } from "@/lib/services/proposal-service";
@@ -107,6 +107,21 @@ describe("Báo giá và cổng khách", () => {
     acceptProposal(db, token, accepted);
     expect(getCustomerPortal(db, token)).toMatchObject({ sessions: [], eventDate: quote.eventDate });
   });
+
+  it("keeps customer instructions on the order when a shoot is replaced", async () => {
+    const { token } = shareProposal({ ...quote, clientPhone: "0987100247" });
+    const orderId = acceptProposal(db, token, accepted);
+    const session = db.select().from(appointments).where(eq(appointments.orderId, orderId)).get()!;
+    savePortalClientNotes(db, token, "Ảnh gia đình trước");
+    cancelAppointment(db, owner, session.id, "Đổi ngày chụp");
+    expect(getCustomerPortal(db, token)).toMatchObject({ clientNotes: "Ảnh gia đình trước", sessions: [] });
+    const { appointmentId } = await createAppointment(db, owner, {
+      branchId: quote.branchId, orderId, roomId: null, photographerId: null, editorId: null, makeupId: null,
+      notes: "", idempotencyKey: "replacement-crm", startAt: "2030-09-03T02:00:00Z", endAt: "2030-09-03T04:00:00Z",
+    });
+    expect(listProductionBookings(db, owner, appointmentId)[0].clientNotes).toBe("Ảnh gia đình trước");
+    expect(getCustomerPortal(db, token)).toMatchObject({ clientNotes: "Ảnh gia đình trước", sessions: [{ startAt: new Date("2030-09-03T02:00:00Z") }] });
+  });
 });
 
 describe("Hậu kỳ theo lịch chụp", () => {
@@ -156,8 +171,9 @@ describe("Hậu kỳ theo lịch chụp", () => {
       salesCommission: { repName: "Internal Sales", paid: false },
     });
     const [saved] = listProductionBookings(db, owner, id);
+    expect(saved.clientNotes).toBe("Chụp với gia đình.");
     expect(saved.questionnaire).toMatchObject({
-      clientNotes: "Chụp với gia đình.", printLab: { status: "printing", items: "Photobook", dueAt: "2030-01-21" },
+      printLab: { status: "printing", items: "Photobook", dueAt: "2030-01-21" },
       rawStorage: { backedUpSecondCopy: true },
       salesCommission: { ratePercent: 5, amount: Math.round(saved.price * .05) },
     });

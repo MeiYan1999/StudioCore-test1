@@ -24,6 +24,7 @@ function resolvePortal(db: AppDb, token: string) {
     id: orders.id, tenantId: orders.tenantId, branchId: orders.branchId, customerId: orders.customerId,
     orderCode: orders.code, orderStatus: orders.status, location: orders.location,
     total: orders.total, paid: orders.paid, remaining: orders.remaining,
+    clientNotes: orders.portalClientNotes,
     studioName: tenants.name, planExpiresAt: tenants.planExpiresAt, clientName: customers.name,
   }).from(orders)
     .innerJoin(tenants, and(eq(tenants.id, orders.tenantId), eq(tenants.status, "active")))
@@ -102,8 +103,8 @@ export function getCustomerPortal(db: AppDb, token: string) {
         dressCodes: questionnaire.bridalFitting.dressCodes,
       } : null,
     })),
-    clientNotes: sessions[0]?.questionnaire?.clientNotes ?? "",
-    canSaveClientNotes: sessions.length > 0 && !isPlanLapsed(row.planExpiresAt),
+    clientNotes: row.clientNotes ?? "",
+    canSaveClientNotes: !isPlanLapsed(row.planExpiresAt),
     galleries, items, depositDue,
     payment: buildPortalPayment(db, row.tenantId, depositDue || row.remaining, `${depositDue ? "COC" : "TT"} ${row.orderCode}`),
   };
@@ -114,11 +115,9 @@ export function savePortalClientNotes(db: AppDb, token: string, rawNotes: unknow
   if (!notes.success) throw new ValidationError("Ghi chú không được vượt quá 3.000 ký tự.");
   db.transaction((tx) => {
     const result = resolvePortal(tx as unknown as AppDb, token);
-    const booking = result?.sessions[0];
-    if (!result || !booking) throw new NotFoundError("Không tìm thấy lịch chụp để gửi yêu cầu.");
+    if (!result) throw new NotFoundError("Không tìm thấy đơn hàng để gửi yêu cầu.");
     if (isPlanLapsed(result.row.planExpiresAt)) throw new AuthorizationError("Cổng khách hàng đang ở chế độ chỉ xem.");
-    tx.update(appointments).set({
-      questionnaire: { ...booking.questionnaire, clientNotes: notes.data }, updatedAt: new Date(),
-    }).where(and(eq(appointments.id, booking.id), eq(appointments.tenantId, result.row.tenantId))).run();
+    tx.update(orders).set({ portalClientNotes: notes.data, updatedAt: new Date() })
+      .where(and(eq(orders.id, result.row.id), eq(orders.tenantId, result.row.tenantId))).run();
   }, { behavior: "immediate" });
 }
