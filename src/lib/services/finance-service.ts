@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { normalizeIdempotencyKey } from "../finance/idempotency";
-import { and, asc, count, desc, eq, gte, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
   branches,
@@ -241,6 +241,7 @@ export function getFinanceSummary(
     .where(
       and(
         ...scoped.conditions,
+        ne(transactions.method, "accrual"),
         gte(transactions.occurredAt, range.start),
         lte(transactions.occurredAt, range.end),
       ),
@@ -485,6 +486,7 @@ export function listBudgets(
     const spentConditions: SQL[] = [
       eq(transactions.tenantId, actor.tenantId),
       eq(transactions.type, "expense"),
+      ne(transactions.method, "accrual"),
       eq(transactions.category, row.category),
       gte(transactions.occurredAt, rangeStart),
       lte(transactions.occurredAt, rangeEnd),

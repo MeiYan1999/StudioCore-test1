@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { AppDb } from "../db/client";
 import {
@@ -127,6 +127,7 @@ export function getRevenueReport(
   const range = reportRange(filters);
   const txConditions: SQL[] = [
     eq(transactions.tenantId, actor.tenantId),
+    ne(transactions.method, "accrual"),
     gte(transactions.occurredAt, range.start),
     lte(transactions.occurredAt, range.end),
     ...branchConditions(actor, transactions.branchId, filters.branchId),
@@ -235,6 +236,7 @@ export function getRevenueReport(
   const monthlyMap = new Map<string, { income: number; expense: number }>();
   const monthlyConditions: SQL[] = [
     eq(transactions.tenantId, actor.tenantId),
+    ne(transactions.method, "accrual"),
     gte(transactions.occurredAt, new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)),
     ...branchConditions(actor, transactions.branchId, filters.branchId),
   ];

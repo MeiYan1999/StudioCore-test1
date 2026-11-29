@@ -16,6 +16,7 @@ import {
   updateAppointment,
 } from "@/lib/services/appointment-service";
 import { listUnreturnedRentalItems } from "@/lib/services/wardrobe-service";
+import { createExpense, getFinanceSummary } from "@/lib/services/finance-service";
 import { createTestDb } from "../helpers/test-db";
 
 let db: AppDb;
@@ -87,6 +88,8 @@ describe("booking và chống trùng lịch", () => {
       crewWages: { photographer: 350_000 },
       idempotencyKey: crypto.randomUUID(),
     };
+    const filters = { branchId: input.branchId, from: "2026-11-30", to: "2026-11-30" };
+    const cashBefore = getFinanceSummary(db, owner, filters);
     const { appointmentId } = await createAppointment(db, owner, input);
     expect(await createAppointment(db, owner, input)).toEqual({ appointmentId, created: false });
     const ledger = () => db.select().from(transactions).where(and(
@@ -107,6 +110,17 @@ describe("booking và chống trùng lịch", () => {
     });
     expect(ledger()).toMatchObject([{ id: transactionId, amount: 450_000, occurredAt: new Date(startAt) }]);
     expect(expense()?.amount).toBe(450_000);
+    expect(getFinanceSummary(db, owner, filters)).toEqual(cashBefore);
+    createExpense(db, owner, {
+      branchId: input.branchId,
+      category: "salary",
+      amount: 450_000,
+      vendor: "",
+      description: "Thanh toán tiền công",
+      occurredAt: "2026-11-30T16:00",
+      method: "cash",
+    });
+    expect(getFinanceSummary(db, owner, filters).expense - cashBefore.expense).toBe(450_000);
 
     cancelAppointment(db, owner, appointmentId, "Hủy kiểm thử");
     expect(ledger()).toEqual([]);
