@@ -119,6 +119,25 @@ describe("website service", () => {
 
   it("finds an album cover even when its photos fall beyond the 12 highlights", () => {
     const db = createTestDb();
+    const sourceAlbum = db
+      .select({ branchId: albums.branchId, createdBy: albums.createdBy })
+      .from(albums)
+      .where(eq(albums.tenantId, DEMO_TENANT.id))
+      .get();
+    expect(sourceAlbum).toBeDefined();
+    if (!sourceAlbum) return;
+
+    db.insert(albums)
+      .values({
+        id: "website-later-test-album",
+        tenantId: DEMO_TENANT.id,
+        branchId: sourceAlbum.branchId,
+        title: "Website test later album",
+        token: "website-later-test-token",
+        tokenEncrypted: "website-later-test-token",
+        createdBy: sourceAlbum.createdBy,
+      })
+      .run();
     const selectedAlbums = db
       .select({ id: albums.id })
       .from(albums)
