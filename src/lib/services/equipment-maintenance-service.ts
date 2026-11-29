@@ -290,7 +290,10 @@ export function getMaintenanceOverview(db: AppDb, actor: ActorContext): Maintena
     openCount: ticketRows.filter((ticket) => ticket.status === "open").length,
     totalCost: ticketRows.reduce((sum, ticket) => sum + ticket.cost, 0),
     totalRevenue: roi.reduce((sum, row) => sum + row.revenue, 0),
-    tickets: ticketRows.slice(0, 200).map((ticket) => ({
+    tickets: [
+      ...ticketRows.filter((ticket) => ticket.status === "open"),
+      ...ticketRows.filter((ticket) => ticket.status !== "open").slice(0, 200),
+    ].map((ticket) => ({
       id: ticket.id,
       equipmentId: ticket.equipmentId,
       equipmentName: byId.get(ticket.equipmentId)?.name ?? "",
