@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
 import { EquipmentSheet } from "@/components/wardrobe/equipment-sheet";
+import { equipmentCategoryLabel } from "@/lib/equipment-rental-pricing";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -64,7 +65,7 @@ export default async function EquipmentPage({
     {
       key: "category",
       header: "Danh mục",
-      cell: (row) => <Badge tone="neutral">{row.category}</Badge>,
+      cell: (row) => <Badge tone="neutral">{equipmentCategoryLabel(row.category)}</Badge>,
     },
     {
       key: "branch",

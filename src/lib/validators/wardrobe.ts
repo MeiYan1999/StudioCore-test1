@@ -1,3 +1,4 @@
+import { EQUIPMENT_CATEGORY_KEYS } from "../equipment-rental-pricing";
 import { z } from "zod";
 
 export const wardrobeItemSchema = z.object({
@@ -40,7 +41,7 @@ export const rentalReturnSchema = z.object({
 export const equipmentSchema = z.object({
   branchId: z.string().min(1, "Chọn chi nhánh."),
   name: z.string().trim().min(2, "Tên thiết bị phải có ít nhất 2 ký tự.").max(150),
-  category: z.enum(["camera", "lens", "light", "accessory", "other"]),
+  category: z.enum(EQUIPMENT_CATEGORY_KEYS),
   serialNumber: z.string().trim().min(2, "Nhập serial.").max(80),
   status: z.enum(["available", "in_use", "maintenance", "retired"]),
   dailyRate: z.coerce
@@ -49,6 +50,19 @@ export const equipmentSchema = z.object({
     .min(0, "Giá thuê không được âm.")
     .max(1_000_000_000)
     .default(0),
+  depositRequired: z.coerce
+    .number()
+    .int("Tiền cọc phải là số nguyên.")
+    .min(0, "Tiền cọc không được âm.")
+    .max(10_000_000_000)
+    .default(0),
+  purchasePrice: z.coerce
+    .number()
+    .int("Giá mua phải là số nguyên.")
+    .min(0, "Giá mua không được âm.")
+    .max(100_000_000_000)
+    .default(0),
+  accessories: z.string().max(500).optional().or(z.literal("")),
   notes: z.string().max(1000).optional().or(z.literal("")),
 });
 

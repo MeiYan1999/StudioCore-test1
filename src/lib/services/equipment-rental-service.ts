@@ -4,6 +4,7 @@ import {
   branches,
   customers,
   equipment,
+  equipmentBundles,
   equipmentRentalItems,
   equipmentRentals,
 } from "../db/schema";
@@ -17,6 +18,12 @@ import {
 import { NotFoundError, ValidationError } from "../errors";
 import { writeAudit } from "../audit";
 import { customerScopeConditions } from "./customer-service";
+import {
+  multiDayDiscount,
+  rentalRiskLevel,
+  type RentalRiskCounts,
+  type RentalRiskLevel,
+} from "../equipment-rental-pricing";
 
 export const EQUIPMENT_RENTAL_STATUSES = [
   { value: "reserved", label: "Đã đặt" },
@@ -54,6 +61,7 @@ export type EquipmentRentalView = {
   status: string;
   rentalDays: number;
   totalAmount: number;
+  discount: number;
   deposit: number;
   extraFee: number;
   checkedOutAt: Date | null;
@@ -229,8 +237,10 @@ export function createEquipmentRental(
         );
       }
 
-      const totalAmount =
+      const baseAmount =
         items.reduce((sum, item) => sum + item.dailyRate, 0) * rentalDays;
+      const discount = multiDayDiscount(baseAmount, rentalDays).amount;
+      const totalAmount = baseAmount - discount;
 
       tx.insert(equipmentRentals)
         .values({
@@ -246,6 +256,7 @@ export function createEquipmentRental(
           status: "reserved",
           rentalDays,
           totalAmount,
+          discount,
           deposit: input.deposit,
           notes: input.notes?.trim() || null,
           createdBy: actor.staffId,
@@ -556,6 +567,7 @@ export function listEquipmentRentals(
     status: rental.status,
     rentalDays: rental.rentalDays,
     totalAmount: rental.totalAmount,
+    discount: rental.discount,
     deposit: rental.deposit,
     extraFee: rental.extraFee,
     checkedOutAt: rental.checkedOutAt,
@@ -595,4 +607,216 @@ export function listRentalCustomerOptions(
     .orderBy(asc(customers.name))
     .limit(500)
     .all();
+}
+
+export type RentalRisk = RentalRiskCounts & { level: RentalRiskLevel };
+
+function phoneDigits(phone: string): string {
+  return phone.replace(/\D/g, "");
+}
+
+/**
+ * Rental history of a phone number across the whole studio. Only counts are
+ * returned, so staff of one branch learn nothing about another branch's orders.
+ */
+export function checkRentalRisk(
+  db: AppDb,
+  actor: ActorContext,
+  phone: string,
+  now: Date = new Date(),
+): RentalRisk {
+  assertPermission(actor, "schedule.view");
+  const digits = phoneDigits(phone);
+  const counts: RentalRiskCounts = {
+    totalOrders: 0,
+    cancelled: 0,
+    lateReturns: 0,
+    damaged: 0,
+    overdueNow: 0,
+  };
+  if (digits.length < 8) return { ...counts, level: rentalRiskLevel(counts) };
+
+  const rows = db
+    .select({
+      id: equipmentRentals.id,
+      phone: equipmentRentals.customerPhone,
+      status: equipmentRentals.status,
+      endAt: equipmentRentals.endAt,
+      returnedAt: equipmentRentals.returnedAt,
+    })
+    .from(equipmentRentals)
+    .where(
+      and(
+        eq(equipmentRentals.tenantId, actor.tenantId),
+        like(equipmentRentals.customerPhone, `%${digits.slice(-4)}%`),
+      ),
+    )
+    .all()
+    .filter((row) => row.phone && phoneDigits(row.phone) === digits);
+  if (rows.length === 0) return { ...counts, level: rentalRiskLevel(counts) };
+
+  const damagedRentalIds = new Set(
+    db
+      .select({ rentalId: equipmentRentalItems.rentalId })
+      .from(equipmentRentalItems)
+      .where(
+        and(
+          eq(equipmentRentalItems.tenantId, actor.tenantId),
+          eq(equipmentRentalItems.conditionIn, "damaged"),
+          inArray(
+            equipmentRentalItems.rentalId,
+            rows.map((row) => row.id),
+          ),
+        ),
+      )
+      .all()
+      .map((row) => row.rentalId),
+  );
+  for (const row of rows) {
+    counts.totalOrders += 1;
+    if (row.status === "cancelled") counts.cancelled += 1;
+    if (row.status === "returned" && row.returnedAt && row.returnedAt > row.endAt) {
+      counts.lateReturns += 1;
+    }
+    if (row.status === "checked_out" && row.endAt < now) counts.overdueNow += 1;
+    if (damagedRentalIds.has(row.id)) counts.damaged += 1;
+  }
+  return { ...counts, level: rentalRiskLevel(counts) };
+}
+
+export type EquipmentBundleView = {
+  id: string;
+  branchId: string;
+  name: string;
+  notes: string | null;
+  equipmentIds: string[];
+  itemNames: string[];
+  dailyRate: number;
+};
+
+function bundleScopeConditions(actor: ActorContext) {
+  const scope = getBranchScope(actor);
+  const conditions = [eq(equipmentBundles.tenantId, actor.tenantId)];
+  if (scope.mode === "branch") conditions.push(eq(equipmentBundles.branchId, scope.branchId));
+  if (scope.mode === "none") conditions.push(eq(equipmentBundles.id, "__scope_none__"));
+  return conditions;
+}
+
+function parseBundleItems(itemsJson: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(itemsJson);
+    return Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function listEquipmentBundles(db: AppDb, actor: ActorContext): EquipmentBundleView[] {
+  assertPermission(actor, "schedule.view");
+  const bundles = db
+    .select()
+    .from(equipmentBundles)
+    .where(and(...bundleScopeConditions(actor)))
+    .orderBy(asc(equipmentBundles.name))
+    .all();
+  if (bundles.length === 0) return [];
+  const items = db
+    .select({
+      id: equipment.id,
+      name: equipment.name,
+      branchId: equipment.branchId,
+      dailyRate: equipment.dailyRate,
+    })
+    .from(equipment)
+    .where(eq(equipment.tenantId, actor.tenantId))
+    .all();
+  return bundles.map((bundle) => {
+    // Items moved to another branch or deleted simply drop out of the kit.
+    const members = parseBundleItems(bundle.itemsJson)
+      .map((id) => items.find((item) => item.id === id && item.branchId === bundle.branchId))
+      .filter((item) => item !== undefined);
+    return {
+      id: bundle.id,
+      branchId: bundle.branchId,
+      name: bundle.name,
+      notes: bundle.notes,
+      equipmentIds: members.map((item) => item.id),
+      itemNames: members.map((item) => item.name),
+      dailyRate: members.reduce((sum, item) => sum + item.dailyRate, 0),
+    };
+  });
+}
+
+export function createEquipmentBundle(
+  db: AppDb,
+  actor: ActorContext,
+  input: { branchId: string; name: string; equipmentIds: string[]; notes?: string },
+): string {
+  assertPermission(actor, "schedule.manage");
+  assertBranchAccess(actor, input.branchId);
+  const name = input.name.trim();
+  if (name.length < 2 || name.length > 120) {
+    throw new ValidationError("Tên combo phải từ 2 đến 120 ký tự.");
+  }
+  const equipmentIds = [...new Set(input.equipmentIds)];
+  if (equipmentIds.length < 2) throw new ValidationError("Combo cần ít nhất 2 thiết bị.");
+  if (equipmentIds.length > 30) throw new ValidationError("Combo tối đa 30 thiết bị.");
+  const found = db
+    .select({ id: equipment.id })
+    .from(equipment)
+    .where(
+      and(
+        eq(equipment.tenantId, actor.tenantId),
+        eq(equipment.branchId, input.branchId),
+        inArray(equipment.id, equipmentIds),
+      ),
+    )
+    .all();
+  if (found.length !== equipmentIds.length) {
+    throw new ValidationError("Combo chỉ gồm thiết bị của cùng chi nhánh.");
+  }
+  const id = crypto.randomUUID();
+  db.insert(equipmentBundles)
+    .values({
+      id,
+      tenantId: actor.tenantId,
+      branchId: input.branchId,
+      name,
+      itemsJson: JSON.stringify(equipmentIds),
+      notes: input.notes?.trim() || null,
+      createdBy: actor.staffId,
+    })
+    .run();
+  writeAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.staffId,
+    branchId: input.branchId,
+    action: "equipment_bundle.create",
+    entity: "equipment_bundle",
+    entityId: id,
+    metadata: { items: equipmentIds.length },
+  });
+  return id;
+}
+
+export function deleteEquipmentBundle(db: AppDb, actor: ActorContext, bundleId: string): void {
+  assertPermission(actor, "schedule.manage");
+  const bundle = db
+    .select()
+    .from(equipmentBundles)
+    .where(and(eq(equipmentBundles.id, bundleId), eq(equipmentBundles.tenantId, actor.tenantId)))
+    .get();
+  if (!bundle) throw new NotFoundError("Không tìm thấy combo.");
+  assertBranchAccess(actor, bundle.branchId);
+  db.delete(equipmentBundles).where(eq(equipmentBundles.id, bundle.id)).run();
+  writeAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.staffId,
+    branchId: bundle.branchId,
+    action: "equipment_bundle.delete",
+    entity: "equipment_bundle",
+    entityId: bundle.id,
+  });
 }

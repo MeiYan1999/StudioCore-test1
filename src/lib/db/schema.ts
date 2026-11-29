@@ -814,6 +814,9 @@ export const equipment = sqliteTable(
     serialNumber: text("serial_number").notNull(),
     status: text("status").notNull().default("available"),
     dailyRate: integer("daily_rate").notNull().default(0),
+    depositRequired: integer("deposit_required").notNull().default(0),
+    purchasePrice: integer("purchase_price").notNull().default(0),
+    accessories: text("accessories"),
     notes: text("notes"),
     createdAt: createdAtColumn(),
     updatedAt: updatedAtColumn(),
@@ -878,6 +881,7 @@ export const equipmentRentals = sqliteTable(
     rentalDays: integer("rental_days").notNull().default(1),
     totalAmount: integer("total_amount").notNull().default(0),
     deposit: integer("deposit").notNull().default(0),
+    discount: integer("discount").notNull().default(0),
     extraFee: integer("extra_fee").notNull().default(0),
     checkedOutAt: integer("checked_out_at", { mode: "timestamp_ms" }),
     returnedAt: integer("returned_at", { mode: "timestamp_ms" }),
@@ -898,6 +902,60 @@ export const equipmentRentals = sqliteTable(
       table.status,
       table.startAt,
     ),
+  ],
+);
+
+export const equipmentBundles = sqliteTable(
+  "equipment_bundles",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    branchId: text("branch_id")
+      .notNull()
+      .references(() => branches.id),
+    name: text("name").notNull(),
+    itemsJson: text("items_json").notNull().default("[]"),
+    notes: text("notes"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [index("equipment_bundles_tenant_branch_idx").on(table.tenantId, table.branchId)],
+);
+
+export const equipmentMaintenance = sqliteTable(
+  "equipment_maintenance",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    branchId: text("branch_id")
+      .notNull()
+      .references(() => branches.id),
+    equipmentId: text("equipment_id")
+      .notNull()
+      .references(() => equipment.id),
+    rentalId: text("rental_id").references(() => equipmentRentals.id),
+    kind: text("kind").notNull(),
+    description: text("description").notNull(),
+    cost: integer("cost").notNull().default(0),
+    status: text("status").notNull().default("open"),
+    lockEquipment: integer("lock_equipment", { mode: "boolean" }).notNull().default(false),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    index("equipment_maintenance_equipment_idx").on(table.tenantId, table.equipmentId),
+    index("equipment_maintenance_status_idx").on(table.tenantId, table.status),
   ],
 );
 

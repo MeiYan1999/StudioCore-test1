@@ -43,10 +43,4 @@ export const EQUIPMENT_STATUS_LABELS: Record<string, string> = Object.fromEntrie
   EQUIPMENT_STATUSES.map((item) => [item.value, item.label]),
 );
 
-export const EQUIPMENT_CATEGORIES = [
-  "camera",
-  "lens",
-  "light",
-  "accessory",
-  "other",
-] as const;
+export { EQUIPMENT_CATEGORY_KEYS as EQUIPMENT_CATEGORIES } from "../equipment-rental-pricing";

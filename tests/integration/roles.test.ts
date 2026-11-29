@@ -66,7 +66,7 @@ describe("ma trận phân quyền Phase 7", () => {
       createManualTransaction(db, actors.manager as ActorContext, {
         type: "income",
         branchId: "branch-demo-q1",
-        category: "other",
+        category: "accessory",
         amount: 1000,
         method: "cash",
         description: "Should fail",

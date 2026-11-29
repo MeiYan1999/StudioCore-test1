@@ -24,6 +24,9 @@ export type EquipmentItem = {
   serialNumber: string;
   status: string;
   dailyRate: number;
+  depositRequired: number;
+  purchasePrice: number;
+  accessories: string | null;
   notes: string | null;
 };
 
@@ -50,6 +53,9 @@ export type EquipmentInput = {
   serialNumber: string;
   status: string;
   dailyRate?: number;
+  depositRequired?: number;
+  purchasePrice?: number;
+  accessories?: string;
   notes: string;
 };
 
@@ -96,6 +102,9 @@ export function listEquipment(
       branchName: branches.name,
       name: equipment.name,
       category: equipment.category,
+      depositRequired: equipment.depositRequired,
+      purchasePrice: equipment.purchasePrice,
+      accessories: equipment.accessories,
       serialNumber: equipment.serialNumber,
       status: equipment.status,
       dailyRate: equipment.dailyRate,
@@ -160,6 +169,9 @@ export function getEquipmentDetail(
     branchName: row.branchName ?? "Không xác định",
     name: row.item.name,
     category: row.item.category,
+    depositRequired: row.item.depositRequired,
+    purchasePrice: row.item.purchasePrice,
+    accessories: row.item.accessories,
     serialNumber: row.item.serialNumber,
     status: row.item.status,
     dailyRate: row.item.dailyRate,
@@ -196,6 +208,9 @@ export function createEquipment(
       branchId: input.branchId,
       name: input.name.trim(),
       category: input.category,
+      depositRequired: input.depositRequired ?? 0,
+      purchasePrice: input.purchasePrice ?? 0,
+      accessories: input.accessories?.trim() || null,
       serialNumber,
       status: input.status,
       dailyRate: input.dailyRate ?? 0,
@@ -282,6 +297,9 @@ export function updateEquipment(
       branchId: input.branchId,
       name: input.name.trim(),
       category: input.category,
+      depositRequired: input.depositRequired ?? 0,
+      purchasePrice: input.purchasePrice ?? 0,
+      accessories: input.accessories?.trim() || null,
       serialNumber,
       status: input.status,
       ...(input.dailyRate === undefined ? {} : { dailyRate: input.dailyRate }),
