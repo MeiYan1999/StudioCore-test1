@@ -11,7 +11,7 @@ import { isWithinWorkingHours } from "../scheduling/time";
 import { createShareTokenRecord, hashShareToken } from "../share/token";
 import { parseVietnamDateTimeLocal } from "../utils";
 import { createNotification } from "./notification-service";
-import { createOrder } from "./order-service";
+import { changeOrderStatus, createOrder } from "./order-service";
 import { isPlanLapsed } from "./plan-limits";
 
 export function listProposals(db: AppDb, actor: ActorContext) {
@@ -174,11 +174,13 @@ export function acceptProposal(db: AppDb, token: string, rawSelection: unknown) 
       const order = tx.select({ customerId: orders.customerId }).from(orders).where(eq(orders.id, orderId)).get()!;
       tx.update(customers).set({ email: proposal.clientEmail }).where(eq(customers.id, order.customerId)).run();
     }
+    changeOrderStatus(txDb, actor, orderId, "confirmed", "Khách xác nhận báo giá.");
     if (session) {
       tx.insert(appointments).values({
         ...session, id: crypto.randomUUID(), tenantId: proposal.tenantId, branchId: proposal.branchId,
         orderId, createdBy: proposal.createdBy, idempotencyKey: `proposal:${proposal.id}`,
       }).run();
+      changeOrderStatus(txDb, actor, orderId, "scheduled", "Xếp lịch chụp theo báo giá.");
     }
     tx.update(smartProposals).set({ orderId, selection, acceptedAt: new Date() })
       .where(eq(smartProposals.id, proposal.id)).run();

@@ -4,10 +4,10 @@ import { authenticate } from "@/lib/auth/login-service";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
-import { albums, appointments, customers, notifications, orderItems, orders, payments, smartProposals, tenants } from "@/lib/db/schema";
+import { albums, appointments, customers, notifications, orderItems, orders, orderStatusHistory, payments, smartProposals, tenants } from "@/lib/db/schema";
 import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { NAPAS_BANKS } from "@/lib/finance/vietqr";
-import { cancelAppointment, createAppointment, updateAppointment } from "@/lib/services/appointment-service";
+import { cancelAppointment, checkInAppointment, checkOutAppointment, createAppointment, updateAppointment } from "@/lib/services/appointment-service";
 import { buildPortalPayment, getCustomerPortal, savePortalClientNotes } from "@/lib/services/customer-portal-service";
 import { listProductionBookings, setBookingPortal, updateProduction } from "@/lib/services/production-service";
 import { acceptProposal, createProposal, findPublicProposal, listProposals, revokeProposal } from "@/lib/services/proposal-service";
@@ -68,7 +68,7 @@ describe("Báo giá và cổng khách", () => {
     const orderId = acceptProposal(db, token, accepted);
     expect(acceptProposal(db, token, { ...accepted, packageId: "extra" })).toBe(orderId);
     const order = db.select().from(orders).where(eq(orders.id, orderId)).get()!;
-    expect(order).toMatchObject({ tenantId: owner.tenantId, branchId: quote.branchId, total: 7_000_000, paid: 0, remaining: 7_000_000 });
+    expect(order).toMatchObject({ tenantId: owner.tenantId, branchId: quote.branchId, status: "scheduled", total: 7_000_000, paid: 0, remaining: 7_000_000 });
     expect(db.select().from(orderItems).where(eq(orderItems.orderId, orderId)).all().map((row) => row.total).sort()).toEqual([2_000_000, 5_000_000]);
     expect(db.select().from(customers).where(eq(customers.id, order.customerId)).get()).toMatchObject({ phone: "0987100244", email: quote.clientEmail });
     expect(db.select().from(payments).where(eq(payments.orderId, orderId)).all()).toHaveLength(0);
@@ -91,7 +91,14 @@ describe("Báo giá và cổng khách", () => {
     expect(getCustomerPortal(db, bookingToken)?.payment?.amount).toBe(1_600_000);
     db.update(orders).set({ paid: 2_100_000, remaining: 4_900_000 }).where(eq(orders.id, orderId)).run();
     expect(getCustomerPortal(db, bookingToken)?.payment?.amount).toBe(4_900_000);
-    expect(db.select().from(orders).where(eq(orders.id, orderId)).get()).toBeTruthy();
+    checkInAppointment(db, owner, sessions[0].id);
+    expect(db.select().from(orders).where(eq(orders.id, orderId)).get()?.status).toBe("shooting");
+    checkOutAppointment(db, owner, sessions[0].id);
+    expect(db.select().from(orders).where(eq(orders.id, orderId)).get()?.status).toBe("awaiting_edit");
+    expect(db.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, orderId)).all()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ fromStatus: "new", toStatus: "confirmed" }),
+      expect.objectContaining({ fromStatus: "confirmed", toStatus: "scheduled" }),
+    ]));
   });
 
   it("does not invent a time, and respects a lapsed plan", () => {
@@ -105,7 +112,7 @@ describe("Báo giá và cổng khách", () => {
       db.update(tenants).set({ planExpiresAt: before }).where(eq(tenants.id, owner.tenantId)).run();
     }
     acceptProposal(db, token, accepted);
-    expect(getCustomerPortal(db, token)).toMatchObject({ sessions: [], eventDate: quote.eventDate });
+    expect(getCustomerPortal(db, token)).toMatchObject({ sessions: [], orderStatus: "confirmed", eventDate: quote.eventDate });
   });
 
   it("lets an all-branch owner quote an existing customer without duplicating the record", () => {
