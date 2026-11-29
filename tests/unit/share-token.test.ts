@@ -60,4 +60,12 @@ describe("PhotoShare token", () => {
       { code: "IMG_02", filename: "IMG_02.JPG" },
     ], "lightroom", true)).toBe("IMG_01, IMG_02");
   });
+
+  it("dùng tên file gốc thay vì mã ảnh đã chuẩn hóa trong bộ lọc Lightroom", () => {
+    expect(formatPhotoCodes([
+      { code: "IMG-01", filename: "IMG_01.JPG" },
+      { code: "IMG-01-2", filename: "IMG_01.CR3" },
+      { code: "IMG-02", filename: "IMG_02.JPG" },
+    ], "lightroom", false)).toBe("IMG_01, IMG_02");
+  });
 });

@@ -32,7 +32,7 @@ export function formatPhotoCodes(
   format: CopyFormat,
   includeNotes: boolean,
 ): string {
-  if (format === "lightroom") return formatLightroomFilter(items.map(({ code }) => code));
+  if (format === "lightroom") return formatLightroomFilter(items.map(({ filename }) => photoCodeFromFilename(filename)));
   const withExtension = format === "filename";
   const values = items.map((item) => {
     const base = withExtension ? `${item.code}${extensionOf(item.filename)}` : item.code;
