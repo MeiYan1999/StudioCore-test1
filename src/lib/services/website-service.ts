@@ -10,6 +10,7 @@ import {
   isNull,
   lt,
   ne,
+  or,
 } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/client";
 import {
@@ -201,6 +202,46 @@ export function getPublicWebsite(
     template: website.template,
     config,
   };
+}
+
+export function isPublishedWebsiteDerivative(
+  db: AppDb,
+  storageKey: string,
+): boolean {
+  const rows = db
+    .select({
+      config: studioWebsites.config,
+      albumId: photos.albumId,
+    })
+    .from(photos)
+    .innerJoin(
+      albums,
+      and(
+        eq(albums.id, photos.albumId),
+        eq(albums.tenantId, photos.tenantId),
+      ),
+    )
+    .innerJoin(
+      studioWebsites,
+      and(
+        eq(studioWebsites.tenantId, photos.tenantId),
+        eq(studioWebsites.enabled, true),
+      ),
+    )
+    .where(
+      and(
+        or(
+          eq(photos.thumbnailKey, storageKey),
+          eq(photos.previewKey, storageKey),
+        ),
+        eq(photos.status, "ready"),
+      ),
+    )
+    .all();
+
+  return rows.some(({ config, albumId }) =>
+    parseWebsiteConfig(config).featuredAlbumIds.includes(albumId),
+  );
 }
 
 export function saveWebsiteConfig(
