@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrintButton } from "@/components/orders/print-button";
-import { hasPermission } from "@/lib/auth/permissions";
+import { canViewOrderRevenue, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { PAYMENT_METHOD_LABELS } from "@/lib/orders/constants";
@@ -21,7 +21,7 @@ export default async function ReceiptPage({
   params: Promise<{ id: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "orders.view")) {
+  if (!hasPermission(actor.permissions, "orders.view") || !canViewOrderRevenue(actor)) {
     return <div className="p-8 text-sm">Bạn không có quyền xem phiếu thu.</div>;
   }
 
