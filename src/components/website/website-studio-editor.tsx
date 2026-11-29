@@ -515,9 +515,10 @@ export function WebsiteStudioEditor({
                       className="flex-1"
                       size="sm"
                       variant={template === item.id ? "secondary" : "outline"}
+                      disabled={template === item.id}
                       onClick={() => {
                         setConfig((current) =>
-                          applyWebsiteTemplate(current, item.id),
+                          applyWebsiteTemplate(current, item.id, template),
                         );
                         setTemplate(item.id);
                         setDirty(true);

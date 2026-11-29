@@ -2,7 +2,13 @@ import {
   defaultWebsiteConfig,
   type WebsiteConfig,
 } from "./config";
-import { completePageBlocks, type DefaultBlockType, type PageBlock } from "./page-blocks";
+import {
+  completePageBlocks,
+  isCustomBlock,
+  MAX_CUSTOM_BLOCKS,
+  type DefaultBlockType,
+  type PageBlock,
+} from "./page-blocks";
 import type { WebsiteStyleId } from "./styles";
 
 export const TEMPLATE_CATEGORIES = [
@@ -39,7 +45,9 @@ type TemplateInput = Omit<WebsiteTemplate, "pageBlocks" | "blockCount" | "genera
 
 function createTemplate(input: TemplateInput): WebsiteTemplate {
   const pageBlocks = input.pageBlocks.map((block) =>
-    typeof block === "string" ? { id: block, type: block, enabled: true } : block,
+    typeof block === "string"
+      ? { id: block, type: block, enabled: true }
+      : { ...block, id: `preset-${input.id}-${block.id}` },
   );
   return {
     ...input,
@@ -728,14 +736,27 @@ export function getWebsiteTemplate(templateId: string) {
 export function applyWebsiteTemplate(
   current: WebsiteConfig,
   templateId: string,
+  selectedTemplateId?: string | null,
 ): WebsiteConfig {
   const template = getWebsiteTemplate(templateId);
-  if (!template) return current;
+  if (!template || (selectedTemplateId && getWebsiteTemplate(selectedTemplateId)?.id === template.id)) {
+    return current;
+  }
+
+  const customBlocks = current.pageBlocks.filter((block) => isCustomBlock(block.type));
+  const existingIds = new Set(customBlocks.map((block) => block.id));
+  let remainingCustomSlots = MAX_CUSTOM_BLOCKS - customBlocks.length;
+  const templateBlocks = template.pageBlocks.filter((block) => {
+    if (!isCustomBlock(block.type)) return true;
+    if (existingIds.has(block.id) || remainingCustomSlots <= 0) return false;
+    remainingCustomSlots--;
+    return true;
+  });
 
   const defaults = defaultWebsiteConfig();
   return {
     ...defaults,
-    pageBlocks: completePageBlocks(structuredClone(template.pageBlocks)),
+    pageBlocks: completePageBlocks(structuredClone([...templateBlocks, ...customBlocks])),
     general: {
       ...template.general,
       studioName: current.general.studioName || template.general.studioName,

@@ -11,7 +11,7 @@ import {
   WEBSITE_TEMPLATES,
 } from "@/lib/website/templates";
 import { WEBSITE_STYLES } from "@/lib/website/styles";
-import { CUSTOM_BLOCK_TYPES, DEFAULT_BLOCK_TYPES, createCustomBlock } from "@/lib/website/page-blocks";
+import { CUSTOM_BLOCK_TYPES, DEFAULT_BLOCK_TYPES, MAX_CUSTOM_BLOCKS, createCustomBlock, isCustomBlock } from "@/lib/website/page-blocks";
 
 describe("website config", () => {
   it("fills defaults for empty or invalid JSON", () => {
@@ -122,6 +122,41 @@ describe("website config", () => {
     ]);
     config.pageBlocks[2].data!.items![0].title = "Đổi nội dung";
     expect(applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house").pageBlocks[2].data!.items![0].title).not.toBe("Đổi nội dung");
+  });
+
+  it("does not reset content when reapplying the selected preset through either ID", () => {
+    const config = applyWebsiteTemplate(defaultWebsiteConfig(), "wedding-classic");
+    config.hero.title = "Tiêu đề đã chỉnh sửa";
+    config.pageBlocks.reverse();
+
+    expect(applyWebsiteTemplate(config, "wedding-classic", "wedding-classic")).toBe(config);
+    expect(applyWebsiteTemplate(config, "wedding-classic", "wedding-photojournalism")).toBe(config);
+  });
+
+  it("retains custom block content, visibility, and relative order across preset switches", () => {
+    const rental = applyWebsiteTemplate(defaultWebsiteConfig(), "rental-house");
+    const currentBlocks = rental.pageBlocks.filter((block) => isCustomBlock(block.type));
+    currentBlocks[0].enabled = false;
+    currentBlocks[0].data!.heading = "Nội dung đã chỉnh sửa";
+    const addedBlock = { ...createCustomBlock("custom_text", "studio-note"), data: { body: "Ghi chú riêng" } };
+    rental.pageBlocks.push(addedBlock);
+
+    const wedding = applyWebsiteTemplate(rental, "wedding-classic", "rental-house");
+    const weddingCustom = wedding.pageBlocks.filter((block) => isCustomBlock(block.type));
+    expect(weddingCustom).toHaveLength(4);
+    expect(weddingCustom.slice(1)).toEqual([...currentBlocks, addedBlock]);
+    const switchedBack = applyWebsiteTemplate(wedding, "rental-house", "wedding-classic");
+    expect(switchedBack.pageBlocks.filter((block) => isCustomBlock(block.type))).toEqual(weddingCustom);
+  });
+
+  it("keeps all custom blocks when applying a preset at the custom block limit", () => {
+    const config = defaultWebsiteConfig();
+    const customBlocks = Array.from({ length: MAX_CUSTOM_BLOCKS }, (_, index) => createCustomBlock("custom_text", `studio-text-${index}`));
+    config.pageBlocks.push(...customBlocks);
+
+    const result = applyWebsiteTemplate(config, "rental-house");
+    expect(result.pageBlocks.filter((block) => isCustomBlock(block.type))).toEqual(customBlocks);
+    expect(parseWebsiteConfig(JSON.stringify(result))).toEqual(result);
   });
 
   it("saves incomplete blog drafts without marking the blog complete", () => {
