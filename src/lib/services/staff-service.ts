@@ -395,7 +395,22 @@ export function updateStaff(
   const branchIds = assertBranchesInTenant(db, actor.tenantId, input.branchIds);
   if (actor.role !== "owner") {
     const currentBranches = getBranchesByStaff(db, actor.tenantId, [staffId]).get(staffId) ?? [];
-    for (const branch of currentBranches) assertBranchAccess(actor, branch.id);
+    const activeIds = new Set(
+      currentBranches.length === 0
+        ? []
+        : db
+            .select({ id: branches.id })
+            .from(branches)
+            .where(and(
+              eq(branches.status, "active"),
+              inArray(branches.id, currentBranches.map((branch) => branch.id)),
+            ))
+            .all()
+            .map((row) => row.id),
+    );
+    for (const branch of currentBranches) {
+      if (activeIds.has(branch.id)) assertBranchAccess(actor, branch.id);
+    }
     for (const branchId of branchIds) assertBranchAccess(actor, branchId);
   }
   assertUniqueStaffFields(db, actor.tenantId, code, email, staffId);
