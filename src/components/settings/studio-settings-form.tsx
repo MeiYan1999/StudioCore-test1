@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { initialActionState } from "@/lib/actions/action-state";
+import { NAPAS_BANKS } from "@/lib/finance/vietqr";
 import {
   saveBranchAction,
   saveStudioSettingsAction,
@@ -112,7 +113,10 @@ export function StudioSettingsForm({ settings }: { settings: Settings }) {
           </div>
           <div>
             <Label htmlFor="studio-bank-bin">Bank BIN (6 số)</Label>
-            <Input id="studio-bank-bin" name="bankBin" defaultValue={settings["payment.bankBin"] ?? ""} inputMode="numeric" maxLength={6} className="mt-1.5" />
+            <Input id="studio-bank-bin" name="bankBin" list="studio-napas-banks" defaultValue={settings["payment.bankBin"] ?? ""} inputMode="numeric" maxLength={6} className="mt-1.5" />
+            <datalist id="studio-napas-banks">
+              {Object.entries(NAPAS_BANKS).map(([bin, bank]) => <option key={bin} value={bin} label={bank} />)}
+            </datalist>
           </div>
           <div>
             <Label htmlFor="studio-bank-account">Số tài khoản</Label>

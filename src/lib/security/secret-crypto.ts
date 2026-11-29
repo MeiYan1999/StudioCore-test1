@@ -8,6 +8,7 @@ import { getEnv } from "../env";
 
 const FORMAT_VERSION = "v1";
 const SALT = "studiocore-secret-storage-v1";
+let cachedKey: { secret: string; key: Buffer } | undefined;
 
 function deriveKey(): Buffer {
   const secret = process.env.TOKEN_ENCRYPTION_KEY?.trim() || getEnv().AUTH_SECRET;
@@ -16,7 +17,10 @@ function deriveKey(): Buffer {
       "TOKEN_ENCRYPTION_KEY hoặc AUTH_SECRET phải dài tối thiểu 32 ký tự.",
     );
   }
-  return scryptSync(secret, SALT, 32);
+  if (cachedKey?.secret !== secret) {
+    cachedKey = { secret, key: scryptSync(secret, SALT, 32) };
+  }
+  return cachedKey.key;
 }
 
 export function encryptSecret(plaintext: string): string {

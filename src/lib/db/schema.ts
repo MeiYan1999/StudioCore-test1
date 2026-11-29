@@ -4,6 +4,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -11,6 +12,7 @@ import {
 import type { Permission, Role } from "../auth/roles";
 import type { OrderStatus } from "../orders/status";
 import type { AppointmentStatus } from "../scheduling/status";
+import type { ProposalInput, ProposalSelection, Questionnaire } from "../crm/model";
 
 const createdAtColumn = () =>
   integer("created_at", { mode: "timestamp_ms" })
@@ -509,6 +511,7 @@ export const orders = sqliteTable(
     paid: integer("paid").notNull().default(0),
     remaining: integer("remaining").notNull().default(0),
     notes: text("notes"),
+    portalClientNotes: text("portal_client_notes"),
     cancelReason: text("cancel_reason"),
     contractConfirmedAt: integer("contract_confirmed_at", { mode: "timestamp_ms" }),
     contractConfirmedBy: text("contract_confirmed_by").references(() => staff.id),
@@ -554,6 +557,42 @@ export const orderItems = sqliteTable(
     index("order_items_tenant_order_idx").on(table.tenantId, table.orderId),
   ],
 );
+
+export const smartProposals = sqliteTable(
+  "smart_proposals",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id").notNull().references(() => tenants.id),
+    branchId: text("branch_id").notNull().references(() => branches.id),
+    createdBy: text("created_by").notNull().references(() => staff.id),
+    orderId: text("order_id").references(() => orders.id),
+    title: text("title").notNull(),
+    clientName: text("client_name").notNull(),
+    clientPhone: text("client_phone").notNull(),
+    clientEmail: text("client_email").notNull().default(""),
+    eventDate: text("event_date").notNull().default(""),
+    startTime: text("start_time").notNull().default(""),
+    endTime: text("end_time").notNull().default(""),
+    depositPercent: real("deposit_percent").notNull().default(30),
+    intro: text("intro").notNull().default(""),
+    packagesJson: text("packages_json", { mode: "json" }).$type<ProposalInput["packagesJson"]>().notNull(),
+    addonsJson: text("addons_json", { mode: "json" }).$type<ProposalInput["addonsJson"]>().notNull(),
+    terms: text("terms").notNull().default(""),
+    token: text("token").notNull(),
+    tokenEncrypted: text("token_encrypted").notNull(),
+    selection: text("selection", { mode: "json" }).$type<ProposalSelection>(),
+    acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+    createdAt: createdAtColumn(),
+  },
+  (table) => [
+    uniqueIndex("smart_proposals_token_unique").on(table.token),
+    uniqueIndex("smart_proposals_order_unique").on(table.orderId),
+    index("smart_proposals_tenant_branch_idx").on(table.tenantId, table.branchId, table.createdAt),
+  ],
+);
+
+export type SmartProposal = typeof smartProposals.$inferSelect;
 
 export const orderStatusHistory = sqliteTable(
   "order_status_history",
@@ -673,6 +712,9 @@ export const appointments = sqliteTable(
       .notNull()
       .default("scheduled"),
     idempotencyKey: text("idempotency_key").notNull(),
+    questionnaire: text("questionnaire", { mode: "json" }).$type<Questionnaire>(),
+    questionnaireToken: text("questionnaire_token"),
+    questionnaireTokenEncrypted: text("questionnaire_token_encrypted"),
     notes: text("notes"),
     checkInAt: integer("check_in_at", { mode: "timestamp_ms" }),
     checkOutAt: integer("check_out_at", { mode: "timestamp_ms" }),
@@ -687,6 +729,7 @@ export const appointments = sqliteTable(
     archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
   },
   (table) => [
+    uniqueIndex("appointments_questionnaire_token_unique").on(table.questionnaireToken),
     uniqueIndex("appointments_tenant_idempotency_unique").on(
       table.tenantId,
       table.idempotencyKey,

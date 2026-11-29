@@ -237,6 +237,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   roles: "Vai trò & quyền",
   sessions: "Phiên đăng nhập",
   forbidden: "Không có quyền",
+  "website-studio": "Website Studio",
 };
 
 function getBreadcrumbs(pathname: string): string[] {
