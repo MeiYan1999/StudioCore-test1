@@ -701,12 +701,12 @@ export function ShareGallery({
           ) : null}
           {page.album.allowDownloads && page.counts.all > 0 &&
             (page.album.downloadLimit === null || page.album.downloadCount < page.album.downloadLimit) ? (
-              <Button asChild variant="outline" size="sm">
-                <a href={`/api/share/${encodeURIComponent(token)}/download`} download>
+              <form method="post" action={`/api/share/${encodeURIComponent(token)}/download`}>
+                <Button type="submit" variant="outline" size="sm">
                   <Download className="h-4 w-4" aria-hidden />
                   Tải về toàn bộ ảnh
-                </a>
-              </Button>
+                </Button>
+              </form>
             ) : null}
           <button
             type="button"

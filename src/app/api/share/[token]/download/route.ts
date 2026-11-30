@@ -17,7 +17,16 @@ export const dynamic = "force-dynamic";
 
 const demoKeys = new Set(DEMO_ALBUM.photos.map((photo) => demoPhotoStorageKey(photo.folder, photo.filename)));
 
-export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
+function isSameOrigin(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null) return site === "same-origin";
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  return Boolean(host && origin === `${new URL(request.url).protocol}//${host}`);
+}
+
+export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
+  if (!isSameOrigin(request)) return new Response("Yêu cầu tải album không hợp lệ.", { status: 403 });
   const { token } = await params;
   const db = getDb();
   const album = getShareAlbumByToken(db, token);
