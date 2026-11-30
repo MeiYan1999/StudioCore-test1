@@ -27,7 +27,7 @@ import {
   MatchSepayForm,
   TransactionSheet,
 } from "@/components/finance/finance-sheets";
-import { hasPermission } from "@/lib/auth/permissions";
+import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import {
@@ -266,7 +266,7 @@ export default async function FinancePage({
                 Công nợ
               </Link>
             </Button></> : null}
-            {hasPermission(actor.permissions, "finance.view") ? <Button asChild variant="outline" size="sm">
+            {hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"]) ? <Button asChild variant="outline" size="sm">
               <Link href="/manage/finance/commissions">
                 <Percent className="h-4 w-4" aria-hidden />
                 Hoa hồng

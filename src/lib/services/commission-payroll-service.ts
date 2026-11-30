@@ -14,7 +14,7 @@ import {
   transactions,
 } from "../db/schema";
 import type { ActorContext } from "../auth/types";
-import { assertBranchAccess, assertPermission } from "../auth/permissions";
+import { assertAnyPermission, assertBranchAccess, assertPermission, getBranchScope } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
 import { writeAudit } from "../audit";
 import { parseVietnamDateTimeLocal } from "../utils";
@@ -52,7 +52,7 @@ export function listCommissionRules(
   db: AppDb,
   actor: ActorContext,
 ): CommissionRuleView[] {
-  assertPermission(actor, "finance.view");
+  assertAnyPermission(actor, ["finance.view", "thuong.xem", "luong.caidat"]);
   return db
     .select({
       id: commissionRules.id,
@@ -82,7 +82,7 @@ export function saveCommissionRule(
     active: boolean;
   },
 ): string {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.caidat"]);
   if (!input.name.trim()) throw new ValidationError("Tên rule là bắt buộc.");
   if (!["photographer", "makeup", "retoucher", "sale"].includes(input.role)) {
     throw new ValidationError("Vai trò commission không hợp lệ.");
@@ -242,7 +242,7 @@ export function accrueCommissionsForOrder(
   actor: ActorContext,
   orderId: string,
 ): number {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.duyet"]);
   const order = db
     .select()
     .from(orders)
@@ -272,8 +272,11 @@ export function listCommissions(
   actor: ActorContext,
   filters: { status?: string; staffId?: string; period?: string } = {},
 ): CommissionView[] {
-  assertPermission(actor, "finance.view");
+  assertAnyPermission(actor, ["finance.view", "thuong.xem"]);
+  const scope = getBranchScope(actor);
+  if (scope.mode === "none") return [];
   const conditions = [eq(commissions.tenantId, actor.tenantId)];
+  if (scope.mode === "branch") conditions.push(eq(orders.branchId, scope.branchId));
   if (filters.status) conditions.push(eq(commissions.status, filters.status));
   if (filters.staffId) conditions.push(eq(commissions.staffId, filters.staffId));
   if (filters.period && /^\d{4}-\d{2}$/.test(filters.period)) {
@@ -315,10 +318,11 @@ export function approveCommission(
   actor: ActorContext,
   commissionId: string,
 ): void {
-  assertPermission(actor, "finance.manage");
-  const row = db
-    .select()
+  assertAnyPermission(actor, ["finance.manage", "luong.duyet"]);
+  const found = db
+    .select({ commission: commissions, order: orders })
     .from(commissions)
+    .innerJoin(orders, eq(commissions.orderId, orders.id))
     .where(
       and(
         eq(commissions.id, commissionId),
@@ -326,7 +330,11 @@ export function approveCommission(
       ),
     )
     .get();
-  if (!row) throw new NotFoundError("Không tìm thấy hoa hồng.");
+  if (!found) throw new NotFoundError("Không tìm thấy hoa hồng.");
+  const scope = getBranchScope(actor);
+  if (scope.mode === "none") throw new NotFoundError("Không tìm thấy hoa hồng.");
+  if (scope.mode === "branch") assertBranchAccess(actor, found.order.branchId);
+  const row = found.commission;
   if (row.status !== "pending") {
     throw new ValidationError("Chỉ duyệt hoa hồng đang chờ.");
   }
@@ -354,7 +362,7 @@ export function markCommissionPaid(
   actor: ActorContext,
   commissionId: string,
 ): void {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.duyet"]);
   const row = db
     .select({ commission: commissions, order: orders })
     .from(commissions)
@@ -367,6 +375,9 @@ export function markCommissionPaid(
     )
     .get();
   if (!row) throw new NotFoundError("Không tìm thấy hoa hồng.");
+  const scope = getBranchScope(actor);
+  if (scope.mode === "none") throw new NotFoundError("Không tìm thấy hoa hồng.");
+  if (scope.mode === "branch") assertBranchAccess(actor, row.order.branchId);
   if (row.commission.status !== "approved") {
     throw new ValidationError("Chỉ chi trả hoa hồng đã duyệt.");
   }

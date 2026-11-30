@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { writeAudit } from "../audit";
-import { assertBranchAccess, assertPermission, getBranchScope } from "../auth/permissions";
+import { assertAnyPermission, assertBranchAccess, assertPermission, getBranchScope } from "../auth/permissions";
 import type { ActorContext } from "../auth/types";
 import { proposalSchema, proposalSelectionSchema, quoteDeposit } from "../crm/model";
 import type { AppDb } from "../db/client";
@@ -15,7 +15,7 @@ import { changeOrderStatus, createOrder } from "./order-service";
 import { isPlanLapsed } from "./plan-limits";
 
 export function listProposals(db: AppDb, actor: ActorContext) {
-  assertPermission(actor, "orders.view");
+  assertAnyPermission(actor, ["hopdong.xem", "orders.view"]);
   const scope = getBranchScope(actor);
   if (scope.mode === "none") return [];
   return db.select().from(smartProposals).where(and(
@@ -47,7 +47,7 @@ function findQuoteCustomer(db: AppDb, tenantId: string, phone: string, allowedBr
 }
 
 export function createProposal(db: AppDb, actor: ActorContext, rawInput: unknown) {
-  assertPermission(actor, "orders.manage");
+  assertAnyPermission(actor, ["hopdong.sua", "orders.manage"]);
   if (actor.readOnly || actor.planLapsed) throw new AuthorizationError();
   const parsed = proposalSchema.safeParse(rawInput);
   if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Đề xuất không hợp lệ.");
@@ -79,7 +79,7 @@ export function createProposal(db: AppDb, actor: ActorContext, rawInput: unknown
 }
 
 export function revokeProposal(db: AppDb, actor: ActorContext, id: string) {
-  assertPermission(actor, "orders.manage");
+  assertAnyPermission(actor, ["hopdong.sua", "orders.manage"]);
   if (actor.readOnly || actor.planLapsed) throw new AuthorizationError();
   const scope = getBranchScope(actor);
   if (scope.mode === "none") throw new AuthorizationError();

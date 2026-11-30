@@ -10,8 +10,24 @@ export function hasPermission(
   return permissions.includes(permission);
 }
 
+export function hasAnyPermission(
+  permissions: readonly Permission[],
+  required: readonly Permission[],
+): boolean {
+  return required.some((permission) => permissions.includes(permission));
+}
+
 export function assertPermission(actor: ActorContext, permission: Permission): void {
   if (!hasPermission(actor.permissions, permission)) {
+    throw new AuthorizationError();
+  }
+}
+
+export function assertAnyPermission(
+  actor: ActorContext,
+  required: readonly Permission[],
+): void {
+  if (!hasAnyPermission(actor.permissions, required)) {
     throw new AuthorizationError();
   }
 }

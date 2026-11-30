@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, ne, type SQL } from "drizzle-orm";
 import { writeAudit } from "../audit";
-import { assertPermission, getBranchScope } from "../auth/permissions";
+import { assertAnyPermission, assertPermission, getBranchScope } from "../auth/permissions";
 import type { ActorContext } from "../auth/types";
 import { commissionAmount, productionPatchSchema } from "../crm/model";
 import type { Questionnaire } from "../crm/model";
@@ -52,7 +52,7 @@ export function updateProduction(db: AppDb, actor: ActorContext, id: string, inp
   const parsed = productionPatchSchema.safeParse(input);
   if (!parsed.success) throw new ValidationError("Dữ liệu hậu kỳ không hợp lệ.");
   const patch = parsed.data;
-  if (patch.salesCommission) assertPermission(actor, "finance.manage");
+  if (patch.salesCommission) assertAnyPermission(actor, ["soquy.ghi", "finance.manage"]);
   return db.transaction((tx) => {
     const txDb = tx as unknown as AppDb;
     const [booking] = listBookings(txDb, actor, id);
@@ -81,7 +81,7 @@ export function updateProduction(db: AppDb, actor: ActorContext, id: string, inp
 
 export function setBookingPortal(db: AppDb, actor: ActorContext, id: string, enabled: boolean) {
   assertPermission(actor, "lichchup.sua");
-  assertPermission(actor, "orders.manage");
+  assertAnyPermission(actor, ["hopdong.sua", "orders.manage"]);
   if (actor.readOnly || actor.planLapsed) throw new AuthorizationError();
   const [booking] = listBookings(db, actor, id);
   if (!booking) throw new NotFoundError("Không tìm thấy lịch chụp.");
