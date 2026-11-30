@@ -14,7 +14,7 @@ import {
   transactions,
 } from "../db/schema";
 import type { ActorContext } from "../auth/types";
-import { assertBranchAccess, assertPermission } from "../auth/permissions";
+import { assertAnyPermission, assertBranchAccess, assertPermission } from "../auth/permissions";
 import { NotFoundError, ValidationError } from "../errors";
 import { writeAudit } from "../audit";
 import { parseVietnamDateTimeLocal } from "../utils";
@@ -52,7 +52,7 @@ export function listCommissionRules(
   db: AppDb,
   actor: ActorContext,
 ): CommissionRuleView[] {
-  assertPermission(actor, "finance.view");
+  assertAnyPermission(actor, ["finance.view", "thuong.xem", "luong.caidat"]);
   return db
     .select({
       id: commissionRules.id,
@@ -82,7 +82,7 @@ export function saveCommissionRule(
     active: boolean;
   },
 ): string {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.caidat"]);
   if (!input.name.trim()) throw new ValidationError("Tên rule là bắt buộc.");
   if (!["photographer", "makeup", "retoucher", "sale"].includes(input.role)) {
     throw new ValidationError("Vai trò commission không hợp lệ.");
@@ -242,7 +242,7 @@ export function accrueCommissionsForOrder(
   actor: ActorContext,
   orderId: string,
 ): number {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.duyet"]);
   const order = db
     .select()
     .from(orders)
@@ -272,7 +272,7 @@ export function listCommissions(
   actor: ActorContext,
   filters: { status?: string; staffId?: string; period?: string } = {},
 ): CommissionView[] {
-  assertPermission(actor, "finance.view");
+  assertAnyPermission(actor, ["finance.view", "thuong.xem", "luong.caidat"]);
   const conditions = [eq(commissions.tenantId, actor.tenantId)];
   if (filters.status) conditions.push(eq(commissions.status, filters.status));
   if (filters.staffId) conditions.push(eq(commissions.staffId, filters.staffId));
@@ -315,7 +315,7 @@ export function approveCommission(
   actor: ActorContext,
   commissionId: string,
 ): void {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.duyet"]);
   const row = db
     .select()
     .from(commissions)
@@ -354,7 +354,7 @@ export function markCommissionPaid(
   actor: ActorContext,
   commissionId: string,
 ): void {
-  assertPermission(actor, "finance.manage");
+  assertAnyPermission(actor, ["finance.manage", "luong.duyet"]);
   const row = db
     .select({ commission: commissions, order: orders })
     .from(commissions)

@@ -27,7 +27,7 @@ import {
   MatchSepayForm,
   TransactionSheet,
 } from "@/components/finance/finance-sheets";
-import { hasPermission } from "@/lib/auth/permissions";
+import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import {
@@ -134,7 +134,7 @@ export default async function FinancePage({
   const ledger = listTransactions(db, actor, { ...filters, page, pageSize: 20 });
   const expenses = listExpenses(db, actor, filters);
   const canViewFinance = hasPermission(actor.permissions, "taichinh.xem");
-  const canManageFinance = canViewFinance && hasPermission(actor.permissions, "finance.manage");
+  const canManageFinance = canViewFinance && hasAnyPermission(actor.permissions, ["soquy.ghi", "finance.manage"]);
   const debt = canViewFinance ? listDebtors(db, actor, { branchId: params.branchId }) : null;
   const period = currentPeriod();
   const budgets = canViewFinance ? listBudgets(db, actor, period) : null;
@@ -266,7 +266,7 @@ export default async function FinancePage({
                 Công nợ
               </Link>
             </Button></> : null}
-            {hasPermission(actor.permissions, "finance.view") ? <Button asChild variant="outline" size="sm">
+            {hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"]) ? <Button asChild variant="outline" size="sm">
               <Link href="/manage/finance/commissions">
                 <Percent className="h-4 w-4" aria-hidden />
                 Hoa hồng

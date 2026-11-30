@@ -15,7 +15,7 @@ import {
   CommissionActions,
   CommissionRuleSheet,
 } from "@/components/finance/commission-controls";
-import { hasPermission } from "@/lib/auth/permissions";
+import { hasAnyPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import {
@@ -35,14 +35,15 @@ export default async function CommissionsPage({
   searchParams: Promise<{ status?: string; period?: string }>;
 }) {
   const actor = await requireActor();
-  if (!hasPermission(actor.permissions, "finance.view")) {
+  if (!hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"])) {
     return <ForbiddenState description="Vai trò của bạn không có quyền xem hoa hồng." />;
   }
   const params = await searchParams;
   const db = getDb();
   const rules = listCommissionRules(db, actor);
   const commissions = listCommissions(db, actor, params);
-  const canManage = hasPermission(actor.permissions, "finance.manage");
+  const canManageRules = hasAnyPermission(actor.permissions, ["finance.manage", "luong.caidat"]);
+  const canApprove = hasAnyPermission(actor.permissions, ["finance.manage", "luong.duyet"]);
   const pending = commissions.filter((row) => row.status === "pending");
   const approved = commissions.filter((row) => row.status === "approved");
   const paid = commissions.filter((row) => row.status === "paid");
@@ -122,7 +123,7 @@ export default async function CommissionsPage({
       header: "",
       className: "text-right",
       cell: (row) =>
-        canManage ? (
+        canApprove ? (
           <CommissionActions
             commissionId={row.id}
             status={row.status}
@@ -148,7 +149,7 @@ export default async function CommissionsPage({
             <Button asChild variant="outline" size="sm">
               <Link href="/manage/payroll">Bảng lương</Link>
             </Button>
-            {canManage ? <CommissionRuleSheet /> : null}
+            {canManageRules ? <CommissionRuleSheet /> : null}
           </>
         }
       />

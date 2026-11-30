@@ -1,4 +1,4 @@
-import { hasPermission } from "@/lib/auth/permissions";
+import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { getDb } from "@/lib/db/client";
@@ -47,13 +47,19 @@ export default async function ManageLayout({
     });
   }
 
-  if (hasPermission(actor.permissions, "orders.view")) {
-    const businessItems = [
-      { href: "/manage/orders", label: "Đơn hàng", icon: "orders" as const },
+  if (hasAnyPermission(actor.permissions, ["orders.view", "hopdong.xem"])) {
+    const businessItems: NavItem[] = [
+      ...(hasPermission(actor.permissions, "orders.view")
+        ? [{ href: "/manage/orders", label: "Đơn hàng", icon: "orders" as const }]
+        : []),
       { href: "/crm/de-xuat", label: "Đề xuất báo giá", icon: "documents" as const },
-      { href: "/manage/services", label: "Dịch vụ", icon: "services" as const },
-      { href: "/manage/vouchers", label: "Voucher", icon: "vouchers" as const },
-      { href: "/manage/products", label: "Sản phẩm", icon: "products" as const },
+      ...(hasPermission(actor.permissions, "orders.view")
+        ? [
+            { href: "/manage/services", label: "Dịch vụ", icon: "services" as const },
+            { href: "/manage/vouchers", label: "Voucher", icon: "vouchers" as const },
+            { href: "/manage/products", label: "Sản phẩm", icon: "products" as const },
+          ]
+        : []),
     ];
 
     const businessGroup = groups.find((group) => group.label === "Kinh doanh");
@@ -125,7 +131,7 @@ export default async function ManageLayout({
     { href: "/manage/finance/invoices", label: "Hóa đơn", icon: "invoices" },
     { href: "/manage/finance/debts", label: "Công nợ", icon: "debts" },
   );
-  if (hasPermission(actor.permissions, "finance.view")) financeItems.push(
+  if (hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"])) financeItems.push(
     { href: "/manage/finance/commissions", label: "Hoa hồng", icon: "commissions" },
   );
   if (hasPermission(actor.permissions, "luong.xem")) financeItems.push(
