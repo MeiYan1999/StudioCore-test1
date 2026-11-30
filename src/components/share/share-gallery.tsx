@@ -185,7 +185,7 @@ export function ShareGallery({
   initial,
 }: {
   token: string;
-  archiveCsrf: string | null;
+  archiveCsrf: string;
   studioName: string;
   initial: ShareGalleryPage;
 }) {
@@ -701,16 +701,13 @@ export function ShareGallery({
               {page.counts.selected === page.counts.all ? "Bỏ chọn tất cả" : "Chọn tất cả"}
             </Button>
           ) : null}
-          {archiveCsrf && page.album.allowDownloads && page.counts.all > 0 &&
-            (page.album.downloadLimit === null || page.album.downloadCount < page.album.downloadLimit) ? (
-              <form method="post" action={`/api/share/${encodeURIComponent(token)}/download`}>
-                <input type="hidden" name="csrf" value={archiveCsrf} />
-                <Button type="submit" variant="outline" size="sm">
-                  <Download className="h-4 w-4" aria-hidden />
-                  Tải về toàn bộ ảnh
-                </Button>
-              </form>
-            ) : null}
+          <form method="post" action={`/api/share/${encodeURIComponent(token)}/download`}>
+            <input type="hidden" name="csrf" value={archiveCsrf} />
+            <Button type="submit" variant="outline" size="sm">
+              <Download className="h-4 w-4" aria-hidden />
+              Tải về toàn bộ ảnh
+            </Button>
+          </form>
           <button
             type="button"
             onClick={handleCopyLink}
@@ -1298,20 +1295,14 @@ export function ShareGallery({
                   </Button>
                 </div>
 
-                {page.album.allowDownloads ? (
-                  <Button asChild variant="outline" size="sm" className="w-full">
-                    <a
-                      href={`/api/share/${encodeURIComponent(token)}/download/${encodeURIComponent(currentPhoto.id)}`}
-                    >
-                      <Download className="h-4 w-4" aria-hidden />
-                      Tải ảnh gốc (nếu còn lượt)
-                    </a>
-                  </Button>
-                ) : (
-                  <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs text-muted-foreground">
-                    Album này không cho phép tải ảnh gốc.
-                  </p>
-                )}
+                <Button asChild variant="outline" size="sm" className="w-full">
+                  <a
+                    href={`/api/share/${encodeURIComponent(token)}/download/${encodeURIComponent(currentPhoto.id)}`}
+                  >
+                    <Download className="h-4 w-4" aria-hidden />
+                    Tải ảnh gốc
+                  </a>
+                </Button>
 
                 {page.album.allowNotes ? (
                   <PhotoNoteEditor

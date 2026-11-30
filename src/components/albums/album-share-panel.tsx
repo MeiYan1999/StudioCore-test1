@@ -32,8 +32,6 @@ export function AlbumSharePanel({
   shareLink,
   expiresAt,
   hasPassword,
-  allowDownloads,
-  downloadLimit,
   downloadCount,
   shareRevoked,
 }: {
@@ -41,8 +39,6 @@ export function AlbumSharePanel({
   shareLink: string | null;
   expiresAt: Date | null;
   hasPassword: boolean;
-  allowDownloads: boolean;
-  downloadLimit: number | null;
   downloadCount: number;
   shareRevoked: boolean;
 }) {
@@ -140,11 +136,7 @@ export function AlbumSharePanel({
         <div>
           <dt>Tải ảnh gốc</dt>
           <dd className="text-foreground">
-            {allowDownloads
-              ? downloadLimit !== null
-                ? `${downloadCount}/${downloadLimit} lượt`
-                : `${downloadCount} lượt (không giới hạn)`
-              : "Đang chặn"}
+            {downloadCount} lượt (không giới hạn)
           </dd>
         </div>
         <div>

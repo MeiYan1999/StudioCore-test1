@@ -91,23 +91,24 @@ describe("Share archive route", () => {
     }
   });
 
-  it("refunds the last available download if the first original fails before sending data", async () => {
-    db.update(albums).set({ downloadCount: 0, downloadLimit: 1 }).where(eq(albums.id, DEMO_ALBUM.id)).run();
+  it("allows retry after a failed ZIP even with legacy downloads disabled and capped", async () => {
+    db.update(albums).set({ downloadCount: 0, downloadLimit: 1, allowDownloads: false }).where(eq(albums.id, DEMO_ALBUM.id)).run();
     openReadStream.mockRejectedValueOnce(new Error("original failed"));
     const failed = await download();
     expect(failed.status).toBe(200);
     expect(downloadCount()).toBe(1);
     await expect(failed.arrayBuffer()).rejects.toThrow("original failed");
-    expect(downloadCount()).toBe(0);
+    expect(downloadCount()).toBe(1);
 
     openReadStream.mockImplementation(async () => Readable.from([Buffer.from("original")]));
     const retried = await download();
     expect(retried.status).toBe(200);
     await expect(retried.arrayBuffer()).resolves.toBeInstanceOf(ArrayBuffer);
-    expect(downloadCount()).toBe(1);
+    expect(downloadCount()).toBe(2);
+    db.update(albums).set({ allowDownloads: true }).where(eq(albums.id, DEMO_ALBUM.id)).run();
   });
 
-  it("keeps the allowance spent once part of an original has reached the response", async () => {
+  it("propagates a mid-stream failure without blocking another ZIP download", async () => {
     db.update(albums).set({ downloadCount: 0, downloadLimit: 1 }).where(eq(albums.id, DEMO_ALBUM.id)).run();
     const original = new PassThrough();
     openReadStream.mockResolvedValueOnce(original);
@@ -123,10 +124,14 @@ describe("Share archive route", () => {
     original.destroy(new Error("original failed"));
     await expect(reader.read()).rejects.toThrow("original failed");
     expect(downloadCount()).toBe(1);
-    expect((await download()).status).toBe(403);
+    openReadStream.mockImplementation(async () => Readable.from([Buffer.from("original")]));
+    const retried = await download();
+    expect(retried.status).toBe(200);
+    await retried.arrayBuffer();
+    expect(downloadCount()).toBe(2);
   });
 
-  it("does not refund when the client cancels the response", async () => {
+  it("allows the client to cancel the response cleanly", async () => {
     db.update(albums).set({ downloadCount: 0, downloadLimit: 1 }).where(eq(albums.id, DEMO_ALBUM.id)).run();
     openReadStream.mockImplementation(async () => new Readable({ read() {} }));
     const response = await download();

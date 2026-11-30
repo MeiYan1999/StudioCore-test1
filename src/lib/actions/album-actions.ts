@@ -62,7 +62,6 @@ function albumValues(formData: FormData): Record<string, string> {
     "sourceUrls",
     "selectionLimit",
     "extraPhotoPrice",
-    "downloadLimit",
     "password",
     "expiresAt",
   ];
@@ -86,8 +85,6 @@ function parseCreate(formData: FormData) {
     extraPhotoPrice: getFormString(formData, "extraPhotoPrice") || "0",
     allowFavorites: booleanField(formData, "allowFavorites"),
     allowNotes: booleanField(formData, "allowNotes"),
-    allowDownloads: booleanField(formData, "allowDownloads"),
-    downloadLimit: getFormString(formData, "downloadLimit"),
     password: getFormString(formData, "password"),
     expiresAt: getFormString(formData, "expiresAt"),
   });
@@ -151,11 +148,6 @@ export async function createAlbumAction(
       extraPhotoPrice: parsed.data.extraPhotoPrice,
       allowFavorites: parsed.data.allowFavorites,
       allowNotes: parsed.data.allowNotes,
-      allowDownloads: parsed.data.allowDownloads,
-      downloadLimit:
-        typeof parsed.data.downloadLimit === "number"
-          ? parsed.data.downloadLimit
-          : null,
       password: parsed.data.password || "",
       expiresAt: parsed.data.expiresAt || "",
     });
@@ -187,8 +179,6 @@ export async function updateAlbumAction(
     extraPhotoPrice: getFormString(formData, "extraPhotoPrice") || "0",
     allowFavorites: booleanField(formData, "allowFavorites"),
     allowNotes: booleanField(formData, "allowNotes"),
-    allowDownloads: booleanField(formData, "allowDownloads"),
-    downloadLimit: getFormString(formData, "downloadLimit"),
     password: getFormString(formData, "password"),
     expiresAt: getFormString(formData, "expiresAt"),
     clearPassword: booleanField(formData, "clearPassword"),
@@ -214,11 +204,6 @@ export async function updateAlbumAction(
       extraPhotoPrice: parsed.data.extraPhotoPrice,
       allowFavorites: parsed.data.allowFavorites,
       allowNotes: parsed.data.allowNotes,
-      allowDownloads: parsed.data.allowDownloads,
-      downloadLimit:
-        typeof parsed.data.downloadLimit === "number"
-          ? parsed.data.downloadLimit
-          : null,
       expiresAt: parsed.data.expiresAt || "",
       password: parsed.data.password || "",
       clearPassword: parsed.data.clearPassword,

@@ -204,8 +204,8 @@ export type CreateAlbumInput = {
   extraPhotoPrice: number;
   allowFavorites: boolean;
   allowNotes: boolean;
-  allowDownloads: boolean;
-  downloadLimit: number | null;
+  allowDownloads?: boolean;
+  downloadLimit?: number | null;
   password: string;
   expiresAt: string;
 };
@@ -220,8 +220,8 @@ export type UpdateAlbumInput = {
   extraPhotoPrice: number;
   allowFavorites: boolean;
   allowNotes: boolean;
-  allowDownloads: boolean;
-  downloadLimit: number | null;
+  allowDownloads?: boolean;
+  downloadLimit?: number | null;
   expiresAt: string;
   password: string;
   clearPassword: boolean;
@@ -271,7 +271,7 @@ function validateCommon(input: {
   selectionLimit: number;
   extraPhotoEnabled: boolean;
   extraPhotoPrice: number;
-  downloadLimit: number | null;
+  downloadLimit?: number | null;
 }): void {
   if (!input.title.trim()) {
     throw new ValidationError("Tiêu đề album là bắt buộc.");
@@ -285,7 +285,7 @@ function validateCommon(input: {
   if (input.extraPhotoEnabled && (!Number.isInteger(input.extraPhotoPrice) || input.extraPhotoPrice < 0)) {
     throw new ValidationError("Đơn giá ảnh thêm không hợp lệ.");
   }
-  if (input.downloadLimit !== null && (!Number.isInteger(input.downloadLimit) || input.downloadLimit < 1)) {
+  if (input.downloadLimit != null && (!Number.isInteger(input.downloadLimit) || input.downloadLimit < 1)) {
     throw new ValidationError("Giới hạn tải phải là số nguyên dương.");
   }
 }
