@@ -666,8 +666,20 @@ export async function openGoogleFile(
   fileId: string,
   signal: AbortSignal,
 ): Promise<ReadableStream<Uint8Array>> {
-  const auth = await resolveGoogleDriveAuth(db, tenantId, true);
-  return fetchGoogleFile(fileId, auth, signal);
+  const auth = await resolveGoogleDriveAuth(db, tenantId, true).catch((error: unknown) => {
+    if (!(error instanceof ValidationError)) throw error;
+    return null;
+  });
+  if (auth) return fetchGoogleFile(fileId, auth, signal);
+
+  const response = await fetch(`https://drive.google.com/uc?id=${encodeURIComponent(fileId)}&export=download`, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),
+  });
+  if (!response.ok || !response.body || /^text\/html\b/i.test(response.headers.get("content-type") ?? "")) {
+    await response.body?.cancel();
+    throw new ValidationError(`Không tải được file Google Drive công khai (HTTP ${response.status}).`);
+  }
+  return response.body;
 }
 
 async function fetchGoogleFile(fileId: string, auth: GoogleDriveAuth, signal?: AbortSignal) {

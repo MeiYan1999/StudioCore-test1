@@ -2,7 +2,9 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createTestDb } from "../helpers/test-db";
 import type { AppDb } from "@/lib/db/client";
 import type { ActorContext } from "@/lib/auth/types";
+import { DEMO_SECONDARY_TENANT } from "@/lib/demo-accounts";
 import {
+  openGoogleFile,
   resolveGoogleDriveAuth,
   scanGoogleDriveFolder,
 } from "@/lib/services/drive-connection-service";
@@ -54,6 +56,23 @@ describe("Google Drive Public & Connected Folder Scan", () => {
   it("báo lỗi hướng dẫn rõ ràng khi chưa có API key và chưa có tài khoản nào kết nối", async () => {
     await expect(resolveGoogleDriveAuth(db, actor.tenantId)).rejects.toThrow(
       /Chưa cấu hình GOOGLE_API_KEY hoặc chưa kết nối Google Drive/,
+    );
+  });
+
+  it("streams a public original without using another tenant's Drive connection", async () => {
+    db.insert(driveConnections).values({
+      id: "other-tenant-drive",
+      tenantId: DEMO_SECONDARY_TENANT.id,
+      provider: "google",
+      status: "connected",
+      refreshTokenEncrypted: encryptSecret("other-tenant-token"),
+    }).run();
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(new Uint8Array([1, 2, 3])));
+    const stream = await openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal);
+    expect(new Uint8Array(await new Response(stream).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      "https://drive.google.com/uc?id=file-123&export=download",
+      { signal: expect.any(AbortSignal) },
     );
   });
 
