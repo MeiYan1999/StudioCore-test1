@@ -341,6 +341,7 @@ export type GoogleDriveAuth =
 export async function resolveGoogleDriveAuth(
   db: AppDb,
   tenantId?: string,
+  tenantOnly = false,
 ): Promise<GoogleDriveAuth> {
   const apiKey =
     process.env.GOOGLE_API_KEY?.trim() ||
@@ -361,7 +362,7 @@ export async function resolveGoogleDriveAuth(
     }
   }
 
-  const anyConn = db
+  const anyConn = tenantOnly ? undefined : db
     .select()
     .from(driveConnections)
     .where(
@@ -387,7 +388,13 @@ export async function resolveGoogleDriveAuth(
   );
 }
 
-async function driveFetch(url: string, auth: GoogleDriveAuth): Promise<Response> {
+const DRIVE_TIMEOUT_MS = 25_000;
+
+async function driveFetch(
+  url: string,
+  auth: GoogleDriveAuth,
+  streamSignal?: AbortSignal,
+): Promise<Response> {
   let targetUrl = url;
   const headers: Record<string, string> = {};
 
@@ -401,12 +408,13 @@ async function driveFetch(url: string, auth: GoogleDriveAuth): Promise<Response>
 
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    streamSignal?.throwIfAborted();
     try {
-      const response = await fetch(targetUrl, {
-        headers,
-        signal: AbortSignal.timeout(25_000),
-      });
+      const response = streamSignal
+        ? await fetchDriveStreamHeaders(targetUrl, streamSignal, headers)
+        : await fetch(targetUrl, { headers, signal: AbortSignal.timeout(DRIVE_TIMEOUT_MS) });
       if (response.ok) return response;
+      if (streamSignal) await response.body?.cancel();
       if (response.status === 401) {
         throw new AuthorizationError("Google access token hoặc API key không hợp lệ.");
       }
@@ -425,6 +433,7 @@ async function driveFetch(url: string, auth: GoogleDriveAuth): Promise<Response>
       }
       lastError = new Error(`Google Drive HTTP ${response.status}`);
     } catch (error) {
+      streamSignal?.throwIfAborted();
       if (error instanceof ValidationError || error instanceof AuthorizationError) {
         throw error;
       }
@@ -435,6 +444,41 @@ async function driveFetch(url: string, auth: GoogleDriveAuth): Promise<Response>
   throw lastError instanceof Error
     ? lastError
     : new Error("Không gọi được Google Drive API.");
+}
+
+async function fetchDriveStreamHeaders(url: string, signal: AbortSignal, headers?: Record<string, string>) {
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(new Error("Quá thời gian chờ phản hồi Google Drive.")), DRIVE_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...(headers && { headers }), signal: AbortSignal.any([signal, deadline.signal]) });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function withDriveIdleTimeout(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  const reader = body.getReader();
+  return new ReadableStream({
+    async pull(controller) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const result = await Promise.race([
+          reader.read(),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("Quá thời gian chờ dữ liệu Google Drive.")), DRIVE_TIMEOUT_MS);
+          }),
+        ]);
+        if (result.done) controller.close();
+        else controller.enqueue(result.value);
+      } catch (error) {
+        controller.error(error);
+        void reader.cancel(error).catch(() => {});
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
 }
 
 export type GoogleDriveFile = {
@@ -654,16 +698,55 @@ export async function downloadGoogleFile(
   fileId: string,
 ): Promise<Buffer> {
   const auth = await resolveGoogleDriveAuth(db, tenantId);
+  const body = await fetchGoogleFile(fileId, auth);
+  return Buffer.from(await new Response(body).arrayBuffer());
+}
+
+function isDriveHtml(response: Response): boolean {
+  return /^(text\/html|application\/xhtml\+xml)\b/i.test(response.headers.get("content-type") ?? "");
+}
+
+export async function openGoogleFile(
+  db: AppDb,
+  tenantId: string,
+  fileId: string,
+  signal: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  const auth = await resolveGoogleDriveAuth(db, tenantId, true).catch((error: unknown) => {
+    if (!(error instanceof ValidationError)) throw error;
+    return null;
+  });
+  if (auth) return withDriveIdleTimeout(await fetchGoogleFile(fileId, auth, signal));
+
+  const query = `id=${encodeURIComponent(fileId)}&export=download`;
+  let response = await fetchDriveStreamHeaders(
+    `https://drive.google.com/uc?${query}`, signal,
+  );
+  if (response.ok && isDriveHtml(response)) {
+    await response.body?.cancel();
+    response = await fetchDriveStreamHeaders(
+      `https://drive.usercontent.google.com/download?${query}&confirm=t`, signal,
+    );
+  }
+  if (!response.ok || !response.body || isDriveHtml(response)) {
+    await response.body?.cancel();
+    throw new ValidationError(`Không tải được file Google Drive công khai (HTTP ${response.status}).`);
+  }
+  return withDriveIdleTimeout(response.body);
+}
+
+async function fetchGoogleFile(fileId: string, auth: GoogleDriveAuth, signal?: AbortSignal) {
   const response = await driveFetch(
     `${GOOGLE_DRIVE_API}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`,
     auth,
+    signal,
   );
-  if (!response.ok) {
+  if (!response.ok || !response.body) {
     throw new ValidationError(
       `Không tải được file Google Drive (HTTP ${response.status}).`,
     );
   }
-  return Buffer.from(await response.arrayBuffer());
+  return response.body;
 }
 
 export function clearGoogleScanCache(tenantId: string): void {

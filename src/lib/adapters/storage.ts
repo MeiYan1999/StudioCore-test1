@@ -1,9 +1,12 @@
 import type { Buffer } from "node:buffer";
+import { createReadStream } from "node:fs";
+import type { Readable } from "node:stream";
 import {
   MAX_UPLOAD_BYTES,
   processImageBuffer,
   publicUploadUrl,
   readStorageBuffer,
+  resolveStoragePath,
   writeStorageBuffer,
 } from "../storage/local-storage";
 import { createR2Adapter, getR2Config } from "../storage/r2-storage";
@@ -28,6 +31,7 @@ export type StorageAdapter = {
   label: string;
   put(key: string, buffer: Buffer): Promise<void>;
   read(key: string): Promise<Buffer>;
+  openReadStream?(key: string, signal: AbortSignal): Promise<Readable>;
   remove?(key: string): Promise<void>;
   processImage(buffer: Buffer, keyBase: string): Promise<ProcessedImage>;
   publicUrl(key: string): string;
@@ -43,6 +47,9 @@ const localAdapter: StorageAdapter = {
   },
   async read(key) {
     return readStorageBuffer(key);
+  },
+  async openReadStream(key, signal) {
+    return createReadStream(/* turbopackIgnore: true */ resolveStoragePath(key), { signal });
   },
   async processImage(buffer, keyBase) {
     return processImageBuffer(buffer, keyBase);

@@ -2,7 +2,9 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createTestDb } from "../helpers/test-db";
 import type { AppDb } from "@/lib/db/client";
 import type { ActorContext } from "@/lib/auth/types";
+import { DEMO_SECONDARY_TENANT } from "@/lib/demo-accounts";
 import {
+  openGoogleFile,
   resolveGoogleDriveAuth,
   scanGoogleDriveFolder,
 } from "@/lib/services/drive-connection-service";
@@ -39,6 +41,7 @@ describe("Google Drive Public & Connected Folder Scan", () => {
 
   afterEach(() => {
     process.env = { ...originalEnv };
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -55,6 +58,94 @@ describe("Google Drive Public & Connected Folder Scan", () => {
     await expect(resolveGoogleDriveAuth(db, actor.tenantId)).rejects.toThrow(
       /Chưa cấu hình GOOGLE_API_KEY hoặc chưa kết nối Google Drive/,
     );
+  });
+
+  it("streams a public original without using another tenant's Drive connection", async () => {
+    db.insert(driveConnections).values({
+      id: "other-tenant-drive",
+      tenantId: DEMO_SECONDARY_TENANT.id,
+      provider: "google",
+      status: "connected",
+      refreshTokenEncrypted: encryptSecret("other-tenant-token"),
+    }).run();
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(new Uint8Array([1, 2, 3])));
+    const stream = await openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal);
+    expect(new Uint8Array(await new Response(stream).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      "https://drive.google.com/uc?id=file-123&export=download",
+      { signal: expect.any(AbortSignal) },
+    );
+  });
+
+  it("uses the fixed Google confirmation endpoint instead of trusting the interstitial HTML", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response('<form action="https://other.test/"></form>', {
+        headers: { "content-type": "text/html; charset=UTF-8" },
+      }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3])));
+    const stream = await openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal);
+    expect(new Uint8Array(await new Response(stream).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://drive.google.com/uc?id=file-123&export=download",
+      "https://drive.usercontent.google.com/download?id=file-123&export=download&confirm=t",
+    ]);
+  });
+
+  it("rejects another HTML page from the Drive confirmation endpoint", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response("Not a photo", { headers: { "content-type": "text/html" } }));
+    await expect(openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal))
+      .rejects.toThrow("Không tải được file Google Drive công khai");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([true, false])("streams beyond 25 seconds while bytes arrive (API key: %s)", async (withApiKey) => {
+    if (withApiKey) process.env.GOOGLE_API_KEY = "AIzaSyMockKey";
+    vi.useFakeTimers();
+    let upstream!: ReadableStreamDefaultController<Uint8Array>;
+    let fetchSignal: AbortSignal | undefined;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_, init) => {
+      fetchSignal = init?.signal ?? undefined;
+      return new Response(new ReadableStream<Uint8Array>({
+        start(controller) { upstream = controller; },
+      }));
+    });
+    const stream = await openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal);
+    const reader = stream.getReader();
+    for (const byte of [1, 2]) {
+      const chunk = reader.read();
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(fetchSignal?.aborted).toBe(false);
+      upstream.enqueue(new Uint8Array([byte]));
+      await expect(chunk).resolves.toEqual({ done: false, value: new Uint8Array([byte]) });
+    }
+    upstream.close();
+    await expect(reader.read()).resolves.toMatchObject({ done: true });
+  });
+
+  it("cancels a stalled Drive body after 25 seconds without bytes", async () => {
+    vi.useFakeTimers();
+    const cancel = vi.fn();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(new ReadableStream({ cancel })));
+    const stream = await openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal);
+    const result = expect(stream.getReader().read()).rejects.toThrow("Quá thời gian chờ dữ liệu");
+    await vi.advanceTimersByTimeAsync(25_000);
+    await result;
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("times out a public Drive request still waiting for headers", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_, init) => {
+      const signal = init?.signal;
+      return new Promise((_, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    });
+    const result = expect(openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal))
+      .rejects.toThrow("Quá thời gian chờ phản hồi");
+    await vi.advanceTimersByTimeAsync(25_000);
+    await result;
   });
 
   it("phát hiện link là tập tin đơn lẻ thay vì thư mục và báo lỗi dễ hiểu", async () => {
