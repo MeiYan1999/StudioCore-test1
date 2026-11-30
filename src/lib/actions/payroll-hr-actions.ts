@@ -163,7 +163,7 @@ export async function saveCommissionRuleAction(
       type,
       value: Number(getFormString(formData, "value")),
       effectiveFrom: getFormString(formData, "effectiveFrom"),
-      active: getFormString(formData, "active") !== "off",
+      active: formData.get("active") === "on",
     });
   } catch (error) {
     return { status: "error", message: errorMessage(error) };
