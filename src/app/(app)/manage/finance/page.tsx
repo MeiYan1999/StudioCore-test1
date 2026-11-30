@@ -134,7 +134,7 @@ export default async function FinancePage({
   const ledger = listTransactions(db, actor, { ...filters, page, pageSize: 20 });
   const expenses = listExpenses(db, actor, filters);
   const canViewFinance = hasPermission(actor.permissions, "taichinh.xem");
-  const canManageFinance = canViewFinance && hasAnyPermission(actor.permissions, ["soquy.ghi", "finance.manage"]);
+  const canManageFinance = canViewFinance && hasPermission(actor.permissions, "finance.manage");
   const debt = canViewFinance ? listDebtors(db, actor, { branchId: params.branchId }) : null;
   const period = currentPeriod();
   const budgets = canViewFinance ? listBudgets(db, actor, period) : null;

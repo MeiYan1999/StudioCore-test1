@@ -79,7 +79,7 @@ export default async function RolesPage({
 
       {/* Sub-navigation: Staff / Roles / Audit Log */}
       <nav aria-label="Điều hướng nhân sự và phân quyền" className="flex flex-wrap items-center gap-2">
-        {hasPermission(actor.permissions, "nhansu.quanly") && (
+        {hasPermission(actor.permissions, "staff.view") && (
           <Button asChild variant="outline" size="sm">
             <Link href="/manage/staff">
               <Users className="h-4 w-4" aria-hidden="true" />
@@ -95,7 +95,7 @@ export default async function RolesPage({
         </Button>
         {hasPermission(actor.permissions, "nhatky.xem") && (
           <Button asChild variant="outline" size="sm">
-            <Link href="/manage/audit">
+            <Link href="/manage/activity-log">
               <ScrollText className="h-4 w-4" aria-hidden="true" />
               Nhật ký hoạt động
             </Link>

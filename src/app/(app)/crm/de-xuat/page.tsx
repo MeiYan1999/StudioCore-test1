@@ -209,7 +209,7 @@ export default async function ProposalsPage({
                       />
                     </>
                   )}
-                  {proposal.orderId && (
+                  {proposal.orderId && hasPermission(actor.permissions, "orders.view") && (
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/manage/orders/${proposal.orderId}`}>Xem đơn hàng</Link>
                     </Button>
