@@ -980,6 +980,14 @@ export function authorizeShareArchive(
   }, { behavior: "immediate" });
 }
 
+export function refundShareArchive(db: AppDb, album: Pick<Album, "id" | "tenantId">): void {
+  db.transaction((tx) => {
+    tx.update(albums)
+      .set({ downloadCount: sql`max(0, ${albums.downloadCount} - 1)`, updatedAt: new Date() })
+      .where(and(eq(albums.id, album.id), eq(albums.tenantId, album.tenantId))).run();
+  }, { behavior: "immediate" });
+}
+
 export function authorizeShareDownload(
   db: AppDb,
   rawToken: string,

@@ -8,7 +8,7 @@ import { DEMO_ALBUM, demoPhotoStorageKey } from "@/lib/demo-album";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { attachmentHeader } from "@/lib/http/download";
 import { openGoogleFile } from "@/lib/services/drive-connection-service";
-import { authorizeShareArchive, getShareAlbumByToken } from "@/lib/services/share-service";
+import { authorizeShareArchive, getShareAlbumByToken, refundShareArchive } from "@/lib/services/share-service";
 import { shareAccessCookieName, verifyShareAccess } from "@/lib/share/access";
 import { isSafeStorageKey } from "@/lib/storage/file-access";
 
@@ -25,6 +25,27 @@ function isSameOrigin(request: Request): boolean {
   return Boolean(host && origin === `${new URL(request.url).protocol}//${host}`);
 }
 
+function archiveBody(output: Readable): ReadableStream<Uint8Array> {
+  const chunks = output.iterator();
+  let cancelled = false;
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const chunk = await chunks.next();
+        if (cancelled) return;
+        if (chunk.done) controller.close();
+        else controller.enqueue(chunk.value);
+      } catch (error) {
+        if (!cancelled) controller.error(error);
+      }
+    },
+    cancel() {
+      cancelled = true;
+      output.destroy();
+    },
+  });
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
   if (!isSameOrigin(request)) return new Response("Yêu cầu tải album không hợp lệ.", { status: 403 });
   const { token } = await params;
@@ -34,19 +55,42 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const cookieStore = await cookies();
   const verified = await verifyShareAccess(cookieStore.get(shareAccessCookieName(album.id))?.value ?? null, album.id, album.token);
 
+  let refundOnSetupFailure: (() => void) | undefined;
   try {
-    const archive = authorizeShareArchive(db, token, verified);
     const storage = getStorageAdapter();
     const zip = new ZipFile();
     const output = zip.outputStream as Readable;
+    const archive = authorizeShareArchive(db, token, verified);
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, request.signal]);
     let active: Readable | undefined;
+    let refunded = false;
+    const refund = () => {
+      if (refunded || request.signal.aborted || output.destroyed) return;
+      refunded = true;
+      try {
+        refundShareArchive(db, archive.album);
+      } catch {
+        console.error("Failed to refund share archive download.");
+      }
+    };
+    refundOnSetupFailure = () => {
+      refund();
+      output.destroy();
+    };
+    const fail = (error: Error) => {
+      refund();
+      output.destroy(error);
+    };
+    const onAbort = () => output.destroy();
+    request.signal.addEventListener("abort", onAbort, { once: true });
     output.once("close", () => {
+      request.signal.removeEventListener("abort", onAbort);
       controller.abort();
       active?.destroy();
     });
-    zip.on("error", (error: Error) => output.destroy(error));
+    if (request.signal.aborted) onAbort();
+    zip.on("error", fail);
     for (const [index, photo] of archive.photos.entries()) {
       const filename = photo.filename.replace(/[\\/:\x00-\x1f\x7f]/g, "_").slice(-180);
       zip.addReadStreamLazy(`${index + 1}-${filename}`, { compress: false }, (done) => {
@@ -63,19 +107,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
           return storage.openReadStream(photo.storageKey, signal);
         };
         void open().then((stream) => {
-          if (signal.aborted) {
+          if (signal.aborted || output.destroyed) {
             stream.destroy();
             output.destroy();
             return;
           }
           active = stream;
-          stream.once("error", (error) => output.destroy(error));
+          stream.once("error", fail);
+          stream.once("close", () => {
+            if (!stream.readableEnded && !signal.aborted && !output.destroyed) {
+              fail(new Error("Luồng tải ảnh gốc bị ngắt."));
+            }
+          });
           done(null, stream);
-        }, (error: Error) => output.destroy(error));
+        }, fail);
       });
     }
     zip.end();
-    return new Response(Readable.toWeb(output) as ReadableStream, {
+    return new Response(archiveBody(output), {
       headers: {
         "Content-Type": "application/zip",
         "Content-Disposition": attachmentHeader(`${archive.album.title}.zip`),
@@ -83,6 +132,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       },
     });
   } catch (error) {
+    refundOnSetupFailure?.();
     if (error instanceof AuthorizationError || error instanceof ValidationError) {
       return new Response(error.message, { status: 403 });
     }
