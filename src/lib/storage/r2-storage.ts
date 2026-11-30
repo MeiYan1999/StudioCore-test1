@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import crypto from "node:crypto";
+import { Readable } from "node:stream";
 import {
   S3Client,
   PutObjectCommand,
@@ -123,6 +124,15 @@ export function createR2Adapter(): StorageAdapter {
         throw new Error(`Không tìm thấy file trên R2: ${key}`);
       }
       return Buffer.from(bytes);
+    },
+
+    async openReadStream(key, signal) {
+      const res = await s3.send(new GetObjectCommand({
+        Bucket: cfg.bucketName,
+        Key: key.replace(/^\/+/, ""),
+      }), { abortSignal: signal });
+      if (!(res.Body instanceof Readable)) throw new Error("Không đọc được file từ R2.");
+      return res.Body;
     },
 
     async processImage(buffer: Buffer, keyBase: string): Promise<ProcessedImage> {

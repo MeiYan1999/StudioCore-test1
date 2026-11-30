@@ -22,11 +22,13 @@ import {
   type CreateAlbumInput,
 } from "@/lib/services/album-service";
 import {
+  authorizeShareArchive,
   authorizeShareDownload,
   evaluateShareAccess,
   getShareGalleryPage,
   isLiveShareDerivative,
   submitShareSelection,
+  updateAllSharePhotoSelections,
   updateSharePhotoSelection,
   verifySharePassword,
 } from "@/lib/services/share-service";
@@ -308,6 +310,39 @@ describe("album và PhotoShare", () => {
         getAlbumDetail(db, owner, blocked.albumId).photos[0]?.id ?? "",
       ),
     ).toThrow(/không cho phép/);
+  });
+
+  it("chọn và bỏ chọn cả album, giữ ghi chú và tôn trọng quota, mật khẩu, khóa", async () => {
+    const { albumId, rawToken } = await createAlbum(db, owner, baseInput({ password: "Album@123" }));
+    const detail = getAlbumDetail(db, owner, albumId);
+    const id = detail.photos[0].id;
+    updateSharePhotoSelection(db, rawToken, true, id, { selected: true, favorite: true, note: "Giữ lại" });
+    expect(() => updateAllSharePhotoSelections(db, rawToken, false, true)).toThrow(/truy cập/);
+    expect(() => updateAllSharePhotoSelections(db, rawToken, true, true)).toThrow(/tối đa/);
+    expect(getAlbumDetail(db, owner, albumId).stats.selectedCount).toBe(1);
+    submitShareSelection(db, rawToken, true);
+    db.update(albums).set({ extraPhotoEnabled: true, extraPhotoPrice: 100 }).where(eq(albums.id, albumId)).run();
+    expect(updateAllSharePhotoSelections(db, rawToken, true, true)).toMatchObject({ selectedCount: 12, extraCount: 7, extraFee: 700 });
+    expect(updateAllSharePhotoSelections(db, rawToken, true, true).selectedCount).toBe(12);
+    expect(updateAllSharePhotoSelections(db, rawToken, true, false)).toMatchObject({ selectedCount: 0, favoriteCount: 1, noteCount: 1 });
+    setAlbumSelectionLock(db, owner, albumId, true);
+    expect(() => updateAllSharePhotoSelections(db, rawToken, true, true)).toThrow(/đã khóa/);
+  });
+
+  it("ZIP chỉ gồm ảnh sẵn sàng của album và dùng một lượt tải", async () => {
+    const { albumId, rawToken } = await createAlbum(db, owner, baseInput({ downloadLimit: 1, password: "Album@123" }));
+    const target = getAlbumDetail(db, owner, albumId).photos[0];
+    db.update(photos).set({ status: "missing" }).where(eq(photos.id, target.id)).run();
+    expect(() => authorizeShareArchive(db, rawToken, false)).toThrow(/Không thể tải/);
+    expect(() => authorizeShareArchive(db, "invalid-share-token", true)).toThrow(/Không thể tải/);
+    db.update(albums).set({ allowDownloads: false }).where(eq(albums.id, albumId)).run();
+    expect(() => authorizeShareArchive(db, rawToken, true)).toThrow(/không cho phép/);
+    db.update(albums).set({ allowDownloads: true }).where(eq(albums.id, albumId)).run();
+    const result = authorizeShareArchive(db, rawToken, true);
+    expect(result.album.id).toBe(albumId);
+    expect(result.photos).toHaveLength(11);
+    expect(result.photos.map((photo) => photo.filename)).not.toContain(target.filename);
+    expect(() => authorizeShareArchive(db, rawToken, true)).toThrow(/giới hạn/);
   });
 
   it("rescan đánh dấu ảnh biến mất là missing, không xóa lựa chọn", async () => {

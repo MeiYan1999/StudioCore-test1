@@ -450,6 +450,63 @@ function lockForEditing(album: Album): void {
   }
 }
 
+export function updateAllSharePhotoSelections(
+  db: AppDb,
+  rawToken: string,
+  passwordVerified: boolean,
+  selected: boolean,
+): ShareSelectionSummary {
+  return db.transaction((tx) => {
+    const access = evaluateShareAccess(tx, rawToken, passwordVerified);
+    if (!access.ok) throw new AuthorizationError("Không thể truy cập album chia sẻ này.");
+    const { album } = access;
+    lockForEditing(album);
+    const scope = and(eq(photoSelections.albumId, album.id), eq(photoSelections.tenantId, album.tenantId));
+    if (selected) {
+      const unselected = tx
+        .select({ id: photos.id, code: photos.code })
+        .from(photos)
+        .leftJoin(photoSelections, and(scope, eq(photoSelections.photoId, photos.id)))
+        .where(and(
+          eq(photos.albumId, album.id),
+          eq(photos.tenantId, album.tenantId),
+          eq(photos.status, "ready"),
+          or(isNull(photoSelections.id), eq(photoSelections.selected, false)),
+        )).all();
+      if (!album.extraPhotoEnabled && unselected.length &&
+        countsForAlbum(tx, album).selected + unselected.length > album.selectionLimit) {
+        throw new ValidationError(`Album chỉ cho phép chọn tối đa ${album.selectionLimit} ảnh.`);
+      }
+      const now = new Date();
+      for (const photo of unselected) {
+        tx.insert(photoSelections).values({
+          id: crypto.randomUUID(),
+          tenantId: album.tenantId,
+          albumId: album.id,
+          photoId: photo.id,
+          codeSnapshot: photo.code,
+          selected: true,
+        }).onConflictDoUpdate({
+          target: [photoSelections.albumId, photoSelections.photoId],
+          set: { selected: true, codeSnapshot: photo.code, updatedAt: now },
+          setWhere: eq(photoSelections.tenantId, album.tenantId),
+        }).run();
+      }
+    } else {
+      tx.delete(photoSelections).where(and(scope, eq(photoSelections.selected, true),
+        eq(photoSelections.favorite, false), isNull(photoSelections.note), isNull(photoSelections.markup))).run();
+      tx.update(photoSelections).set({ selected: false, extraFee: 0, updatedAt: new Date() })
+        .where(and(scope, eq(photoSelections.selected, true))).run();
+    }
+
+    writeAudit(tx, {
+      tenantId: album.tenantId, actorId: null, action: "albums.share.selection.update",
+      entity: "album", entityId: album.id, metadata: { all: true, selected },
+    });
+    return currentSelectionSummary(tx, album);
+  }, { behavior: "immediate" });
+}
+
 export function updateSharePhotoSelection(
   db: AppDb,
   rawToken: string,
@@ -893,6 +950,34 @@ export function shareSelectionLabel(status: string): string {
   return (
     SELECTION_STATUS_META[status as SelectionStatus]?.label ?? "Không xác định"
   );
+}
+
+export function authorizeShareArchive(
+  db: AppDb,
+  rawToken: string,
+  passwordVerified: boolean,
+): { album: Album; photos: Pick<Photo, "filename" | "storageKey">[] } {
+  return db.transaction((tx) => {
+    const access = evaluateShareAccess(tx, rawToken, passwordVerified);
+    if (!access.ok) throw new AuthorizationError("Không thể tải ảnh từ album này.");
+    const { album } = access;
+    if (!album.allowDownloads) throw new AuthorizationError("Album không cho phép tải ảnh gốc.");
+    if (album.downloadLimit !== null && album.downloadCount >= album.downloadLimit) {
+      throw new ValidationError(`Album đã đạt giới hạn ${album.downloadLimit} lượt tải.`);
+    }
+    const entries = tx.select({ filename: photos.filename, storageKey: photos.storageKey }).from(photos)
+      .where(and(eq(photos.albumId, album.id), eq(photos.tenantId, album.tenantId), eq(photos.status, "ready")))
+      .orderBy(asc(photos.sortOrder), asc(photos.id)).all();
+    if (!entries.length) throw new ValidationError("Album chưa có ảnh để tải.");
+
+    tx.update(albums).set({ downloadCount: album.downloadCount + 1, updatedAt: new Date() })
+      .where(and(eq(albums.id, album.id), eq(albums.tenantId, album.tenantId))).run();
+    writeAudit(tx, {
+      tenantId: album.tenantId, actorId: null, action: "albums.share.download",
+      entity: "album", entityId: album.id, metadata: { all: true, count: entries.length },
+    });
+    return { album, photos: entries };
+  }, { behavior: "immediate" });
 }
 
 export function authorizeShareDownload(

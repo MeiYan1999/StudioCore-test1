@@ -341,6 +341,7 @@ export type GoogleDriveAuth =
 export async function resolveGoogleDriveAuth(
   db: AppDb,
   tenantId?: string,
+  tenantOnly = false,
 ): Promise<GoogleDriveAuth> {
   const apiKey =
     process.env.GOOGLE_API_KEY?.trim() ||
@@ -361,7 +362,7 @@ export async function resolveGoogleDriveAuth(
     }
   }
 
-  const anyConn = db
+  const anyConn = tenantOnly ? undefined : db
     .select()
     .from(driveConnections)
     .where(
@@ -387,7 +388,7 @@ export async function resolveGoogleDriveAuth(
   );
 }
 
-async function driveFetch(url: string, auth: GoogleDriveAuth): Promise<Response> {
+async function driveFetch(url: string, auth: GoogleDriveAuth, signal?: AbortSignal): Promise<Response> {
   let targetUrl = url;
   const headers: Record<string, string> = {};
 
@@ -401,10 +402,11 @@ async function driveFetch(url: string, auth: GoogleDriveAuth): Promise<Response>
 
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    signal?.throwIfAborted();
     try {
       const response = await fetch(targetUrl, {
         headers,
-        signal: AbortSignal.timeout(25_000),
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(25_000)]) : AbortSignal.timeout(25_000),
       });
       if (response.ok) return response;
       if (response.status === 401) {
@@ -654,16 +656,32 @@ export async function downloadGoogleFile(
   fileId: string,
 ): Promise<Buffer> {
   const auth = await resolveGoogleDriveAuth(db, tenantId);
+  const body = await fetchGoogleFile(fileId, auth);
+  return Buffer.from(await new Response(body).arrayBuffer());
+}
+
+export async function openGoogleFile(
+  db: AppDb,
+  tenantId: string,
+  fileId: string,
+  signal: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  const auth = await resolveGoogleDriveAuth(db, tenantId, true);
+  return fetchGoogleFile(fileId, auth, signal);
+}
+
+async function fetchGoogleFile(fileId: string, auth: GoogleDriveAuth, signal?: AbortSignal) {
   const response = await driveFetch(
     `${GOOGLE_DRIVE_API}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`,
     auth,
+    signal,
   );
-  if (!response.ok) {
+  if (!response.ok || !response.body) {
     throw new ValidationError(
       `Không tải được file Google Drive (HTTP ${response.status}).`,
     );
   }
-  return Buffer.from(await response.arrayBuffer());
+  return response.body;
 }
 
 export function clearGoogleScanCache(tenantId: string): void {

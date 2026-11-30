@@ -57,6 +57,7 @@ import {
   loadShareCodesAction,
   loadSharePageAction,
   submitShareSelectionAction,
+  updateAllSharePhotosAction,
   updateSharePhotoAction,
 } from "@/lib/actions/share-actions";
 import {
@@ -191,6 +192,13 @@ export function ShareGallery({
   const [tab, setTab] = useState<"all" | "selected" | "notes">("all");
   const [folderId, setFolderId] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [bulkSelecting, setBulkSelecting] = useState(false);
+  const requestPending = useRef(false);
+  const pendingEdits = useRef(0);
+  const bulkPending = useRef(false);
+  const loadSentinel = useRef<HTMLDivElement>(null);
   const [copying, setCopying] = useState(false);
   const [copyNotes, setCopyNotes] = useState(false);
   const [openPhotoId, setOpenPhotoId] = useState<string | null>(null);
@@ -217,45 +225,126 @@ export function ShareGallery({
 
   const loadPage = useCallback(
     async (nextTab: "all" | "selected" | "notes", nextFolderId: string) => {
+      if (requestPending.current) return;
+      requestPending.current = true;
       setLoading(true);
-      const result = await loadSharePageAction({
-        token,
-        tab: nextTab,
-        folderId: nextFolderId || undefined,
-        page: 1,
-      });
-      setLoading(false);
-      if (!result.ok) {
-        toast.error(reasonMessage(result.reason));
-        return;
+      try {
+        const result = await loadSharePageAction({
+          token,
+          tab: nextTab,
+          folderId: nextFolderId || undefined,
+          page: 1,
+        });
+        if (!result.ok) {
+          toast.error(reasonMessage(result.reason));
+          return;
+        }
+        setPage(result.page);
+        setTab(nextTab);
+        setFolderId(nextFolderId);
+        setLoadFailed(false);
+        setOpenPhotoId(null);
+      } catch {
+        toast.error("Không thể tải ảnh. Vui lòng thử lại.");
+      } finally {
+        requestPending.current = false;
+        setLoading(false);
       }
-      setPage(result.page);
-      setTab(nextTab);
-      setFolderId(nextFolderId);
-      setOpenPhotoId(null);
     },
     [token],
   );
 
   const loadMore = useCallback(async () => {
-    if (loading || !page.hasMore) return;
-    setLoading(true);
-    const result = await loadSharePageAction({
-      token,
-      tab,
-      folderId: folderId || undefined,
-      page: page.page + 1,
-    });
-    setLoading(false);
-    if (!result.ok) {
-      toast.error(reasonMessage(result.reason));
-      return;
+    if (requestPending.current || !page.hasMore) return;
+    requestPending.current = true;
+    setLoadingMore(true);
+    try {
+      const result = await loadSharePageAction({
+        token,
+        tab,
+        folderId: folderId || undefined,
+        page: page.page + 1,
+      });
+      if (!result.ok) {
+        setLoadFailed(true);
+        toast.error(reasonMessage(result.reason));
+        return;
+      }
+      setPage((previous) => {
+        const seen = new Set(previous.photos.map((photo) => photo.id));
+        return { ...result.page, photos: [...previous.photos, ...result.page.photos.filter((photo) => !seen.has(photo.id))] };
+      });
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
+      toast.error("Không thể tải thêm ảnh. Vui lòng thử lại.");
+    } finally {
+      requestPending.current = false;
+      setLoadingMore(false);
     }
-    setPage((previous) => ({
-      ...result.page,
-      photos: [...previous.photos, ...result.page.photos],
-    }));
-  }, [folderId, loading, page.hasMore, page.page, tab, token]);
+  }, [folderId, page.hasMore, page.page, tab, token]);
+
+  useEffect(() => {
+    const sentinel = loadSentinel.current;
+    if (!sentinel || loading || loadingMore || bulkSelecting || loadFailed || openPhotoId) return;
+    if (typeof IntersectionObserver !== "undefined") {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) void loadMore();
+      }, { rootMargin: "400px 0px" });
+      observer.observe(sentinel);
+      return () => observer.disconnect();
+    }
+    const check = () => {
+      if (sentinel.getBoundingClientRect().top <= window.innerHeight + 400) void loadMore();
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    const frame = window.requestAnimationFrame(check);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [bulkSelecting, loadFailed, loadMore, loading, loadingMore, openPhotoId]);
+
+  async function updateAll(selected: boolean) {
+    if (requestPending.current || pendingEdits.current || locked || submitting) return;
+    requestPending.current = true;
+    bulkPending.current = true;
+    setBulkSelecting(true);
+    try {
+      const result = await updateAllSharePhotosAction({ token, selected });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      if (tab === "selected" && selected) {
+        const refreshed = await loadSharePageAction({ token, folderId: folderId || undefined });
+        if (refreshed.ok) {
+          setPage(refreshed.page);
+          setTab("all");
+        }
+      }
+      setPage((previous) => ({
+        ...previous,
+        photos: tab === "selected" && !selected ? [] : previous.photos.map((photo) => ({ ...photo, selected })),
+        hasMore: tab === "selected" && !selected ? false : previous.hasMore,
+        counts: {
+          ...previous.counts,
+          selected: result.summary.selectedCount,
+          extraCount: result.summary.extraCount,
+          extraFee: result.summary.extraFee,
+        },
+      }));
+      toast.success(selected ? "Đã chọn tất cả ảnh trong album." : "Đã bỏ chọn tất cả ảnh.");
+    } catch {
+      toast.error("Không thể cập nhật lựa chọn. Vui lòng thử lại.");
+    } finally {
+      bulkPending.current = false;
+      requestPending.current = false;
+      setBulkSelecting(false);
+    }
+  }
 
   const updatePhoto = useCallback(
     async (
@@ -263,7 +352,7 @@ export function ShareGallery({
       patch: { selected?: boolean; favorite?: boolean; note?: string },
     ) => {
       const photo = page.photos.find((item) => item.id === photoId);
-      if (!photo) return;
+      if (!photo || bulkPending.current) return;
       const snapshot = page;
       setPage((previous) => {
         const target = previous.photos.find((item) => item.id === photoId);
@@ -284,13 +373,15 @@ export function ShareGallery({
         };
       });
 
+      pendingEdits.current++;
       const result = await updateSharePhotoAction({
         token,
         photoId,
         favorite: patch.favorite,
         selected: patch.selected,
         note: patch.note,
-      });
+      }).catch(() => ({ ok: false as const, error: "Không thể cập nhật ảnh. Vui lòng thử lại." }))
+        .finally(() => { pendingEdits.current--; });
 
       if (!result.ok) {
         setPage(snapshot);
@@ -441,6 +532,7 @@ export function ShareGallery({
   };
 
   const confirmSubmit = useCallback(async () => {
+    if (bulkPending.current) return;
     setSubmitting(true);
     const result = await submitShareSelectionAction({ token });
     setSubmitting(false);
@@ -600,14 +692,31 @@ export function ShareGallery({
                 : "Đang chọn ảnh"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
-        >
-          <Share2 className="h-4 w-4" aria-hidden />
-          Cùng chọn ảnh
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!locked && page.counts.all > 0 ? (
+            <Button variant="outline" size="sm" disabled={loading || loadingMore || bulkSelecting || submitting}
+              onClick={() => void updateAll(page.counts.selected !== page.counts.all)}>
+              {page.counts.selected === page.counts.all ? "Bỏ chọn tất cả" : "Chọn tất cả"}
+            </Button>
+          ) : null}
+          {page.album.allowDownloads && page.counts.all > 0 &&
+            (page.album.downloadLimit === null || page.album.downloadCount < page.album.downloadLimit) ? (
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/share/${encodeURIComponent(token)}/download`} download>
+                  <Download className="h-4 w-4" aria-hidden />
+                  Tải về toàn bộ ảnh
+                </a>
+              </Button>
+            ) : null}
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+          >
+            <Share2 className="h-4 w-4" aria-hidden />
+            Cùng chọn ảnh
+          </button>
+        </div>
       </section>
 
       <div className="sticky top-0 z-30 border-y border-slate-200 bg-white/95 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
@@ -972,13 +1081,12 @@ export function ShareGallery({
               ))}
             </div>
             {page.hasMore ? (
-              <div className="mt-6 text-center">
-                <Button variant="outline" onClick={() => void loadMore()} disabled={loading}>
-                  {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  ) : null}
-                  Xem thêm
-                </Button>
+              <div ref={loadSentinel} className="mt-6 min-h-8 text-center" aria-live="polite">
+                {loadingMore ? <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Đang tải thêm ảnh…
+                </span> : loadFailed ? (
+                  <Button variant="outline" onClick={() => void loadMore()}>Thử tải lại</Button>
+                ) : null}
               </div>
             ) : null}
           </>

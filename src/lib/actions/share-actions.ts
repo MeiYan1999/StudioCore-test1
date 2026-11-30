@@ -12,6 +12,7 @@ import {
   getShareGalleryPage,
   getShareSelectedCodes,
   submitShareSelection,
+  updateAllSharePhotoSelections,
   updateSharePhotoSelection,
   verifySharePassword,
   type ShareCodeItem,
@@ -136,6 +137,23 @@ export async function loadShareCodesAction(input: {
 export type SharePhotoActionResult =
   | { ok: true; summary: ShareSelectionSummary }
   | { ok: false; error: string };
+
+export async function updateAllSharePhotosAction(input: {
+  token: string;
+  selected: boolean;
+}): Promise<SharePhotoActionResult> {
+  const context = await shareContext(input.token);
+  try {
+    const summary = updateAllSharePhotoSelections(getDb(), input.token, context.passwordVerified, input.selected);
+    revalidatePath(`/share/${input.token}`);
+    return { ok: true, summary };
+  } catch (error) {
+    if (error instanceof AuthorizationError || error instanceof ValidationError) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: "Không thể cập nhật lựa chọn. Vui lòng thử lại." };
+  }
+}
 
 export async function updateSharePhotoAction(input: {
   token: string;
