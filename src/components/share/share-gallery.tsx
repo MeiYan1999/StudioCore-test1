@@ -701,13 +701,15 @@ export function ShareGallery({
               {page.counts.selected === page.counts.all ? "Bỏ chọn tất cả" : "Chọn tất cả"}
             </Button>
           ) : null}
-          <form method="post" action={`/api/share/${encodeURIComponent(token)}/download`}>
-            <input type="hidden" name="csrf" value={archiveCsrf} />
-            <Button type="submit" variant="outline" size="sm">
-              <Download className="h-4 w-4" aria-hidden />
-              Tải về toàn bộ ảnh
-            </Button>
-          </form>
+          {page.counts.all > 0 ? (
+            <form method="post" action={`/api/share/${encodeURIComponent(token)}/download`}>
+              <input type="hidden" name="csrf" value={archiveCsrf} />
+              <Button type="submit" variant="outline" size="sm">
+                <Download className="h-4 w-4" aria-hidden />
+                Tải về toàn bộ ảnh
+              </Button>
+            </form>
+          ) : null}
           <button
             type="button"
             onClick={handleCopyLink}

@@ -1,9 +1,11 @@
 import { PassThrough, Readable } from "node:stream";
 import { eq } from "drizzle-orm";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/share/[token]/download/route";
+import SharePage from "@/app/share/[token]/page";
 import { getDb } from "@/lib/db/client";
-import { albums } from "@/lib/db/schema";
+import { albums, photos } from "@/lib/db/schema";
 import { DEMO_ALBUM } from "@/lib/demo-album";
 import { signShareAccess, signShareArchiveCsrf } from "@/lib/share/access";
 import { createTestDb } from "../helpers/test-db";
@@ -40,6 +42,22 @@ function downloadWithCsrf(csrf: string, headers: HeadersInit = {}) {
 }
 
 describe("Share archive route", () => {
+  it("shows the gallery's ZIP form only when the album has ready photos", async () => {
+    const props = { params: Promise.resolve({ token: DEMO_ALBUM.token }) };
+    expect(renderToStaticMarkup(await SharePage(props))).toContain("Tải về toàn bộ ảnh");
+
+    const emptyDb = createTestDb();
+    emptyDb.update(photos).set({ status: "missing" }).where(eq(photos.albumId, DEMO_ALBUM.id)).run();
+    vi.mocked(getDb).mockReturnValue(emptyDb);
+    try {
+      const html = renderToStaticMarkup(await SharePage(props));
+      expect(html).toContain(DEMO_ALBUM.title);
+      expect(html).not.toContain("Tải về toàn bộ ảnh");
+    } finally {
+      vi.mocked(getDb).mockReturnValue(db);
+    }
+  });
+
   it.each([
     [{ "sec-fetch-site": "cross-site", origin: "https://studio.test" }, 403],
     [{ "sec-fetch-site": "same-site" }, 403],
