@@ -65,8 +65,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     const signal = AbortSignal.any([controller.signal, request.signal]);
     let active: Readable | undefined;
     let refunded = false;
+    let entryDataStarted = false;
     const refund = () => {
-      if (refunded || request.signal.aborted || output.destroyed) return;
+      if (refunded || entryDataStarted || request.signal.aborted || output.destroyed) return;
       refunded = true;
       try {
         refundShareArchive(db, archive.album);
@@ -113,6 +114,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
             return;
           }
           active = stream;
+          stream.once("data", () => { entryDataStarted = true; });
           stream.once("error", fail);
           stream.once("close", () => {
             if (!stream.readableEnded && !signal.aborted && !output.destroyed) {

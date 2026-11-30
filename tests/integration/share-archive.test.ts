@@ -1,4 +1,4 @@
-import { Readable } from "node:stream";
+import { PassThrough, Readable } from "node:stream";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/share/[token]/download/route";
@@ -49,12 +49,9 @@ describe("Share archive route", () => {
     expect(getDb).toHaveBeenCalledTimes(status === 403 ? 0 : 1);
   });
 
-  it("refunds the last available download if an original errors mid-stream", async () => {
+  it("refunds the last available download if the first original fails before sending data", async () => {
     db.update(albums).set({ downloadCount: 0, downloadLimit: 1 }).where(eq(albums.id, DEMO_ALBUM.id)).run();
-    openReadStream.mockImplementationOnce(async () => Readable.from((async function* () {
-      yield Buffer.from("partial original");
-      throw new Error("original failed");
-    })()));
+    openReadStream.mockRejectedValueOnce(new Error("original failed"));
     const failed = await download();
     expect(failed.status).toBe(200);
     expect(downloadCount()).toBe(1);
@@ -66,6 +63,25 @@ describe("Share archive route", () => {
     expect(retried.status).toBe(200);
     await expect(retried.arrayBuffer()).resolves.toBeInstanceOf(ArrayBuffer);
     expect(downloadCount()).toBe(1);
+  });
+
+  it("keeps the allowance spent once part of an original has reached the response", async () => {
+    db.update(albums).set({ downloadCount: 0, downloadLimit: 1 }).where(eq(albums.id, DEMO_ALBUM.id)).run();
+    const original = new PassThrough();
+    openReadStream.mockResolvedValueOnce(original);
+    const response = await download();
+    const reader = response.body!.getReader();
+    original.write("partial original");
+    let received = "";
+    while (!received.includes("partial original")) {
+      const { done, value } = await reader.read();
+      expect(done).toBe(false);
+      received += Buffer.from(value!).toString();
+    }
+    original.destroy(new Error("original failed"));
+    await expect(reader.read()).rejects.toThrow("original failed");
+    expect(downloadCount()).toBe(1);
+    expect((await download()).status).toBe(403);
   });
 
   it("does not refund when the client cancels the response", async () => {
