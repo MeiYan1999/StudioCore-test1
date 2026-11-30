@@ -9,7 +9,7 @@ import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { attachmentHeader } from "@/lib/http/download";
 import { openGoogleFile } from "@/lib/services/drive-connection-service";
 import { authorizeShareArchive, getShareAlbumByToken, refundShareArchive } from "@/lib/services/share-service";
-import { shareAccessCookieName, verifyShareAccess } from "@/lib/share/access";
+import { shareAccessCookieName, verifyShareAccess, verifyShareArchiveCsrf } from "@/lib/share/access";
 import { isSafeStorageKey } from "@/lib/storage/file-access";
 
 export const runtime = "nodejs";
@@ -17,12 +17,40 @@ export const dynamic = "force-dynamic";
 
 const demoKeys = new Set(DEMO_ALBUM.photos.map((photo) => demoPhotoStorageKey(photo.folder, photo.filename)));
 
-function isSameOrigin(request: Request): boolean {
-  const site = request.headers.get("sec-fetch-site");
-  if (site !== null) return site === "same-origin";
+function originMatchesHost(request: Request): boolean {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
   return Boolean(host && origin === `${new URL(request.url).protocol}//${host}`);
+}
+
+async function readArchiveCsrf(request: Request): Promise<string | null> {
+  if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder();
+  let body = "";
+  let bytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 512) {
+        await reader.cancel();
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    return new URLSearchParams(body + decoder.decode()).get("csrf");
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function forbiddenDownload(): Response {
+  return new Response("Yêu cầu tải album không hợp lệ.", { status: 403 });
 }
 
 function archiveBody(output: Readable): ReadableStream<Uint8Array> {
@@ -47,13 +75,19 @@ function archiveBody(output: Readable): ReadableStream<Uint8Array> {
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
-  if (!isSameOrigin(request)) return new Response("Yêu cầu tải album không hợp lệ.", { status: 403 });
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null && site !== "same-origin") return forbiddenDownload();
+  const needsCsrf = site === null && !originMatchesHost(request);
+  const csrf = needsCsrf ? await readArchiveCsrf(request) : null;
+  if (needsCsrf && !csrf) return forbiddenDownload();
   const { token } = await params;
   const db = getDb();
   const album = getShareAlbumByToken(db, token);
   if (!album) return new Response("Không tìm thấy album.", { status: 404 });
   const cookieStore = await cookies();
-  const verified = await verifyShareAccess(cookieStore.get(shareAccessCookieName(album.id))?.value ?? null, album.id, album.token);
+  const cookieValue = cookieStore.get(shareAccessCookieName(album.id))?.value ?? null;
+  if (csrf && !verifyShareArchiveCsrf(csrf, album.id, cookieValue)) return forbiddenDownload();
+  const verified = await verifyShareAccess(cookieValue, album.id, album.token);
 
   let refundOnSetupFailure: (() => void) | undefined;
   try {

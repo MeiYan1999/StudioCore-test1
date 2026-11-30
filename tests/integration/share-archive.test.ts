@@ -5,14 +5,15 @@ import { POST } from "@/app/api/share/[token]/download/route";
 import { getDb } from "@/lib/db/client";
 import { albums } from "@/lib/db/schema";
 import { DEMO_ALBUM } from "@/lib/demo-album";
+import { signShareAccess, signShareArchiveCsrf } from "@/lib/share/access";
 import { createTestDb } from "../helpers/test-db";
 
 vi.mock("@/lib/db/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/db/client")>()),
   getDb: vi.fn(),
 }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
-const { openReadStream } = vi.hoisted(() => ({ openReadStream: vi.fn() }));
+const { getCookie, openReadStream } = vi.hoisted(() => ({ getCookie: vi.fn(), openReadStream: vi.fn() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: getCookie }) }));
 vi.mock("@/lib/adapters/storage", () => ({ getStorageAdapter: () => ({ openReadStream }) }));
 
 const db = createTestDb();
@@ -28,6 +29,14 @@ function download(signal?: AbortSignal) {
 
 function downloadCount() {
   return db.select({ count: albums.downloadCount }).from(albums).where(eq(albums.id, DEMO_ALBUM.id)).get()?.count;
+}
+
+function downloadWithCsrf(csrf: string, headers: HeadersInit = {}) {
+  return POST(new Request(`http://studio.test/api/share/${DEMO_ALBUM.token}/download`, {
+    method: "POST",
+    headers: { origin: "null", host: "studio.test", ...headers },
+    body: new URLSearchParams({ csrf }),
+  }), { params: Promise.resolve({ token: DEMO_ALBUM.token }) });
 }
 
 describe("Share archive route", () => {
@@ -47,6 +56,39 @@ describe("Share archive route", () => {
     }), { params: Promise.resolve({ token: "invalid" }) });
     expect(response.status).toBe(status);
     expect(getDb).toHaveBeenCalledTimes(status === 403 ? 0 : 1);
+  });
+
+  it("accepts Origin: null using the gallery token for a share without a password", async () => {
+    db.update(albums).set({ downloadCount: 0, downloadLimit: 1 }).where(eq(albums.id, DEMO_ALBUM.id)).run();
+    openReadStream.mockImplementation(async () => Readable.from([Buffer.from("original")]));
+    const response = await downloadWithCsrf(signShareArchiveCsrf(DEMO_ALBUM.id, null));
+    expect(response.status).toBe(200);
+    await response.arrayBuffer();
+    expect(downloadCount()).toBe(1);
+  });
+
+  it("accepts Origin: null only with a valid token bound to the verified share cookie", async () => {
+    db.update(albums).set({ downloadCount: 0, downloadLimit: 1, passwordHash: "protected" })
+      .where(eq(albums.id, DEMO_ALBUM.id)).run();
+    const album = db.select({ token: albums.token }).from(albums).where(eq(albums.id, DEMO_ALBUM.id)).get()!;
+    const cookie = await signShareAccess(DEMO_ALBUM.id, album.token, 60);
+    const otherCookie = await signShareAccess(DEMO_ALBUM.id, album.token, 120);
+    const csrf = signShareArchiveCsrf(DEMO_ALBUM.id, cookie);
+    getCookie.mockReturnValue({ value: cookie });
+    try {
+      expect((await downloadWithCsrf("0".repeat(64))).status).toBe(403);
+      expect((await downloadWithCsrf(signShareArchiveCsrf(DEMO_ALBUM.id, otherCookie))).status).toBe(403);
+      expect((await downloadWithCsrf(csrf, { "sec-fetch-site": "cross-site" })).status).toBe(403);
+      expect(downloadCount()).toBe(0);
+      openReadStream.mockImplementation(async () => Readable.from([Buffer.from("original")]));
+      const response = await downloadWithCsrf(csrf);
+      expect(response.status).toBe(200);
+      await response.arrayBuffer();
+      expect(downloadCount()).toBe(1);
+    } finally {
+      getCookie.mockReset();
+      db.update(albums).set({ passwordHash: null }).where(eq(albums.id, DEMO_ALBUM.id)).run();
+    }
   });
 
   it("refunds the last available download if the first original fails before sending data", async () => {

@@ -180,10 +180,12 @@ function PhotoNoteEditor({
 
 export function ShareGallery({
   token,
+  archiveCsrf,
   studioName,
   initial,
 }: {
   token: string;
+  archiveCsrf: string | null;
   studioName: string;
   initial: ShareGalleryPage;
 }) {
@@ -699,9 +701,10 @@ export function ShareGallery({
               {page.counts.selected === page.counts.all ? "Bỏ chọn tất cả" : "Chọn tất cả"}
             </Button>
           ) : null}
-          {page.album.allowDownloads && page.counts.all > 0 &&
+          {archiveCsrf && page.album.allowDownloads && page.counts.all > 0 &&
             (page.album.downloadLimit === null || page.album.downloadCount < page.album.downloadLimit) ? (
               <form method="post" action={`/api/share/${encodeURIComponent(token)}/download`}>
+                <input type="hidden" name="csrf" value={archiveCsrf} />
                 <Button type="submit" variant="outline" size="sm">
                   <Download className="h-4 w-4" aria-hidden />
                   Tải về toàn bộ ảnh

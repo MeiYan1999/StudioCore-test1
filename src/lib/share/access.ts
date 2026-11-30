@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { getEnv } from "../env";
 
@@ -38,6 +39,19 @@ export async function verifyShareAccess(
   } catch {
     return false;
   }
+}
+
+export function signShareArchiveCsrf(albumId: string, cookieValue: string | null): string {
+  return createHmac("sha256", getSecret())
+    .update(JSON.stringify(["share-archive", albumId, cookieValue]))
+    .digest("hex");
+}
+
+export function verifyShareArchiveCsrf(token: string, albumId: string, cookieValue: string | null): boolean {
+  return /^[a-f0-9]{64}$/.test(token) && timingSafeEqual(
+    Buffer.from(token, "hex"),
+    Buffer.from(signShareArchiveCsrf(albumId, cookieValue), "hex"),
+  );
 }
 
 export function shareAccessTtlSeconds(expiresAt: Date | null): number {

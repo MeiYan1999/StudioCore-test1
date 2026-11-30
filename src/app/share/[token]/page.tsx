@@ -12,6 +12,7 @@ import {
 } from "@/lib/services/share-service";
 import {
   shareAccessCookieName,
+  signShareArchiveCsrf,
   verifyShareAccess,
 } from "@/lib/share/access";
 
@@ -37,8 +38,9 @@ export default async function SharePage({
   }
 
   const cookieStore = await cookies();
+  const cookieValue = cookieStore.get(shareAccessCookieName(album.id))?.value ?? null;
   const passwordVerified = await verifyShareAccess(
-    cookieStore.get(shareAccessCookieName(album.id))?.value ?? null,
+    cookieValue,
     album.id,
     album.token,
   );
@@ -84,6 +86,7 @@ export default async function SharePage({
   return (
     <ShareGallery
       token={token}
+      archiveCsrf={page.album.allowDownloads ? signShareArchiveCsrf(album.id, cookieValue) : null}
       studioName={getTenantName(db, album.tenantId)}
       initial={page}
     />
