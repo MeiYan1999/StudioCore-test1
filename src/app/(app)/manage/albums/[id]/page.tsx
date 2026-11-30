@@ -208,7 +208,6 @@ export default async function AlbumDetailPage({
           <p className="text-xs text-muted-foreground">Lượt tải ảnh gốc</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">
             {album.downloadCount}
-            {album.downloadLimit !== null ? `/${album.downloadLimit}` : ""}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-surface p-3">
@@ -226,8 +225,6 @@ export default async function AlbumDetailPage({
             shareLink={album.shareLink}
             expiresAt={album.expiresAt}
             hasPassword={album.hasPassword}
-            allowDownloads={album.allowDownloads}
-            downloadLimit={album.downloadLimit}
             downloadCount={album.downloadCount}
             shareRevoked={album.shareRevokedAt !== null}
           />

@@ -8,7 +8,7 @@ import { DEMO_ALBUM, demoPhotoStorageKey } from "@/lib/demo-album";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { attachmentHeader } from "@/lib/http/download";
 import { openGoogleFile } from "@/lib/services/drive-connection-service";
-import { authorizeShareArchive, getShareAlbumByToken, refundShareArchive } from "@/lib/services/share-service";
+import { authorizeShareArchive, getShareAlbumByToken } from "@/lib/services/share-service";
 import { shareAccessCookieName, verifyShareAccess, verifyShareArchiveCsrf } from "@/lib/share/access";
 import { isSafeStorageKey } from "@/lib/storage/file-access";
 
@@ -89,34 +89,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   if (csrf && !verifyShareArchiveCsrf(csrf, album.id, cookieValue)) return forbiddenDownload();
   const verified = await verifyShareAccess(cookieValue, album.id, album.token);
 
-  let refundOnSetupFailure: (() => void) | undefined;
+  const zip = new ZipFile();
+  const output = zip.outputStream as Readable;
   try {
     const storage = getStorageAdapter();
-    const zip = new ZipFile();
-    const output = zip.outputStream as Readable;
     const archive = authorizeShareArchive(db, token, verified);
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, request.signal]);
     let active: Readable | undefined;
-    let refunded = false;
-    let entryDataStarted = false;
-    const refund = () => {
-      if (refunded || entryDataStarted || request.signal.aborted || output.destroyed) return;
-      refunded = true;
-      try {
-        refundShareArchive(db, archive.album);
-      } catch {
-        console.error("Failed to refund share archive download.");
-      }
-    };
-    refundOnSetupFailure = () => {
-      refund();
-      output.destroy();
-    };
-    const fail = (error: Error) => {
-      refund();
-      output.destroy(error);
-    };
+    const fail = (error: Error) => output.destroy(error);
     const onAbort = () => output.destroy();
     request.signal.addEventListener("abort", onAbort, { once: true });
     output.once("close", () => {
@@ -148,7 +129,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
             return;
           }
           active = stream;
-          stream.once("data", () => { entryDataStarted = true; });
           stream.once("error", fail);
           stream.once("close", () => {
             if (!stream.readableEnded && !signal.aborted && !output.destroyed) {
@@ -168,7 +148,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       },
     });
   } catch (error) {
-    refundOnSetupFailure?.();
+    output.destroy();
     if (error instanceof AuthorizationError || error instanceof ValidationError) {
       return new Response(error.message, { status: 403 });
     }

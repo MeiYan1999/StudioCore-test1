@@ -70,10 +70,7 @@ export type ShareGalleryPage = {
     extraPhotoPrice: number;
     allowFavorites: boolean;
     allowNotes: boolean;
-    allowDownloads: boolean;
     selectionStatus: string;
-    downloadLimit: number | null;
-    downloadCount: number;
     expiresAt: Date | null;
     hasPassword: boolean;
   };
@@ -372,10 +369,7 @@ export function getShareGalleryPage(
       extraPhotoPrice: album.extraPhotoPrice,
       allowFavorites: album.allowFavorites,
       allowNotes: album.allowNotes,
-      allowDownloads: album.allowDownloads,
       selectionStatus: album.selectionStatus,
-      downloadLimit: album.downloadLimit,
-      downloadCount: album.downloadCount,
       expiresAt: album.expiresAt,
       hasPassword: album.passwordHash !== null,
     },
@@ -961,10 +955,6 @@ export function authorizeShareArchive(
     const access = evaluateShareAccess(tx, rawToken, passwordVerified);
     if (!access.ok) throw new AuthorizationError("Không thể tải ảnh từ album này.");
     const { album } = access;
-    if (!album.allowDownloads) throw new AuthorizationError("Album không cho phép tải ảnh gốc.");
-    if (album.downloadLimit !== null && album.downloadCount >= album.downloadLimit) {
-      throw new ValidationError(`Album đã đạt giới hạn ${album.downloadLimit} lượt tải.`);
-    }
     const entries = tx.select({ filename: photos.filename, storageKey: photos.storageKey }).from(photos)
       .where(and(eq(photos.albumId, album.id), eq(photos.tenantId, album.tenantId), eq(photos.status, "ready")))
       .orderBy(asc(photos.sortOrder), asc(photos.id)).all();
@@ -980,14 +970,6 @@ export function authorizeShareArchive(
   }, { behavior: "immediate" });
 }
 
-export function refundShareArchive(db: AppDb, album: Pick<Album, "id" | "tenantId">): void {
-  db.transaction((tx) => {
-    tx.update(albums)
-      .set({ downloadCount: sql`max(0, ${albums.downloadCount} - 1)`, updatedAt: new Date() })
-      .where(and(eq(albums.id, album.id), eq(albums.tenantId, album.tenantId))).run();
-  }, { behavior: "immediate" });
-}
-
 export function authorizeShareDownload(
   db: AppDb,
   rawToken: string,
@@ -997,9 +979,6 @@ export function authorizeShareDownload(
   const access = evaluateShareAccess(db, rawToken, passwordVerified);
   if (!access.ok) {
     throw new AuthorizationError("Không thể tải ảnh từ album này.");
-  }
-  if (!access.album.allowDownloads) {
-    throw new AuthorizationError("Album không cho phép tải ảnh gốc.");
   }
 
   const result = db.transaction(
@@ -1026,15 +1005,6 @@ export function authorizeShareDownload(
         .get();
       if (!photo) {
         throw new NotFoundError("Ảnh không còn trong album.");
-      }
-
-      if (
-        fresh.downloadLimit !== null &&
-        fresh.downloadCount >= fresh.downloadLimit
-      ) {
-        throw new ValidationError(
-          `Album đã đạt giới hạn ${fresh.downloadLimit} lượt tải.`,
-        );
       }
 
       tx.update(albums)

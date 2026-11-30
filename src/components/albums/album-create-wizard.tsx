@@ -195,7 +195,6 @@ export function AlbumCreateWizard({
         />
         <input type="hidden" name="allowFavorites" value="on" />
         <input type="hidden" name="allowNotes" value="on" />
-        <input type="hidden" name="allowDownloads" value="on" />
 
         {/* ======================= QUICK MODE ======================= */}
         {creationMode === "quick" ? (
@@ -728,17 +727,6 @@ export function AlbumCreateWizard({
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <Label htmlFor="album-download-limit">Giới hạn lượt tải (để trống = không giới hạn)</Label>
-                    <Input
-                      id="album-download-limit"
-                      name="downloadLimit"
-                      type="number"
-                      min={1}
-                      placeholder="Ví dụ: 30"
-                      className="mt-1.5"
-                    />
-                  </div>
-                  <div>
                     <Label htmlFor="album-password">Mật khẩu xem album (tùy chọn)</Label>
                     <Input
                       id="album-password"
@@ -756,8 +744,8 @@ export function AlbumCreateWizard({
 
                 <div className="rounded-lg bg-surface-muted p-3 text-xs text-muted-foreground">
                   Thả tim và ghi chú ảnh được bật mặc định. Link chia sẻ dùng token khó
-                  đoán; sau khi tạo album bạn có thể đổi link, đặt mật khẩu, hạn dùng,
-                  giới hạn tải và thu hồi trong trang quản lý album.
+                  đoán; sau khi tạo album bạn có thể đổi link, đặt mật khẩu, hạn dùng
+                  và thu hồi link trong trang quản lý album.
                 </div>
               </div>
             </div>

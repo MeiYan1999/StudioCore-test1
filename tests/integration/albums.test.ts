@@ -281,35 +281,28 @@ describe("album và PhotoShare", () => {
     expect(evaluateShareAccess(db, created.rawToken, false).ok).toBe(true);
   });
 
-  it("giới hạn tải ảnh gốc được kiểm tra phía server", async () => {
+  it("tải ảnh gốc nhiều lần dù album lưu quyền tải tắt và giới hạn cũ", async () => {
     const created = await createAlbum(
       db,
       owner,
-      baseInput({ downloadLimit: 1, allowDownloads: true }),
+      baseInput({ downloadLimit: 1, allowDownloads: false, password: "Album@123" }),
     );
     const detail = getAlbumDetail(db, owner, created.albumId);
     const photoId = detail.photos[0]?.id ?? "";
-    const first = authorizeShareDownload(db, created.rawToken, false, photoId);
+    expect(() => authorizeShareDownload(db, created.rawToken, false, photoId)).toThrow(/Không thể tải/);
+    const first = authorizeShareDownload(db, created.rawToken, true, photoId);
     expect(first.photo.id).toBe(photoId);
-    const after = getAlbumDetail(db, owner, created.albumId);
-    expect(after.downloadCount).toBe(1);
-    expect(() =>
-      authorizeShareDownload(db, created.rawToken, false, photoId),
-    ).toThrow(/giới hạn/);
-
-    const blocked = await createAlbum(
-      db,
-      owner,
-      baseInput({ allowDownloads: false }),
-    );
+    expect(authorizeShareDownload(db, created.rawToken, true, photoId).photo.id).toBe(photoId);
+    const other = await createAlbum(db, owner, baseInput());
     expect(() =>
       authorizeShareDownload(
         db,
-        blocked.rawToken,
-        false,
-        getAlbumDetail(db, owner, blocked.albumId).photos[0]?.id ?? "",
+        created.rawToken,
+        true,
+        getAlbumDetail(db, owner, other.albumId).photos[0]?.id ?? "",
       ),
-    ).toThrow(/không cho phép/);
+    ).toThrow(/không còn trong album/);
+    expect(getAlbumDetail(db, owner, created.albumId).downloadCount).toBe(2);
   });
 
   it("chọn và bỏ chọn cả album, giữ ghi chú và tôn trọng quota, mật khẩu, khóa", async () => {
@@ -329,20 +322,19 @@ describe("album và PhotoShare", () => {
     expect(() => updateAllSharePhotoSelections(db, rawToken, true, true)).toThrow(/đã khóa/);
   });
 
-  it("ZIP chỉ gồm ảnh sẵn sàng của album và dùng một lượt tải", async () => {
+  it("ZIP chỉ gồm ảnh sẵn sàng của album, không áp dụng giới hạn tải cũ", async () => {
     const { albumId, rawToken } = await createAlbum(db, owner, baseInput({ downloadLimit: 1, password: "Album@123" }));
     const target = getAlbumDetail(db, owner, albumId).photos[0];
     db.update(photos).set({ status: "missing" }).where(eq(photos.id, target.id)).run();
     expect(() => authorizeShareArchive(db, rawToken, false)).toThrow(/Không thể tải/);
     expect(() => authorizeShareArchive(db, "invalid-share-token", true)).toThrow(/Không thể tải/);
     db.update(albums).set({ allowDownloads: false }).where(eq(albums.id, albumId)).run();
-    expect(() => authorizeShareArchive(db, rawToken, true)).toThrow(/không cho phép/);
-    db.update(albums).set({ allowDownloads: true }).where(eq(albums.id, albumId)).run();
     const result = authorizeShareArchive(db, rawToken, true);
     expect(result.album.id).toBe(albumId);
     expect(result.photos).toHaveLength(11);
     expect(result.photos.map((photo) => photo.filename)).not.toContain(target.filename);
-    expect(() => authorizeShareArchive(db, rawToken, true)).toThrow(/giới hạn/);
+    expect(authorizeShareArchive(db, rawToken, true).photos).toEqual(result.photos);
+    expect(getAlbumDetail(db, owner, albumId).downloadCount).toBe(2);
   });
 
   it("rescan đánh dấu ảnh biến mất là missing, không xóa lựa chọn", async () => {

@@ -25,10 +25,6 @@ export const createAlbumSchema = z.object({
   extraPhotoPrice: z.coerce.number().int().min(0).max(1_000_000_000),
   allowFavorites: z.boolean(),
   allowNotes: z.boolean(),
-  allowDownloads: z.boolean(),
-  downloadLimit: z
-    .union([z.literal(""), z.coerce.number().int().min(1).max(100000)])
-    .optional(),
   password: z.string().max(72).optional().or(z.literal("")),
   expiresAt: z.string().optional().or(z.literal("")),
 });

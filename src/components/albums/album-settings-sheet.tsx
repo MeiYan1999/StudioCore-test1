@@ -178,18 +178,6 @@ export function AlbumSettingsSheet({
                 className="mt-1.5"
               />
             </div>
-            <div>
-              <Label htmlFor="album-edit-download-limit">Giới hạn lượt tải</Label>
-              <Input
-                id="album-edit-download-limit"
-                name="downloadLimit"
-                type="number"
-                min={1}
-                defaultValue={album.downloadLimit ?? ""}
-                placeholder="Không giới hạn"
-                className="mt-1.5"
-              />
-            </div>
           </div>
 
           <div className="rounded-lg border border-border p-3 text-sm">
@@ -241,15 +229,6 @@ export function AlbumSettingsSheet({
                 className="h-4 w-4 rounded border-border"
               />
               Cho phép ghi chú
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="allowDownloads"
-                defaultChecked={album.allowDownloads}
-                className="h-4 w-4 rounded border-border"
-              />
-              Cho phép tải ảnh gốc
             </label>
           </div>
 

@@ -86,7 +86,7 @@ export default async function SharePage({
   return (
     <ShareGallery
       token={token}
-      archiveCsrf={page.album.allowDownloads ? signShareArchiveCsrf(album.id, cookieValue) : null}
+      archiveCsrf={signShareArchiveCsrf(album.id, cookieValue)}
       studioName={getTenantName(db, album.tenantId)}
       initial={page}
     />
