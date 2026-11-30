@@ -40,8 +40,9 @@ export default async function CommissionsPage({
   }
   const params = await searchParams;
   const db = getDb();
+  const canViewEarnings = hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem"]);
   const rules = listCommissionRules(db, actor);
-  const commissions = listCommissions(db, actor, params);
+  const commissions = canViewEarnings ? listCommissions(db, actor, params) : [];
   const canManageRules = hasAnyPermission(actor.permissions, ["finance.manage", "luong.caidat"]);
   const canApprove = hasAnyPermission(actor.permissions, ["finance.manage", "luong.duyet"]);
   const pending = commissions.filter((row) => row.status === "pending");
@@ -154,39 +155,43 @@ export default async function CommissionsPage({
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Chờ duyệt</p>
-          <p className="mt-1 text-lg font-semibold">{formatVnd(pending.reduce((s, r) => s + r.amount, 0))}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Đã duyệt</p>
-          <p className="mt-1 text-lg font-semibold">{formatVnd(approved.reduce((s, r) => s + r.amount, 0))}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
-          <p className="text-xs text-muted-foreground">Đã trả</p>
-          <p className="mt-1 text-lg font-semibold">{formatVnd(paid.reduce((s, r) => s + r.amount, 0))}</p>
-        </div>
-      </div>
+      {canViewEarnings ? (
+        <>
+          <div className="mb-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <p className="text-xs text-muted-foreground">Chờ duyệt</p>
+              <p className="mt-1 text-lg font-semibold">{formatVnd(pending.reduce((s, r) => s + r.amount, 0))}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <p className="text-xs text-muted-foreground">Đã duyệt</p>
+              <p className="mt-1 text-lg font-semibold">{formatVnd(approved.reduce((s, r) => s + r.amount, 0))}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-3">
+              <p className="text-xs text-muted-foreground">Đã trả</p>
+              <p className="mt-1 text-lg font-semibold">{formatVnd(paid.reduce((s, r) => s + r.amount, 0))}</p>
+            </div>
+          </div>
 
-      <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-          <div>
-            <Label htmlFor="commission-status">Trạng thái</Label>
-            <Select id="commission-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              <option value="pending">Chờ duyệt</option>
-              <option value="approved">Đã duyệt</option>
-              <option value="paid">Đã trả</option>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="commission-period">Kỳ</Label>
-            <Input id="commission-period" name="period" type="month" defaultValue={params.period ?? ""} className="mt-1.5" />
-          </div>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+          <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
+            <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+              <div>
+                <Label htmlFor="commission-status">Trạng thái</Label>
+                <Select id="commission-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
+                  <option value="">Tất cả</option>
+                  <option value="pending">Chờ duyệt</option>
+                  <option value="approved">Đã duyệt</option>
+                  <option value="paid">Đã trả</option>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="commission-period">Kỳ</Label>
+                <Input id="commission-period" name="period" type="month" defaultValue={params.period ?? ""} className="mt-1.5" />
+              </div>
+              <Button type="submit" size="sm">Lọc</Button>
+            </div>
+          </form>
+        </>
+      ) : null}
 
       <section className="mb-6 rounded-xl border border-border bg-surface p-4">
         <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -214,19 +219,21 @@ export default async function CommissionsPage({
         )}
       </section>
 
-      <DataTable
-        columns={columns}
-        rows={commissions}
-        getRowKey={(row) => row.id}
-        caption="Danh sách hoa hồng"
-        empty={
-          <EmptyState
-            icon={<Percent className="h-6 w-6" aria-hidden />}
-            title="Chưa có hoa hồng"
-            description="Đơn hoàn tất sẽ tự tính theo rule đang hiệu lực."
-          />
-        }
-      />
+      {canViewEarnings ? (
+        <DataTable
+          columns={columns}
+          rows={commissions}
+          getRowKey={(row) => row.id}
+          caption="Danh sách hoa hồng"
+          empty={
+            <EmptyState
+              icon={<Percent className="h-6 w-6" aria-hidden />}
+              title="Chưa có hoa hồng"
+              description="Đơn hoàn tất sẽ tự tính theo rule đang hiệu lực."
+            />
+          }
+        />
+      ) : null}
     </div>
   );
 }
