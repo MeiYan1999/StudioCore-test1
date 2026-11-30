@@ -341,24 +341,24 @@ export default async function CustomerPortalPage({ params }: { params: Promise<{
           <QrCode className="h-5 w-5 text-primary" aria-hidden />
           Tiến độ thanh toán
         </h2>
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_auto] lg:items-start">
-          <div className="space-y-4">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
+          <div className="min-w-0 space-y-4">
             <dl className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-surface-muted/60 p-3.5">
+              <div className="min-w-0 rounded-xl border border-border bg-surface-muted/60 p-3.5">
                 <dt className="text-xs text-muted-foreground">Tổng gói</dt>
-                <dd className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                <dd className="mt-1 break-words text-base font-bold tabular-nums text-foreground sm:text-lg">
                   {formatVnd(portal.total)}
                 </dd>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                 <dt className="text-xs text-emerald-700 dark:text-emerald-300">Đã thanh toán</dt>
-                <dd className="mt-1 text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                <dd className="mt-1 break-words text-base font-bold tabular-nums text-emerald-700 sm:text-lg dark:text-emerald-300">
                   {formatVnd(portal.paid)}
                 </dd>
               </div>
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 dark:border-rose-900/60 dark:bg-rose-950/30">
+              <div className="min-w-0 rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 dark:border-rose-900/60 dark:bg-rose-950/30">
                 <dt className="text-xs text-rose-700 dark:text-rose-300">Còn lại</dt>
-                <dd className="mt-1 text-lg font-bold tabular-nums text-rose-700 dark:text-rose-300">
+                <dd className="mt-1 break-words text-base font-bold tabular-nums text-rose-700 sm:text-lg dark:text-rose-300">
                   {formatVnd(portal.remaining)}
                 </dd>
               </div>
