@@ -702,6 +702,10 @@ export async function downloadGoogleFile(
   return Buffer.from(await new Response(body).arrayBuffer());
 }
 
+function isDriveHtml(response: Response): boolean {
+  return /^(text\/html|application\/xhtml\+xml)\b/i.test(response.headers.get("content-type") ?? "");
+}
+
 export async function openGoogleFile(
   db: AppDb,
   tenantId: string,
@@ -714,10 +718,17 @@ export async function openGoogleFile(
   });
   if (auth) return withDriveIdleTimeout(await fetchGoogleFile(fileId, auth, signal));
 
-  const response = await fetchDriveStreamHeaders(
-    `https://drive.google.com/uc?id=${encodeURIComponent(fileId)}&export=download`, signal,
+  const query = `id=${encodeURIComponent(fileId)}&export=download`;
+  let response = await fetchDriveStreamHeaders(
+    `https://drive.google.com/uc?${query}`, signal,
   );
-  if (!response.ok || !response.body || /^text\/html\b/i.test(response.headers.get("content-type") ?? "")) {
+  if (response.ok && isDriveHtml(response)) {
+    await response.body?.cancel();
+    response = await fetchDriveStreamHeaders(
+      `https://drive.usercontent.google.com/download?${query}&confirm=t`, signal,
+    );
+  }
+  if (!response.ok || !response.body || isDriveHtml(response)) {
     await response.body?.cancel();
     throw new ValidationError(`Không tải được file Google Drive công khai (HTTP ${response.status}).`);
   }

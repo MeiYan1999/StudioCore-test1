@@ -77,6 +77,28 @@ describe("Google Drive Public & Connected Folder Scan", () => {
     );
   });
 
+  it("uses the fixed Google confirmation endpoint instead of trusting the interstitial HTML", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response('<form action="https://other.test/"></form>', {
+        headers: { "content-type": "text/html; charset=UTF-8" },
+      }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3])));
+    const stream = await openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal);
+    expect(new Uint8Array(await new Response(stream).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://drive.google.com/uc?id=file-123&export=download",
+      "https://drive.usercontent.google.com/download?id=file-123&export=download&confirm=t",
+    ]);
+  });
+
+  it("rejects another HTML page from the Drive confirmation endpoint", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response("Not a photo", { headers: { "content-type": "text/html" } }));
+    await expect(openGoogleFile(db, actor.tenantId, "file-123", new AbortController().signal))
+      .rejects.toThrow("Không tải được file Google Drive công khai");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it.each([true, false])("streams beyond 25 seconds while bytes arrive (API key: %s)", async (withApiKey) => {
     if (withApiKey) process.env.GOOGLE_API_KEY = "AIzaSyMockKey";
     vi.useFakeTimers();
