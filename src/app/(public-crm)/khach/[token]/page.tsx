@@ -42,11 +42,12 @@ function resolveCompletedStepIndex(
   hasGalleries: boolean,
   hasPrintProgress: boolean,
 ): number {
+  if (orderStatus === "cancelled") return -1;
   if (orderStatus === "completed" || orderStatus === "delivered") return 4;
-  if (orderStatus === "editing" || orderStatus === "retouching" || hasPrintProgress) return 3;
-  if (orderStatus === "selecting" || hasGalleries) return 2;
-  if (orderStatus === "shooting" || orderStatus === "shot" || orderStatus === "in_progress") return 1;
-  if (paid > 0 || orderStatus === "confirmed" || orderStatus === "deposited") return 0;
+  if (orderStatus === "editing" || orderStatus === "awaiting_approval" || hasPrintProgress) return 3;
+  if (orderStatus === "awaiting_selection" || hasGalleries) return 2;
+  if (orderStatus === "shooting" || orderStatus === "awaiting_edit") return 1;
+  if (paid > 0 || orderStatus === "deposit_received") return 0;
   return -1;
 }
 

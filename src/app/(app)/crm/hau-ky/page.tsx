@@ -219,11 +219,7 @@ export default async function ProductionPage({
   const rawBackedUp = bookings.filter((b) => b.questionnaire?.rawStorage?.backedUpSecondCopy).length;
   const fittingReady = bookings.filter((b) => b.questionnaire?.bridalFitting?.status === "ready").length;
   const totalCommission = bookings.reduce(
-    (sum, b) =>
-      sum +
-      (b.questionnaire?.salesCommission
-        ? commissionAmount(b.price, b.questionnaire.salesCommission.ratePercent)
-        : 0),
+    (sum, b) => sum + commissionAmount(b.price, b.questionnaire?.salesCommission?.ratePercent),
     0,
   );
 
