@@ -75,10 +75,11 @@ export default async function EquipmentPage({
   const inUseCount = allItems.filter((item) => item.status === "in_use").length;
   const maintenanceCount = allItems.filter((item) => item.status === "maintenance").length;
 
-  const totalPurchasePrice = allItems.reduce((sum, item) => sum + item.purchasePrice, 0);
-  const totalRevenue = overview.totalRevenue;
-  const overallRoi = roiPercent(totalRevenue, totalPurchasePrice);
-  const breakEvenCount = overview.roi.filter((row) => (row.roi ?? 0) >= 100).length;
+  const pricedRoiRows = overview.roi.filter((row) => row.purchasePrice > 0);
+  const totalPurchasePrice = pricedRoiRows.reduce((sum, row) => sum + row.purchasePrice, 0);
+  const pricedRevenue = pricedRoiRows.reduce((sum, row) => sum + row.revenue, 0);
+  const overallRoi = roiPercent(pricedRevenue, totalPurchasePrice);
+  const breakEvenCount = pricedRoiRows.filter((row) => (row.roi ?? 0) >= 100).length;
 
   const categoryCounts = new Map<string, number>();
   for (const item of allItems) {
@@ -175,9 +176,9 @@ export default async function EquipmentPage({
                 <strong className="text-foreground">
                   <Money value={totalPurchasePrice} />
                 </strong>{" "}
-                · Doanh thu cho thuê{" "}
+                · Doanh thu (thiết bị đã nhập giá mua){" "}
                 <strong className="text-foreground">
-                  <Money value={totalRevenue} />
+                  <Money value={pricedRevenue} />
                 </strong>{" "}
                 · Đã hoàn vốn:{" "}
                 <strong className="text-foreground">{breakEvenCount}</strong> thiết bị
@@ -271,8 +272,6 @@ export default async function EquipmentPage({
             const categoryLabel = equipmentCategoryLabel(row.category);
             const roiRow = roiByEquipmentId.get(row.id);
             const itemRoi = roiRow?.roi ?? roiPercent(roiRow?.revenue ?? 0, row.purchasePrice);
-            const shiftRate =
-              row.dailyRate > 0 ? 1000 * Math.round((row.dailyRate * 0.6) / 1000) : 0;
             const accessories = parseAccessories(row.accessories);
             const isBrokenEven = (itemRoi ?? 0) >= 100;
 
@@ -303,14 +302,8 @@ export default async function EquipmentPage({
                     </div>
                   </div>
 
-                  {/* Pricing Grid: Shift / Day / Deposit */}
+                  {/* Pricing Grid: Daily Rate / Deposit / Purchase Price */}
                   <dl className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-surface-muted/50 p-2.5 text-xs">
-                    <div>
-                      <dt className="text-muted-foreground">Giá / ca</dt>
-                      <dd className="mt-0.5 font-semibold text-foreground">
-                        {shiftRate > 0 ? <Money value={shiftRate} /> : "—"}
-                      </dd>
-                    </div>
                     <div>
                       <dt className="text-muted-foreground">Giá / ngày</dt>
                       <dd className="mt-0.5 font-semibold text-foreground">
@@ -321,6 +314,12 @@ export default async function EquipmentPage({
                       <dt className="text-muted-foreground">Tiền cọc</dt>
                       <dd className="mt-0.5 font-semibold text-foreground">
                         {row.depositRequired > 0 ? <Money value={row.depositRequired} /> : "—"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Giá mua</dt>
+                      <dd className="mt-0.5 font-semibold text-foreground">
+                        {row.purchasePrice > 0 ? <Money value={row.purchasePrice} /> : "—"}
                       </dd>
                     </div>
                   </dl>
