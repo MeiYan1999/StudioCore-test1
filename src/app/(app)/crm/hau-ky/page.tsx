@@ -179,7 +179,7 @@ function SectionFields({
             />
           </CrmField>
           <p className="text-sm text-muted-foreground">
-            Hoa hồng theo giá đơn:{" "}
+            {value ? "Hoa hồng theo giá đơn:" : "Tạm tính theo mức mặc định (chưa lưu):"}{" "}
             <strong>{formatVnd(commissionAmount(price, value?.ratePercent))}</strong>
           </p>
           <label className="flex items-center gap-2 text-sm">
@@ -218,8 +218,9 @@ export default async function ProductionPage({
   ).length;
   const rawBackedUp = bookings.filter((b) => b.questionnaire?.rawStorage?.backedUpSecondCopy).length;
   const fittingReady = bookings.filter((b) => b.questionnaire?.bridalFitting?.status === "ready").length;
-  const totalCommission = bookings.reduce(
-    (sum, b) => sum + commissionAmount(b.price, b.questionnaire?.salesCommission?.ratePercent),
+  const configuredCommissions = bookings.filter((b) => Boolean(b.questionnaire?.salesCommission));
+  const totalCommission = configuredCommissions.reduce(
+    (sum, b) => sum + commissionAmount(b.price, b.questionnaire!.salesCommission!.ratePercent),
     0,
   );
 
@@ -260,13 +261,15 @@ export default async function ProductionPage({
         {canSeeCommission && (
           <div className="rounded-xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Hoa hồng Sale dự kiến</span>
+              <span>Hoa hồng Sale đã cấu hình</span>
               <Percent className="h-4 w-4 text-primary" aria-hidden />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
               {formatVnd(totalCommission)}
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Tổng theo buổi chụp hiển thị</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {configuredCommissions.length}/{bookings.length} buổi đã lưu hoa hồng
+            </p>
           </div>
         )}
       </section>
