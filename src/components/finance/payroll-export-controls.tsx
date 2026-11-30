@@ -21,8 +21,11 @@ export type PayrollExportRow = {
 };
 
 function escapeCsvCell(value: string | number): string {
-  const str = String(value);
-  if (/[",\n]/.test(str)) {
+  let str = String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
