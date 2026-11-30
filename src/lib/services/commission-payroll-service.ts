@@ -331,7 +331,9 @@ export function approveCommission(
     )
     .get();
   if (!found) throw new NotFoundError("Không tìm thấy hoa hồng.");
-  assertBranchAccess(actor, found.order.branchId);
+  const scope = getBranchScope(actor);
+  if (scope.mode === "none") throw new NotFoundError("Không tìm thấy hoa hồng.");
+  if (scope.mode === "branch") assertBranchAccess(actor, found.order.branchId);
   const row = found.commission;
   if (row.status !== "pending") {
     throw new ValidationError("Chỉ duyệt hoa hồng đang chờ.");
@@ -373,7 +375,9 @@ export function markCommissionPaid(
     )
     .get();
   if (!row) throw new NotFoundError("Không tìm thấy hoa hồng.");
-  assertBranchAccess(actor, row.order.branchId);
+  const scope = getBranchScope(actor);
+  if (scope.mode === "none") throw new NotFoundError("Không tìm thấy hoa hồng.");
+  if (scope.mode === "branch") assertBranchAccess(actor, row.order.branchId);
   if (row.commission.status !== "approved") {
     throw new ValidationError("Chỉ chi trả hoa hồng đã duyệt.");
   }
