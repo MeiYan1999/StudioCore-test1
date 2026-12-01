@@ -1,4 +1,15 @@
 import { getEnv } from "../env";
+import {
+  BUSINESS_TRIAL_MONTHS,
+  BUSINESS_TRIAL_PLAN,
+  hasPlanModule,
+  MODULE_NAMES,
+  PAID_PLAN_KEYS,
+  planCapacity,
+  planFeatures,
+  SUBSCRIPTION_PLANS,
+  type SubscriptionPlanKey,
+} from "../subscription-plans";
 
 export const MARKETING_CONTACT = {
   email: "samstudio.hn@gmail.com",
@@ -84,7 +95,7 @@ export const OPERATING_STEPS = [
   {
     number: "01",
     title: "Tạo tài khoản và chi nhánh",
-    description: "Đăng ký dùng thử 30 ngày, thiết lập chi nhánh đầu tiên và mời nhân viên.",
+    description: "Đăng ký dùng thử Doanh nghiệp 6 tháng, thiết lập chi nhánh đầu tiên và mời nhân viên.",
     icon: "building",
   },
   {
@@ -158,7 +169,7 @@ export const SHOWCASE_TABS = [
 ];
 
 export type Plan = {
-  key: string;
+  key: SubscriptionPlanKey;
   name: string;
   monthly: number;
   yearly: number;
@@ -169,108 +180,38 @@ export type Plan = {
   href: string;
 };
 
-export const PLANS: Plan[] = [
-  {
-    key: "trial",
-    name: "Dùng thử 30 ngày",
-    monthly: 0,
-    yearly: 0,
-    description: "Trải nghiệm đầy đủ 100% tính năng trong 30 ngày — không cần thẻ tín dụng.",
-    features: [
-      "1 chi nhánh",
-      "5 nhân sự vận hành",
-      "CRM khách hàng & Đơn hàng",
-      "Lịch chụp chống trùng ekip",
-      "PhotoShare giao ảnh online",
-      "Hỗ trợ onboarding 1-1",
-    ],
-    cta: "Đăng ký dùng thử 30 ngày",
-    href: "/register",
-  },
-  {
-    key: "basic",
-    name: "Vận hành cơ bản",
-    monthly: 399_000,
-    yearly: 3_990_000,
-    description: "Cho studio vừa & nhỏ cần số hóa đơn hàng, lịch chụp và tài chính.",
-    features: [
-      "1 chi nhánh",
-      "10 nhân sự",
-      "CRM & Quản lý đơn hàng",
-      "Lịch chụp thông minh chống trùng",
-      "Sổ quỹ thu chi & Công nợ",
-      "PhotoShare 20 album giao ảnh",
-      "In hóa đơn, phiếu thu & VietQR",
-    ],
-    cta: "Chọn gói Cơ bản",
-    href: "/manage/settings/billing?plan=basic",
-  },
-  {
-    key: "pro",
-    name: "Chuyên nghiệp (Pro)",
-    monthly: 499_000,
-    yearly: 4_990_000,
-    description: "Gói được hơn 85% studio lựa chọn — đầy đủ sức mạnh bứt phá vận hành.",
-    featured: true,
-    features: [
-      "3 chi nhánh",
-      "30 nhân sự",
-      "Tất cả tính năng gói Cơ bản",
-      "Hợp đồng điện tử ký tay trên iPad/Mobile",
-      "Kho váy cưới & Đạo cụ mã QR",
-      "Tự động tính hoa hồng & Lương ekip",
-      "PhotoShare không giới hạn album",
-      "Lọc ảnh gốc theo mã khách chọn + ZIP",
-      "Báo cáo phân tích doanh thu chuyên sâu",
-    ],
-    cta: "Chọn gói Pro (Phổ biến nhất)",
-    href: "/manage/settings/billing?plan=pro",
-  },
-  {
-    key: "business",
-    name: "Doanh nghiệp",
-    monthly: 699_000,
-    yearly: 6_990_000,
-    description: "Cho chuỗi studio lớn, thương hiệu nhiều cơ sở.",
-    features: [
-      "Không giới hạn chi nhánh",
-      "Không giới hạn nhân sự",
-      "Toàn bộ tính năng cao cấp của Pro",
-      "Tùy chỉnh tên miền riêng theo yêu cầu",
-      "Báo cáo tổng hợp chuỗi đa chi nhánh",
-      "Tự động sao lưu dữ liệu & Audit log",
-      "Đào tạo trực tiếp & Ưu tiên hỗ trợ 24/7",
-    ],
-    cta: "Liên hệ gói Doanh nghiệp",
-    href: "/contact?plan=business",
-  },
-];
+const PRICING_KEYS = [BUSINESS_TRIAL_PLAN, ...PAID_PLAN_KEYS] as const;
+
+export const PLANS: Plan[] = PRICING_KEYS.map((key) => ({
+  ...SUBSCRIPTION_PLANS[key],
+  key,
+  featured: key === "pro",
+  features: planFeatures(key),
+  cta: key === BUSINESS_TRIAL_PLAN
+    ? `Đăng ký dùng thử ${BUSINESS_TRIAL_MONTHS} tháng`
+    : `Chọn gói ${SUBSCRIPTION_PLANS[key].name}`,
+  href: key === BUSINESS_TRIAL_PLAN ? "/register" : `/manage/settings/billing?plan=${key}`,
+}));
 
 export const PRICING_COMPARISON = [
-  { feature: "Số chi nhánh", trial: "1 chi nhánh", basic: "1 chi nhánh", pro: "3 chi nhánh", business: "Không giới hạn" },
-  { feature: "Số lượng nhân sự", trial: "5 nhân sự", basic: "10 nhân sự", pro: "30 nhân sự", business: "Không giới hạn" },
-  { feature: "CRM & Đơn hàng", trial: "Có", basic: "Có", pro: "Có", business: "Có" },
-  { feature: "Lịch chụp chống trùng", trial: "Có", basic: "Có", pro: "Có", business: "Có" },
-  { feature: "Hợp đồng ký điện tử", trial: "Có", basic: "—", pro: "Có", business: "Có" },
-  { feature: "Kho váy cưới & Đạo cụ QR", trial: "Có", basic: "—", pro: "Có", business: "Có" },
-  { feature: "Tính hoa hồng & Bảng lương", trial: "Có", basic: "—", pro: "Có", business: "Có" },
-  { feature: "PhotoShare giao ảnh", trial: "5 album", basic: "20 album", pro: "Không giới hạn", business: "Không giới hạn" },
-  { feature: "Lọc ảnh theo mã + ZIP", trial: "Có", basic: "Có", pro: "Có", business: "Có" },
-  { feature: "Báo cáo doanh thu & Lãi lỗ", trial: "Cơ bản", basic: "Cơ bản", pro: "Chuyên sâu", business: "Đa chi nhánh real-time" },
-  { feature: "Tên miền riêng", trial: "—", basic: "—", pro: "—", business: "Hỗ trợ riêng" },
-  { feature: "Hỗ trợ kỹ thuật", trial: "Online", basic: "Online", pro: "Ưu tiên hotline", business: "Hotline 24/7 + Onsite" },
+  { feature: "Số chi nhánh", values: PRICING_KEYS.map((key) => planCapacity(key)[0]) },
+  { feature: "Số lượng nhân sự", values: PRICING_KEYS.map((key) => planCapacity(key)[1]) },
+  { feature: "CRM, lịch chụp, thu chi & công nợ", values: PRICING_KEYS.map(() => "Có") },
+  { feature: "PhotoShare, lọc ảnh theo mã & báo cáo", values: PRICING_KEYS.map(() => "Có") },
+  { feature: MODULE_NAMES.payroll, values: PRICING_KEYS.map((key) => hasPlanModule(key, "payroll") ? "Có" : "—") },
+  { feature: MODULE_NAMES.audit, values: PRICING_KEYS.map((key) => hasPlanModule(key, "audit") ? "Có" : "—") },
 ];
 
 export const FAQS = [
   {
     question: "StudioCore có chính sách dùng thử không?",
     answer:
-      "Có! Bạn được trải nghiệm dùng thử miễn phí 30 ngày với 100% đầy đủ tính năng ngay sau khi đăng ký. Không yêu cầu thẻ tín dụng, không tự động trừ tiền.",
+      "Có! Bạn được dùng thử miễn phí đầy đủ tính năng gói Doanh nghiệp trong 6 tháng ngay sau khi đăng ký. Khi hết hạn, bạn cần thanh toán để dùng tiếp; không cần thẻ tín dụng, không tự động trừ tiền.",
   },
   {
     question: "Tôi có thể thanh toán theo hình thức nào?",
     answer:
-      "Hệ thống hỗ trợ thanh toán linh hoạt theo chu kỳ 3 tháng, 6 tháng hoặc 12 tháng qua chuyển khoản ngân hàng, quét mã VietQR. Thanh toán 12 tháng được chiết khấu ngay 20%.",
+      "Hệ thống hỗ trợ thanh toán linh hoạt theo tháng hoặc theo năm bằng chuyển khoản VietQR. Thanh toán theo năm tiết kiệm 2 tháng so với trả từng tháng.",
   },
   {
     question: "Nhân viên và ekip thợ chụp có dùng được không?",

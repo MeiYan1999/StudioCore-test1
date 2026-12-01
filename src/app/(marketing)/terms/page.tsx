@@ -32,7 +32,7 @@ const SECTIONS = [
   {
     title: "4. Gói cước và thanh toán",
     paragraphs: [
-      "StudioCore cung cấp chương trình dùng thử miễn phí 30 ngày với đầy đủ tính năng để khách hàng trải nghiệm thực tế. Hết thời gian dùng thử, khách hàng có thể lựa chọn đăng ký một trong các gói dịch vụ (Cơ bản, Pro, Doanh nghiệp) theo biểu phí niêm yết trên website.",
+      "StudioCore cung cấp chương trình dùng thử miễn phí 6 tháng với đầy đủ tính năng gói Doanh nghiệp. Hết thời gian dùng thử, studio chuyển sang chế độ chỉ xem. Khách hàng có thể thanh toán để tiếp tục sử dụng một trong các gói dịch vụ (Cơ bản, Pro, Doanh nghiệp) theo biểu phí niêm yết trên website. StudioCore không tự động trừ tiền.",
       "Chi phí dịch vụ được thanh toán định kỳ theo chu kỳ 1 tháng, 6 tháng, 12 tháng hoặc theo thỏa thuận hợp đồng dịch vụ. Khi thanh toán thành công, hệ thống sẽ tự động gia hạn thời hạn sử dụng tương ứng.",
     ],
   },

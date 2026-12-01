@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { AppDb } from "@/lib/db/client";
-import { tenants } from "@/lib/db/schema";
+import { platformSubscriptions, tenants } from "@/lib/db/schema";
+import { BUSINESS_TRIAL_NAME, BUSINESS_TRIAL_PLAN, SUBSCRIPTION_PLANS } from "@/lib/subscription-plans";
 import {
   createSubscriptionInvoice,
   DEFAULT_PLATFORM_SEPAY_API_KEY,
@@ -32,6 +33,61 @@ beforeAll(() => {
 });
 
 describe("Subscription & Automated VietQR Billing Service", () => {
+  it("nhận diện gói Doanh nghiệp được quản trị kích hoạt bằng mã BUSINESS", () => {
+    const fresh = createTestDb();
+    fresh.insert(tenants).values({ id: "legacy", name: "Legacy", slug: "legacy-plan", plan: "BUSINESS" }).run();
+    expect(getTenantCurrentSubscription(fresh, "legacy")).toMatchObject({
+      planName: "Doanh nghiệp",
+      isTrial: false,
+    });
+  });
+
+  it("dùng lại hóa đơn cùng gói và chu kỳ khi còn hạn", () => {
+    const first = createSubscriptionInvoice(db, TEST_TENANT_ID, "basic", "monthly");
+    expect(createSubscriptionInvoice(db, TEST_TENANT_ID, "basic", "monthly")).toEqual(first);
+    expect(createSubscriptionInvoice(db, TEST_TENANT_ID, "basic", "yearly").subscriptionId).not.toBe(first.subscriptionId);
+    db.update(platformSubscriptions).set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(platformSubscriptions.id, first.subscriptionId)).run();
+    expect(createSubscriptionInvoice(db, TEST_TENANT_ID, "basic", "monthly").subscriptionId).not.toBe(first.subscriptionId);
+    expect(() => createSubscriptionInvoice(db, TEST_TENANT_ID, BUSINESS_TRIAL_PLAN)).toThrow(/Gói cước không hợp lệ/);
+    expect(() => createSubscriptionInvoice(db, TEST_TENANT_ID, "basic", "other" as never)).toThrow(/Chu kỳ/);
+  });
+
+  it("chuyển dùng thử sang gói trả phí, cộng dồn gia hạn sớm và không kích hoạt lại khi webhook lặp", () => {
+    const fresh = createTestDb();
+    fresh.insert(tenants).values({
+      id: "conversion", name: "Conversion", slug: "conversion",
+      plan: BUSINESS_TRIAL_PLAN, planExpiresAt: new Date("2027-06-30T09:00:00Z"),
+    }).run();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-31T09:00:00Z"));
+      expect(getTenantCurrentSubscription(fresh, "conversion")).toMatchObject({
+        planName: BUSINESS_TRIAL_NAME,
+        isTrial: true,
+        isLapsed: false,
+      });
+      const trialConversion = createSubscriptionInvoice(fresh, "conversion", "pro");
+      const pay = (code: string, amount: number, referenceCode: string) => processPlatformBillingWebhook(
+        fresh, { transferType: "in", transferAmount: amount, content: code, referenceCode },
+        DEFAULT_PLATFORM_SEPAY_API_KEY,
+      );
+      expect(pay(trialConversion.code, trialConversion.amount, "transfer-one").success).toBe(true);
+      expect(getTenantCurrentSubscription(fresh, "conversion")?.tenant).toMatchObject({
+        plan: "pro", planExpiresAt: new Date("2027-01-31T09:00:00Z"),
+      });
+      const renewal = createSubscriptionInvoice(fresh, "conversion", "basic");
+      expect(pay(renewal.code, trialConversion.amount, "transfer-one").success).toBe(false);
+      expect(pay(renewal.code, renewal.amount, "transfer-two").success).toBe(true);
+      expect(pay(renewal.code, renewal.amount, "transfer-two").success).toBe(false);
+      expect(getTenantCurrentSubscription(fresh, "conversion")?.tenant).toMatchObject({
+        plan: "basic", planExpiresAt: new Date("2027-02-28T09:00:00Z"),
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("khởi tạo đơn thanh toán gói Pro theo tháng với mã nạp SCxxxxx và VietQR hợp lệ", () => {
     const invoice = createSubscriptionInvoice(
       db,
@@ -63,6 +119,8 @@ describe("Subscription & Automated VietQR Billing Service", () => {
     expect(invoice.plan).toBe("basic");
     expect(invoice.billingCycle).toBe("yearly");
     expect(invoice.amount).toBe(3_990_000); // 399k * 10 tháng
+    expect(SUBSCRIPTION_PLANS.enterprise.yearly).toBe(6_990_000);
+    expect(SUBSCRIPTION_PLANS.pro.yearly).toBe(4_990_000);
   });
 
   it("Webhook từ chối duyệt nếu chuyển thiếu số tiền gói cước", () => {

@@ -2,34 +2,33 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import { branches, staff, tenants } from "../db/schema";
 import { ValidationError } from "../errors";
-
-export type PlanLimits = { branches: number | null; staff: number | null };
-
-/** Per-plan caps as advertised on the pricing page; null means unlimited. */
-export const PLAN_LIMITS: Record<string, PlanLimits> = {
-  trial: { branches: 3, staff: 30 },
-  basic: { branches: 1, staff: 10 },
-  pro: { branches: 3, staff: 30 },
-  enterprise: { branches: null, staff: null },
-};
+import {
+  addBillingMonths,
+  BUSINESS_TRIAL_MONTHS,
+  BUSINESS_TRIAL_PLAN,
+  resolvePlanKey,
+  SUBSCRIPTION_PLANS,
+  type PlanLimits,
+} from "../subscription-plans";
 
 export const PLAN_GRACE_DAYS = 7;
-export const TRIAL_DAYS = 30;
 
 /** Expiry of a trial that starts at `from`. */
 export function trialExpiryFrom(from: Date = new Date()): Date {
-  return new Date(from.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+  return addBillingMonths(from, BUSINESS_TRIAL_MONTHS);
 }
 const PLAN_GRACE_MS = PLAN_GRACE_DAYS * 24 * 60 * 60 * 1000;
 
 /** Unknown plan keys are not capped, so legacy tenants keep working. */
 export function getPlanLimits(plan: string): PlanLimits {
-  return PLAN_LIMITS[plan] ?? { branches: null, staff: null };
+  const key = resolvePlanKey(plan);
+  return key ? SUBSCRIPTION_PLANS[key].limits : { branches: null, staff: null };
 }
 
-/** True once the plan expired more than the grace period ago. No expiry date means no lapse. */
-export function isPlanLapsed(planExpiresAt: Date | null, now: Date = new Date()): boolean {
-  return planExpiresAt !== null && planExpiresAt.getTime() + PLAN_GRACE_MS < now.getTime();
+export function isPlanLapsed(planExpiresAt: Date | null, now: Date = new Date(), plan?: string): boolean {
+  if (!planExpiresAt) return false;
+  if (plan === BUSINESS_TRIAL_PLAN) return planExpiresAt <= now;
+  return planExpiresAt.getTime() + PLAN_GRACE_MS < now.getTime();
 }
 
 /**

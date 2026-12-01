@@ -13,7 +13,7 @@ export default async function PublicProposalPage({ params }: { params: Promise<{
   if (!row) notFound();
   const { proposal } = row;
   if (proposal.acceptedAt) redirect(`/khach/${token}`);
-  const canAccept = row.authorActive && !row.authorArchivedAt && !isPlanLapsed(row.planExpiresAt);
+  const canAccept = row.authorActive && !row.authorArchivedAt && !isPlanLapsed(row.planExpiresAt, undefined, row.plan);
   return (
     <>
       <header className="space-y-3 rounded-2xl border border-border bg-surface p-5 sm:p-8">

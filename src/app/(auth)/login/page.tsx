@@ -75,7 +75,7 @@ export default async function LoginPage({
                 href={`/register?email=${encodeURIComponent(query.email || "")}`}
                 className="font-semibold underline hover:text-foreground"
               >
-                Đăng ký dùng thử 30 ngày tại đây
+                Đăng ký dùng thử 6 tháng tại đây
               </Link>
               .
             </p>

@@ -10,6 +10,7 @@ import { branches, staff, tenants } from "@/lib/db/schema";
 import { getPlanLimits, isPlanLapsed } from "@/lib/services/plan-limits";
 import { saveBranch } from "@/lib/services/settings-write-service";
 import { createStaff } from "@/lib/services/staff-service";
+import { BUSINESS_TRIAL_PLAN } from "@/lib/subscription-plans";
 import { createTestDb } from "../helpers/test-db";
 
 let db: AppDb;
@@ -65,6 +66,8 @@ describe("hạn mức gói", () => {
     expect(getPlanLimits("pro")).toEqual({ branches: 3, staff: 30 });
     expect(getPlanLimits("trial")).toEqual({ branches: 3, staff: 30 });
     expect(getPlanLimits("enterprise")).toEqual({ branches: null, staff: null });
+    expect(getPlanLimits("BUSINESS")).toEqual(getPlanLimits("enterprise"));
+    expect(getPlanLimits(BUSINESS_TRIAL_PLAN)).toEqual(getPlanLimits("enterprise"));
   });
 
   it("chặn tạo mới khi vượt hạn mức, giữ nguyên dữ liệu đang vượt", () => {
@@ -108,9 +111,34 @@ describe("hạn mức gói", () => {
     setTenant({ plan: "pro" });
     expect(() => newStaff("PLAN-PRO")).not.toThrow();
   });
+
+  it("áp dụng các quyền Bảng lương và Nhật ký theo gói hiện tại", async () => {
+    for (const [plan, payroll, audit] of [
+      ["basic", false, false],
+      ["pro", true, false],
+      ["BUSINESS", true, true],
+      [BUSINESS_TRIAL_PLAN, true, true],
+    ] as const) {
+      setTenant({ plan });
+      const actor = (await getActorFromToken(db, token))!;
+      expect(hasPermission(actor.permissions, "luong.xem")).toBe(payroll);
+      expect(hasPermission(actor.permissions, "luong.duyet")).toBe(payroll);
+      expect(hasPermission(actor.permissions, "nhatky.xem")).toBe(audit);
+      expect(hasPermission(actor.permissions, "orders.manage")).toBe(true);
+    }
+  });
 });
 
 describe("gói hết hạn", () => {
+  it("gói dùng thử Doanh nghiệp hết hạn chuyển sang chỉ xem nhưng vẫn gia hạn được", async () => {
+    setTenant({ plan: BUSINESS_TRIAL_PLAN, planExpiresAt: new Date(Date.now() - 1000) });
+    const actor = (await getActorFromToken(db, token))!;
+    expect(actor.planLapsed).toBe(true);
+    expect(actor.canRenewPlan).toBe(true);
+    expect(hasPermission(actor.permissions, "orders.manage")).toBe(false);
+    expect(hasPermission(actor.permissions, "nhatky.xem")).toBe(true);
+  });
+
   it("ân hạn 7 ngày", () => {
     const now = new Date("2026-06-30T00:00:00Z");
     expect(isPlanLapsed(null, now)).toBe(false);

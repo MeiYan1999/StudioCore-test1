@@ -86,10 +86,10 @@ export default async function BlogPostPage({
         <div className="mt-10 rounded-2xl border border-primary/30 bg-accent p-5">
           <h2 className="text-lg font-semibold">Muốn trải nghiệm những quy trình này trên studio của bạn?</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Đăng ký dùng thử StudioCore miễn phí 30 ngày với đầy đủ tính năng. Thiết lập nhanh chóng chỉ trong 30 giây, không cần thẻ tín dụng.
+            Đăng ký dùng thử StudioCore miễn phí 6 tháng với đầy đủ tính năng. Thiết lập nhanh chóng chỉ trong 30 giây, không cần thẻ tín dụng.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild><Link href="/register">Dùng thử 30 ngày</Link></Button>
+            <Button asChild><Link href="/register">Dùng thử 6 tháng</Link></Button>
             <Button asChild variant="outline"><Link href="/demo" prefetch={false}>Xem trải nghiệm thực tế</Link></Button>
           </div>
         </div>

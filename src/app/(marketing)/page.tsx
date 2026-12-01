@@ -108,7 +108,7 @@ export default function HomePage() {
                 className="w-full shadow-xl shadow-primary/25 transition-all duration-300 hover:scale-[1.02] hover:shadow-primary/35 active:scale-[0.98] sm:w-auto"
               >
                 <Link href="/register">
-                  Dùng thử 30 ngày miễn phí
+                  Dùng thử 6 tháng miễn phí
                   <ArrowRight className="h-4 w-4 ml-1.5" aria-hidden />
                 </Link>
               </Button>
@@ -126,7 +126,7 @@ export default function HomePage() {
             <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-muted-foreground">
               <li className="flex items-center gap-1.5 transition-colors hover:text-foreground">
                 <Check className="h-4 w-4 text-[var(--success)]" aria-hidden />
-                Miễn phí 30 ngày đầy đủ tính năng
+                Miễn phí 6 tháng đầy đủ tính năng
               </li>
               <li className="flex items-center gap-1.5 transition-colors hover:text-foreground">
                 <ShieldCheck className="h-4 w-4 text-[var(--success)]" aria-hidden />
@@ -385,7 +385,7 @@ export default function HomePage() {
               Gói cước linh hoạt cho mọi quy mô studio.
             </h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
-              Cam kết giá niêm yết minh bạch, không phụ phí ẩn. Tiết kiệm 20% khi thanh toán gói năm.
+              Cam kết giá niêm yết minh bạch, không phụ phí ẩn. Tiết kiệm 2 tháng khi thanh toán gói năm.
             </p>
           </div>
           <div className="mt-12">
@@ -520,7 +520,7 @@ export default function HomePage() {
               Bắt đầu nâng tầm studio ngay hôm nay.
             </h2>
             <p className="mt-4 text-base leading-7 text-white/85 sm:text-lg">
-              Đăng ký dùng thử 30 ngày đầy đủ 100% tính năng. Thiết lập nhanh chóng trong 30 giây, không cần thẻ tín dụng.
+              Đăng ký dùng thử 6 tháng đầy đủ 100% tính năng. Thiết lập nhanh chóng trong 30 giây, không cần thẻ tín dụng.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button

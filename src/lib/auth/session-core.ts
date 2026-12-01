@@ -6,11 +6,17 @@ import type { AppDb } from "../db/client";
 import { activityLogs, branches, rolePermissions, sessions, staff, staffBranches, tenants } from "../db/schema";
 import { isSharedDemoStaff } from "../demo-accounts";
 import type { ActorBranch, ActorContext } from "./types";
-import { isViewPermission, PERMISSIONS, resolveRolePermissions, type Role } from "./roles";
+import { isViewPermission, PERMISSIONS, resolveRolePermissions, type Permission, type Role } from "./roles";
 import { AuthorizationError } from "../errors";
 import { isPlanLapsed } from "../services/plan-limits";
+import { hasPlanModule } from "../subscription-plans";
 
 export const RECOVERED_SESSION_USER_AGENT = "self-healed";
+
+const PAYROLL_PERMISSIONS: ReadonlySet<Permission> = new Set([
+  "payroll.view", "payroll.manage", "luong.xem", "luong.duyet", "luong.caidat",
+]);
+const AUDIT_PERMISSIONS: ReadonlySet<Permission> = new Set(["audit.view", "nhatky.xem"]);
 
 function getSecret(): Uint8Array {
   return new TextEncoder().encode(getEnv().AUTH_SECRET);
@@ -249,12 +255,16 @@ export async function getActorFromToken(
   const planLapsed =
     !readOnly &&
     row.staff.role !== "platform_admin" &&
-    isPlanLapsed(row.tenant.planExpiresAt);
-  const permissions = readOnly
+    isPlanLapsed(row.tenant.planExpiresAt, undefined, row.tenant.plan);
+  const sessionPermissions = readOnly
     ? PERMISSIONS.filter(isViewPermission)
     : planLapsed
       ? rolePermissionList.filter(isViewPermission)
       : rolePermissionList;
+  const permissions = sessionPermissions.filter((permission) =>
+    (!PAYROLL_PERMISSIONS.has(permission) || hasPlanModule(row.tenant.plan, "payroll")) &&
+    (!AUDIT_PERMISSIONS.has(permission) || hasPlanModule(row.tenant.plan, "audit")),
+  );
 
   const allowedBranches = getAllowedBranches(
     db,

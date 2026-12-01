@@ -5,7 +5,8 @@ import { authenticate } from "@/lib/auth/login-service";
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
-import { activityLogs, customers } from "@/lib/db/schema";
+import { activityLogs, customers, tenants } from "@/lib/db/schema";
+import { DEMO_TENANT } from "@/lib/demo-accounts";
 import { listActivityLogs, listAuditActions } from "@/lib/services/audit-service";
 import { createTestDb } from "../helpers/test-db";
 
@@ -22,6 +23,7 @@ function actions(actor: ActorContext): string[] {
 
 beforeAll(async () => {
   db = createTestDb();
+  db.update(tenants).set({ plan: "enterprise" }).where(eq(tenants.id, DEMO_TENANT.id)).run();
   const login = await authenticate(
     db,
     { mode: "password", identifier: "owner@studiocore.demo", secret: "Demo@123" },

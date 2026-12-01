@@ -139,7 +139,7 @@ export function acceptProposal(db: AppDb, token: string, rawSelection: unknown) 
     if (!row) throw new NotFoundError("Đề xuất không còn khả dụng.");
     const { proposal } = row;
     if (proposal.acceptedAt && proposal.orderId) return proposal.orderId;
-    if (isPlanLapsed(row.planExpiresAt) || !row.authorActive || row.authorArchivedAt) {
+    if (isPlanLapsed(row.planExpiresAt, undefined, row.plan) || !row.authorActive || row.authorArchivedAt) {
       throw new AuthorizationError("Đề xuất tạm thời không nhận xác nhận. Vui lòng liên hệ studio.");
     }
     const selection = parsed.data;

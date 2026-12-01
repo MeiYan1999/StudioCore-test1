@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { authenticate } from "@/lib/auth/login-service";
 import { canViewCustomerPhone, canViewOrderRevenue, hasPermission } from "@/lib/auth/permissions";
 import {
@@ -12,6 +13,8 @@ import {
 import { getActorFromToken } from "@/lib/auth/session-core";
 import type { ActorContext } from "@/lib/auth/types";
 import type { AppDb } from "@/lib/db/client";
+import { tenants } from "@/lib/db/schema";
+import { DEMO_TENANT } from "@/lib/demo-accounts";
 import { AuthorizationError } from "@/lib/errors";
 import {
   createAlbum,
@@ -87,6 +90,7 @@ async function runCheck(fn: () => unknown | Promise<unknown>): Promise<"allowed"
 
 beforeAll(async () => {
   db = createTestDb();
+  db.update(tenants).set({ plan: "enterprise" }).where(eq(tenants.id, DEMO_TENANT.id)).run();
   const accounts: [Role, string][] = [
     ["platform_admin", "platform@studiocore.demo"],
     ["owner", "owner@studiocore.demo"],

@@ -4,17 +4,16 @@ import { revalidatePath } from "next/cache";
 import { hasPermission } from "@/lib/auth/permissions";
 import { getActorContext } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
+import type { BillingCycle, PaidPlanKey } from "@/lib/subscription-plans";
 import {
   createSubscriptionInvoice,
   getSubscriptionById,
   savePlatformBillingConfig,
   simulateDevSubscriptionPayment,
-  type BillingCycle,
-  type SubscriptionPlanKey,
 } from "@/lib/services/subscription-service";
 
 export async function createSubscriptionInvoiceAction(
-  planKey: SubscriptionPlanKey,
+  planKey: PaidPlanKey,
   billingCycle: BillingCycle = "monthly",
 ) {
   const actor = await getActorContext();

@@ -31,7 +31,8 @@ import {
 } from "@/lib/services/password-reset-service";
 import { createContactRequest } from "@/lib/services/contact-service";
 import { createOrder } from "@/lib/services/order-service";
-import { isPlanLapsed } from "@/lib/services/plan-limits";
+import { isPlanLapsed, trialExpiryFrom } from "@/lib/services/plan-limits";
+import { BUSINESS_TRIAL_PLAN } from "@/lib/subscription-plans";
 import { createTestDb } from "../helpers/test-db";
 
 const testMocks = vi.hoisted(() => ({
@@ -76,6 +77,7 @@ function insertResetToken(
 describe("onboarding và pháp lý", () => {
   it("slug tiếng Việt và đăng ký tenant trial thật", () => {
     expect(slugifyStudioName("Studio Ánh Dương")).toBe("studio-anh-duong");
+    const beforeRegistration = new Date();
     const result = registerTenant(db, {
       studioName: "Studio Kiểm Thử",
       ownerName: "Nguyễn Kiểm Thử",
@@ -87,14 +89,14 @@ describe("onboarding và pháp lý", () => {
       branchPhone: "0900000098",
     });
     const tenant = db.select().from(tenants).where(eq(tenants.id, result.tenantId)).get();
-    expect(tenant?.plan).toBe("trial");
-    const day = 24 * 60 * 60 * 1000;
-    const expiresIn = (tenant?.planExpiresAt?.getTime() ?? 0) - Date.now();
-    expect(expiresIn).toBeGreaterThan(29 * day);
-    expect(expiresIn).toBeLessThanOrEqual(30 * day);
-    // Hết 30 ngày dùng thử + 7 ngày ân hạn thì studio chuyển sang chỉ xem
-    expect(isPlanLapsed(tenant?.planExpiresAt ?? null, new Date(Date.now() + 36 * day))).toBe(false);
-    expect(isPlanLapsed(tenant?.planExpiresAt ?? null, new Date(Date.now() + 38 * day))).toBe(true);
+    expect(tenant?.plan).toBe(BUSINESS_TRIAL_PLAN);
+    const expiry = tenant!.planExpiresAt!;
+    expect(expiry.getTime()).toBeGreaterThanOrEqual(trialExpiryFrom(beforeRegistration).getTime());
+    expect(expiry.getTime()).toBeLessThanOrEqual(trialExpiryFrom(new Date()).getTime());
+    expect(trialExpiryFrom(new Date("2026-08-31T12:00:00Z")).toISOString()).toBe("2027-02-28T12:00:00.000Z");
+    expect(trialExpiryFrom(new Date("2026-08-30T18:00:00Z")).toISOString()).toBe("2027-02-27T18:00:00.000Z");
+    expect(isPlanLapsed(expiry, new Date(expiry.getTime() - 1), BUSINESS_TRIAL_PLAN)).toBe(false);
+    expect(isPlanLapsed(expiry, expiry, BUSINESS_TRIAL_PLAN)).toBe(true);
     expect(tenant?.slug).toBe("studio-kiem-thu");
     const branch = db.select().from(branches).where(eq(branches.id, result.branchId)).get();
     expect(branch?.name).toBe("Chi nhánh Kiểm Thử");

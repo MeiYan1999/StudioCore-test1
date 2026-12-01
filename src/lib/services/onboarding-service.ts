@@ -14,6 +14,7 @@ import { hashSecret } from "../auth/password";
 import { normalizeVietnamesePhone } from "../utils/phone";
 import { writeAudit } from "../audit";
 import { AuthorizationError, ValidationError } from "../errors";
+import { BUSINESS_TRIAL_PLAN } from "../subscription-plans";
 import { trialExpiryFrom } from "./plan-limits";
 
 export type RegisterInput = {
@@ -113,7 +114,7 @@ export function registerTenant(
         name: studioName,
         slug,
         status: "active",
-        plan: "trial",
+        plan: BUSINESS_TRIAL_PLAN,
         planExpiresAt: trialExpiryFrom(),
       })
       .run();
