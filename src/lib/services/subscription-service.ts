@@ -305,6 +305,7 @@ function activateSubscription(
     transactionRef?: string;
     accountNumber?: string;
     content?: string;
+    receivedAmount?: number;
   },
   allowRepeatPayment = false,
 ): { newExpiryDate: Date | null; subscriptionId: string } | null {
@@ -350,6 +351,7 @@ function activateSubscription(
       transactionRef: paymentDetails.transactionRef,
       accountNumber: paymentDetails.accountNumber,
       content: paymentDetails.content,
+      receivedAmount: paymentDetails.receivedAmount,
       updatedAt: now,
     };
     let paymentId = subscription.id;
@@ -494,6 +496,7 @@ export function processPlatformBillingWebhook(
     transactionRef: payload.referenceCode || String(payload.id || ""),
     accountNumber: payload.accountNumber,
     content: payload.content,
+    receivedAmount: transferAmount,
   }, true);
   if (!result) return { success: false, message: "Giao dịch không hợp lệ hoặc đã được xử lý." };
 

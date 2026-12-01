@@ -283,7 +283,7 @@ export function BillingManagementView({
                         : sub.billingCycle === "yearly" ? "1 năm" : "1 tháng"}
                     </td>
                     <td className="py-3 pr-4 font-bold text-slate-900 dark:text-slate-100">
-                      {formatVnd(sub.amount)}
+                      {formatVnd(sub.receivedAmount ?? sub.amount)}
                     </td>
                     <td className="py-3 pr-4">
                       <Badge tone={sub.status === "completed" ? "success" : "warning"}>

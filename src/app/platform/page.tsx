@@ -80,17 +80,23 @@ export default async function PlatformPage({
       return sum + (key ? SUBSCRIPTION_PLANS[key].monthly : 0);
     }, 0);
 
-  const allCompletedSubs = db
-    .select({ amount: platformSubscriptions.amount })
+  const collectedPayments = db
+    .select({
+      amount: platformSubscriptions.amount,
+      receivedAmount: platformSubscriptions.receivedAmount,
+      status: platformSubscriptions.status,
+    })
     .from(platformSubscriptions)
     .where(and(
-      eq(platformSubscriptions.status, "completed"),
+      inArray(platformSubscriptions.status, ["completed", "review_required"]),
       ne(platformSubscriptions.tenantId, INTERNAL_PLATFORM_TENANT_ID),
       or(isNull(platformSubscriptions.gateway), ne(platformSubscriptions.gateway, "manual_admin")),
     ))
     .all();
 
-  const totalRevenueCollected = allCompletedSubs.reduce((sum, s) => sum + s.amount, 0);
+  const totalRevenueCollected = collectedPayments.reduce((sum, s) => sum + (s.receivedAmount ?? s.amount), 0);
+  const completedPaymentCount = collectedPayments.filter((s) => s.status === "completed").length;
+  const reviewPaymentCount = collectedPayments.length - completedPaymentCount;
 
   // Filtered tenants for display
   const conditions = [customerTenantFilter];
@@ -162,6 +168,7 @@ export default async function PlatformPage({
       plan: platformSubscriptions.plan,
       billingCycle: platformSubscriptions.billingCycle,
       amount: platformSubscriptions.amount,
+      receivedAmount: platformSubscriptions.receivedAmount,
       code: platformSubscriptions.code,
       transferCode: platformSubscriptions.transferCode,
       transactionRef: platformSubscriptions.transactionRef,
@@ -271,7 +278,9 @@ export default async function PlatformPage({
               <Sparkles className="h-4 w-4 text-emerald-500" />
             </div>
             <p className="mt-2 text-2xl font-bold text-emerald-600">{formatVnd(totalRevenueCollected)}</p>
-            <p className="text-xs text-muted-foreground">{allCompletedSubs.length} đơn hoàn tất</p>
+            <p className="text-xs text-muted-foreground">
+              {completedPaymentCount} đơn hoàn tất{reviewPaymentCount > 0 && ` · ${reviewPaymentCount} chờ đối soát`}
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between">

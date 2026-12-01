@@ -45,6 +45,7 @@ export interface PlatformBillingTransaction {
   plan: string;
   billingCycle: string;
   amount: number;
+  receivedAmount: number | null;
   code: string;
   transferCode: string | null;
   transactionRef: string | null;
@@ -343,7 +344,7 @@ export function PlatformBillingCard({
                       {tx.gateway === "manual_admin" ? "Thủ công" : tx.billingCycle === "yearly" ? "Theo năm" : "Theo tháng"}
                     </td>
                     <td className="py-2.5 pr-3 font-semibold text-foreground">
-                      {formatVnd(tx.amount)}
+                      {formatVnd(tx.receivedAmount ?? tx.amount)}
                     </td>
                     <td className="py-2.5 pr-3">
                       <Badge tone={tx.status === "completed" ? "success" : "warning"}>

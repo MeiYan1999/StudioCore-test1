@@ -146,6 +146,26 @@ describe("Subscription & Automated VietQR Billing Service", () => {
     expect(pay(basic, "basic-repeat").success).toBe(false);
   });
 
+  it("lưu số tiền thực nhận mà không đổi giá gốc để đối chiếu các lần chuyển khoản sau", () => {
+    const fresh = createTestDb();
+    fresh.insert(tenants).values({ id: "overpayment", name: "Overpayment", slug: "overpayment", plan: "trial" }).run();
+    const invoice = createSubscriptionInvoice(fresh, "overpayment", "pro");
+    const pay = (referenceCode: string, transferAmount: number) => processPlatformBillingWebhook(
+      fresh, { transferType: "in", transferAmount, content: invoice.code, referenceCode },
+      DEFAULT_PLATFORM_SEPAY_API_KEY,
+    );
+    expect(pay("higher", invoice.amount + 20_000).success).toBe(true);
+    expect(getSubscriptionById(fresh, invoice.subscriptionId)).toMatchObject({
+      amount: invoice.amount, receivedAmount: invoice.amount + 20_000,
+    });
+    expect(pay("short", invoice.amount - 1).success).toBe(false);
+    const repeat = pay("lower", invoice.amount + 10_000);
+    expect(repeat.success).toBe(true);
+    expect(getSubscriptionById(fresh, repeat.subscriptionId!)).toMatchObject({
+      amount: invoice.amount, receivedAmount: invoice.amount + 10_000,
+    });
+  });
+
   it("khởi tạo đơn thanh toán gói Pro theo tháng với mã nạp SCxxxxx và VietQR hợp lệ", () => {
     const invoice = createSubscriptionInvoice(
       db,
