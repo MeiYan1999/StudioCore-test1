@@ -299,15 +299,25 @@ export interface ProcessWebhookResult {
 
 function activateSubscription(
   db: AppDb,
-  subscription: typeof platformSubscriptions.$inferSelect,
+  subscriptionId: string,
   paymentDetails: {
     gateway?: string;
     transactionRef?: string;
     accountNumber?: string;
     content?: string;
   },
-): { newExpiryDate: Date } | null {
+  allowRepeatPayment = false,
+): { newExpiryDate: Date; subscriptionId: string } | null {
   return db.transaction((tx) => {
+    const subscription = tx.select().from(platformSubscriptions)
+      .where(eq(platformSubscriptions.id, subscriptionId)).get();
+    if (!subscription) return null;
+
+    const pending = subscription.status === "pending";
+    if (!pending && !(subscription.status === "completed" && allowRepeatPayment && paymentDetails.transactionRef)) {
+      return null;
+    }
+
     const tenant = tx
       .select()
       .from(tenants)
@@ -335,20 +345,34 @@ function activateSubscription(
       ))
       .get()) return null;
 
-    // 1. Cập nhật subscription
-    const update = tx.update(platformSubscriptions)
-      .set({
-        status: "completed",
-        paidAt: now,
-        gateway,
-        transactionRef: paymentDetails.transactionRef,
-        accountNumber: paymentDetails.accountNumber,
-        content: paymentDetails.content,
-        updatedAt: now,
-      })
-      .where(and(eq(platformSubscriptions.id, subscription.id), eq(platformSubscriptions.status, "pending")))
-      .run();
-    if (update.changes === 0) return null;
+    const completedPayment = {
+      status: "completed",
+      paidAt: now,
+      gateway,
+      transactionRef: paymentDetails.transactionRef,
+      accountNumber: paymentDetails.accountNumber,
+      content: paymentDetails.content,
+      updatedAt: now,
+    };
+    let paymentId = subscription.id;
+    if (pending) {
+      tx.update(platformSubscriptions).set(completedPayment)
+        .where(eq(platformSubscriptions.id, subscription.id)).run();
+    } else {
+      const receiptId = crypto.randomUUID();
+      paymentId = `sub_${receiptId}`;
+      tx.insert(platformSubscriptions).values({
+        ...completedPayment,
+        id: paymentId,
+        tenantId: subscription.tenantId,
+        plan: subscription.plan,
+        billingCycle: subscription.billingCycle,
+        amount: subscription.amount,
+        code: `${subscription.code}-${receiptId}`,
+        expiresAt: subscription.expiresAt,
+        createdAt: now,
+      }).run();
+    }
 
     // 2. Cập nhật tenant plan & planExpiresAt. Trạng thái studio do quản trị nền tảng
     // quyết định: thanh toán không tự mở lại studio đang bị khóa.
@@ -382,7 +406,7 @@ function activateSubscription(
         .run();
     }
 
-    return { newExpiryDate };
+    return { newExpiryDate, subscriptionId: paymentId };
   }, { behavior: "immediate" });
 }
 
@@ -437,22 +461,17 @@ export function processPlatformBillingWebhook(
 
   const transferCode = codeMatch[0].toUpperCase();
 
-  // 3. Tìm đơn hàng thanh toán gói đang pending
+  // 3. Tìm hóa đơn theo mã chuyển khoản
   const subscription = db
     .select()
     .from(platformSubscriptions)
-    .where(
-      and(
-        eq(platformSubscriptions.code, transferCode),
-        eq(platformSubscriptions.status, "pending"),
-      ),
-    )
+    .where(eq(platformSubscriptions.code, transferCode))
     .get();
 
   if (!subscription) {
     return {
       success: false,
-      message: `Không tìm thấy đơn nạp gói đang chờ với mã ${transferCode} (hoặc đơn đã được xử lý trước đó).`,
+      message: `Không tìm thấy đơn nạp gói với mã ${transferCode}.`,
     };
   }
 
@@ -465,18 +484,18 @@ export function processPlatformBillingWebhook(
   }
 
   // 5. Kích hoạt gói cước ngay lập tức
-  const result = activateSubscription(db, subscription, {
+  const result = activateSubscription(db, subscription.id, {
     gateway: payload.gateway,
     transactionRef: payload.referenceCode || String(payload.id || ""),
     accountNumber: payload.accountNumber,
     content: payload.content,
-  });
+  }, true);
   if (!result) return { success: false, message: "Giao dịch không hợp lệ hoặc đã được xử lý." };
 
   return {
     success: true,
     message: `Thanh toán thành công! Đã kích hoạt gói ${subscription.plan} cho studio tới ngày ${result.newExpiryDate.toLocaleDateString("vi-VN")}.`,
-    subscriptionId: subscription.id,
+    subscriptionId: result.subscriptionId,
     plan: subscription.plan,
     tenantId: subscription.tenantId,
   };
@@ -500,7 +519,7 @@ export function simulateDevSubscriptionPayment(
     return { success: true, message: "Đơn nạp này đã được duyệt trước đó." };
   }
 
-  const result = activateSubscription(db, subscription, {
+  const result = activateSubscription(db, subscription.id, {
     gateway: "MBBank Test",
     transactionRef: `TEST_${subscription.id}`,
     accountNumber: "0987654321",

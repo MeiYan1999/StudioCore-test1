@@ -88,6 +88,43 @@ describe("Subscription & Automated VietQR Billing Service", () => {
     }
   });
 
+  it("ghi nhận từng chuyển khoản khác mã tham chiếu khi hai người cùng thanh toán một mã nạp", () => {
+    const fresh = createTestDb();
+    fresh.insert(tenants).values({
+      id: "shared-code", name: "Shared code", slug: "shared-code",
+      plan: "pro", planExpiresAt: new Date("2027-01-15T09:00:00Z"),
+    }).run();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-15T09:00:00Z"));
+      const first = createSubscriptionInvoice(fresh, "shared-code", "pro");
+      const second = createSubscriptionInvoice(fresh, "shared-code", "pro");
+      expect(second.code).toBe(first.code);
+      const pay = (referenceCode?: string) => processPlatformBillingWebhook(
+        fresh, { gateway: "MBBank", transferType: "in", transferAmount: first.amount, content: first.code, referenceCode },
+        DEFAULT_PLATFORM_SEPAY_API_KEY,
+      );
+      expect(pay("bank-first")).toMatchObject({ success: true, subscriptionId: first.subscriptionId });
+      expect(pay("bank-first").success).toBe(false);
+      expect(pay().success).toBe(false);
+      const repeat = pay("bank-second");
+      expect(repeat.success).toBe(true);
+      expect(repeat.subscriptionId).not.toBe(first.subscriptionId);
+      expect(pay("bank-second").success).toBe(false);
+      expect(getTenantCurrentSubscription(fresh, "shared-code")?.tenant.planExpiresAt)
+        .toEqual(new Date("2027-03-15T09:00:00Z"));
+      const history = fresh.select().from(platformSubscriptions)
+        .where(eq(platformSubscriptions.tenantId, "shared-code")).all();
+      expect(history).toHaveLength(2);
+      expect(history).toEqual(expect.arrayContaining([
+        expect.objectContaining({ status: "completed", transactionRef: "bank-first", amount: first.amount }),
+        expect.objectContaining({ status: "completed", transactionRef: "bank-second", amount: first.amount }),
+      ]));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("khởi tạo đơn thanh toán gói Pro theo tháng với mã nạp SCxxxxx và VietQR hợp lệ", () => {
     const invoice = createSubscriptionInvoice(
       db,
