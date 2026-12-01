@@ -7,7 +7,7 @@ import { marketingMetadata } from "@/lib/marketing/metadata";
 export const metadata = marketingMetadata({
   title: "Bảng giá StudioCore — Phần mềm quản lý studio chụp ảnh",
   description:
-    "Bảng giá các gói phần mềm quản lý studio: Vận hành cơ bản, Chuyên nghiệp (Pro) và Doanh nghiệp. Dùng thử 30 ngày miễn phí.",
+    "Bảng giá các gói phần mềm quản lý studio: Vận hành cơ bản, Chuyên nghiệp (Pro) và Doanh nghiệp. Dùng thử 6 tháng miễn phí.",
   path: "/pricing",
 });
 
@@ -22,8 +22,8 @@ export default function PricingPage() {
               Gói cước linh hoạt cho mọi quy mô studio.
             </h1>
             <p className="mt-4 text-base leading-7 text-muted-foreground">
-              Bắt đầu với 30 ngày dùng thử miễn phí 100% tính năng. Sau đó nâng cấp gói theo số lượng chi nhánh,
-              nhân sự và nhu cầu PhotoShare. Hỗ trợ thanh toán 3, 6 hoặc 12 tháng (tiết kiệm 20%).
+              Dùng thử đầy đủ tính năng gói Doanh nghiệp trong 6 tháng. Sau đó chọn gói phù hợp với quy mô studio.
+              Thanh toán VietQR theo tháng hoặc theo năm (tiết kiệm 2 tháng).
             </p>
           </div>
         </div>
@@ -33,7 +33,7 @@ export default function PricingPage() {
           <PricingSection showComparison />
           <div className="mt-8 grid gap-4 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-3">
             {[
-              "Dùng thử 30 ngày không cần thẻ tín dụng",
+              "Dùng thử 6 tháng không cần thẻ tín dụng",
               "Dữ liệu studio được cô lập và bảo mật 100%",
               "Hỗ trợ đào tạo & chuyển đổi dữ liệu miễn phí",
             ].map((item) => (
@@ -45,7 +45,7 @@ export default function PricingPage() {
           </div>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="/register">Đăng ký dùng thử 30 ngày</Link>
+              <Link href="/register">Đăng ký dùng thử 6 tháng</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href="/contact">Liên hệ tư vấn trực tiếp</Link>

@@ -31,7 +31,7 @@ export function SolutionTemplate({
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/register">
-                Dùng thử 30 ngày miễn phí
+                Dùng thử 6 tháng miễn phí
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>
@@ -105,7 +105,7 @@ export function SolutionTemplate({
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
           <h2 className="text-3xl font-semibold">{data.title} — Bứt phá vận hành ngay hôm nay.</h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-primary-foreground/80">
-            Đăng ký dùng thử 30 ngày hoàn toàn miễn phí. Đội ngũ StudioCore hỗ trợ chuyển đổi dữ liệu và hướng dẫn trực tiếp cho ekip của bạn.
+            Đăng ký dùng thử 6 tháng hoàn toàn miễn phí. Đội ngũ StudioCore hỗ trợ chuyển đổi dữ liệu và hướng dẫn trực tiếp cho ekip của bạn.
           </p>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <Button asChild size="lg" variant="secondary">

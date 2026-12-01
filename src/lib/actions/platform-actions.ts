@@ -10,7 +10,7 @@ import { hashSecret } from "@/lib/auth/password";
 import { INTERNAL_PLATFORM_TENANT_ID } from "@/lib/auth/platform-admin";
 import { AuthorizationError } from "@/lib/errors";
 import { registerTenant } from "@/lib/services/onboarding-service";
-import { SUBSCRIPTION_PLANS, type SubscriptionPlanKey } from "@/lib/services/subscription-service";
+import { addBillingMonths, BUSINESS_TRIAL_MONTHS, BUSINESS_TRIAL_PLAN, isPaidPlan, isTrialPlan, planName, resolvePlanKey } from "@/lib/subscription-plans";
 
 const INTERNAL_TENANT_ERROR = "Không thể thay đổi studio nội bộ của nền tảng.";
 
@@ -20,7 +20,7 @@ export async function updateTenantPlanAction(formData: FormData): Promise<void> 
     throw new AuthorizationError("Chỉ platform admin mới có quyền đổi gói tenant.");
   }
   const tenantId = String(formData.get("tenantId") ?? "");
-  const plan = String(formData.get("plan") ?? "");
+  const plan = resolvePlanKey(String(formData.get("plan") ?? ""));
   if (!tenantId || !plan) return;
   if (tenantId === INTERNAL_PLATFORM_TENANT_ID) throw new AuthorizationError(INTERNAL_TENANT_ERROR);
 
@@ -105,12 +105,15 @@ export async function createTenantFromPlatformAction(formData: FormData): Promis
   const ownerName = String(formData.get("ownerName") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
-  const plan = String(formData.get("plan") ?? "trial").trim();
+  const plan = resolvePlanKey(String(formData.get("plan") ?? BUSINESS_TRIAL_PLAN));
   const password = String(formData.get("password") ?? "Studio@123456").trim();
-  const months = Number(formData.get("months") ?? 1);
+  const months = plan === BUSINESS_TRIAL_PLAN ? BUSINESS_TRIAL_MONTHS : Number(formData.get("months") ?? 1);
 
   if (!studioName || !ownerName || !email) {
     return { success: false, error: "Vui lòng điền đầy đủ tên Studio, tên Chủ studio và Email." };
+  }
+  if (!plan || !Number.isInteger(months) || months < 1 || months > 12) {
+    return { success: false, error: "Gói cước hoặc thời hạn không hợp lệ." };
   }
 
   try {
@@ -126,8 +129,7 @@ export async function createTenantFromPlatformAction(formData: FormData): Promis
       branchPhone: phone,
     });
 
-    // Áp dụng cả với gói dùng thử: thời hạn quản trị chọn thay cho hạn 30 ngày mặc định.
-    const expiresAt = new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000);
+    const expiresAt = addBillingMonths(new Date(), months);
     db.update(tenants)
       .set({
         plan,
@@ -169,51 +171,54 @@ export async function extendTenantPlanAction(formData: FormData): Promise<{
   const tenant = db.select().from(tenants).where(eq(tenants.id, tenantId)).get();
   if (!tenant) return { success: false, error: "Không tìm thấy Studio." };
 
-  const targetPlan = plan || tenant.plan || "pro";
-  const now = Date.now();
+  const targetPlan = resolvePlanKey(plan || tenant.plan);
+  if (!isPaidPlan(targetPlan) || !Number.isInteger(months) || months < 1 || months > 12) {
+    return { success: false, error: "Gói cước hoặc thời hạn không hợp lệ." };
+  }
+  const now = new Date();
   const currentExpiry =
-    tenant.planExpiresAt && tenant.planExpiresAt.getTime() > now
-      ? tenant.planExpiresAt.getTime()
+    !isTrialPlan(tenant.plan) && tenant.planExpiresAt && tenant.planExpiresAt > now
+      ? tenant.planExpiresAt
       : now;
 
-  const newExpiry = new Date(currentExpiry + months * 30 * 24 * 60 * 60 * 1000);
+  const newExpiry = addBillingMonths(currentExpiry, months);
 
-  db.update(tenants)
-    .set({
-      plan: targetPlan,
-      status: "active",
-      planExpiresAt: newExpiry,
-      updatedAt: new Date(),
-    })
-    .where(eq(tenants.id, tenantId))
-    .run();
+  db.transaction((tx) => {
+    tx.update(tenants)
+      .set({
+        plan: targetPlan,
+        status: "active",
+        planExpiresAt: newExpiry,
+        updatedAt: now,
+      })
+      .where(eq(tenants.id, tenantId))
+      .run();
 
-  // Ghi nhật ký vào platform_subscriptions để thống kê
-  const subId = `sub_manual_${crypto.randomUUID().slice(0, 12)}`;
-  const code = `SC_MAN_${Math.floor(10000 + Math.random() * 90000)}`;
-  const planInfo = SUBSCRIPTION_PLANS[targetPlan as SubscriptionPlanKey];
-  const amount = planInfo ? planInfo.monthly * months : 0;
+    // Ghi nhật ký vào platform_subscriptions để thống kê
+    const subId = `sub_manual_${crypto.randomUUID().slice(0, 12)}`;
+    const code = `SC_MAN_${subId.slice("sub_manual_".length)}`;
 
-  db.insert(platformSubscriptions)
-    .values({
-      id: subId,
-      tenantId,
-      plan: targetPlan,
-      billingCycle: months >= 12 ? "yearly" : "monthly",
-      amount,
-      code,
-      status: "completed",
-      gateway: "manual_admin",
-      content: `SuperAdmin kích hoạt thủ công +${months} tháng`,
-      expiresAt: newExpiry,
-      paidAt: new Date(),
-    })
-    .run();
+    tx.insert(platformSubscriptions)
+      .values({
+        id: subId,
+        tenantId,
+        plan: targetPlan,
+        billingCycle: months >= 12 ? "yearly" : "monthly",
+        amount: 0,
+        code,
+        status: "completed",
+        gateway: "manual_admin",
+        content: `SuperAdmin kích hoạt thủ công +${months} tháng`,
+        expiresAt: newExpiry,
+        paidAt: now,
+      })
+      .run();
+  });
 
   revalidatePath("/platform");
   return {
     success: true,
-    message: `Đã gia hạn thành công gói ${targetPlan.toUpperCase()} thêm ${months} tháng cho studio "${tenant.name}"!`,
+    message: `Đã gia hạn thành công gói ${planName(targetPlan)} thêm ${months} tháng cho studio "${tenant.name}"!`,
   };
 }
 

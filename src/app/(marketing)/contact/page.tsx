@@ -67,7 +67,7 @@ export default async function ContactPage({
           <section className="rounded-xl border border-border bg-surface p-5 text-sm">
             <h2 className="text-lg font-semibold">Trải nghiệm trực tiếp</h2>
             <p className="mt-2 text-muted-foreground">
-              Bạn có thể xem trước giao diện ứng dụng hoặc đăng ký tài khoản dùng thử 30 ngày hoàn toàn miễn phí cho studio của mình.
+              Bạn có thể xem trước giao diện ứng dụng hoặc đăng ký tài khoản dùng thử 6 tháng hoàn toàn miễn phí cho studio của mình.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/demo" prefetch={false} className="font-medium text-primary hover:underline">Xem trải nghiệm</Link>

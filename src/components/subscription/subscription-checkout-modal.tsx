@@ -1,27 +1,23 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
-  Banknote,
   Check,
   CheckCircle2,
   Clock,
   Copy,
-  ExternalLink,
-  Loader2,
   QrCode,
   ShieldCheck,
-  Sparkles,
   X,
-  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatVnd } from "@/lib/utils";
 import { checkSubscriptionStatusAction } from "@/lib/actions/subscription-actions";
 import type { CreateSubscriptionResult } from "@/lib/services/subscription-service";
+import { VIETNAM_TIME_ZONE } from "@/lib/scheduling/time";
+import { planName } from "@/lib/subscription-plans";
 
 interface SubscriptionCheckoutModalProps {
   data: CreateSubscriptionResult;
@@ -37,8 +33,9 @@ export function SubscriptionCheckoutModal({
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [status, setStatus] = useState<string>("pending");
   const [newExpiry, setNewExpiry] = useState<string | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number>(30 * 60); // 30 phút tính bằng giây
-  const [isPending, startTransition] = useTransition();
+  const [timeLeft, setTimeLeft] = useState(() =>
+    Math.max(0, Math.ceil((Date.parse(data.expiresAt) - Date.now()) / 1000)),
+  );
 
   // Copy helper
   const copyToClipboard = (text: string, field: string) => {
@@ -51,16 +48,12 @@ export function SubscriptionCheckoutModal({
   useEffect(() => {
     if (status === "completed") return;
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
+      const remaining = Math.max(0, Math.ceil((Date.parse(data.expiresAt) - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining === 0) clearInterval(timer);
     }, 1000);
     return () => clearInterval(timer);
-  }, [status]);
+  }, [data.expiresAt, status]);
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -72,13 +65,17 @@ export function SubscriptionCheckoutModal({
   useEffect(() => {
     if (status === "completed") return;
 
+    let stopped = false;
+    let polling = false;
     const interval = setInterval(async () => {
+      if (polling) return;
+      polling = true;
       try {
         const res = await checkSubscriptionStatusAction(data.subscriptionId);
-        if (res.success && res.status === "completed") {
+        if (!stopped && res.success && res.status === "completed") {
           setStatus("completed");
           if (res.planExpiresAt) {
-            setNewExpiry(new Date(res.planExpiresAt).toLocaleDateString("vi-VN"));
+            setNewExpiry(new Date(res.planExpiresAt).toLocaleDateString("vi-VN", { timeZone: VIETNAM_TIME_ZONE }));
           }
           if (onSuccess) {
             onSuccess();
@@ -86,15 +83,20 @@ export function SubscriptionCheckoutModal({
         }
       } catch {
         // network retry
+      } finally {
+        polling = false;
       }
     }, 3000);
 
-    return () => clearInterval(interval);
+    return () => {
+      stopped = true;
+      clearInterval(interval);
+    };
   }, [data.subscriptionId, status, onSuccess]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="subscription-checkout-title" className="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
@@ -102,11 +104,11 @@ export function SubscriptionCheckoutModal({
               <QrCode className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Thanh toán Gói {data.plan === "pro" ? "Chuyên nghiệp (Pro)" : data.plan === "enterprise" ? "Doanh nghiệp" : "Cơ bản"}
+              <h2 id="subscription-checkout-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
+                Thanh toán gói {planName(data.plan)}
               </h2>
               <p className="text-xs text-slate-500">
-                Hệ thống tự động duyệt và kích hoạt gói sau 2–5 giây
+                Gói tự động kích hoạt sau khi hệ thống nhận được chuyển khoản.
               </p>
             </div>
           </div>
@@ -114,6 +116,7 @@ export function SubscriptionCheckoutModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Đóng thanh toán"
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
@@ -128,11 +131,10 @@ export function SubscriptionCheckoutModal({
             </div>
             <div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                Thanh toán thành công! 🎉
+                Thanh toán thành công!
               </h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                Gói cước của studio đã được nâng cấp lên{" "}
-                <strong className="text-blue-600 uppercase font-bold">{data.plan}</strong>.
+                Gói <strong className="text-blue-600 font-bold">{planName(data.plan)}</strong> đã được kích hoạt.
                 {newExpiry && (
                   <span>
                     {" "}Hạn dùng mới đến ngày: <strong>{newExpiry}</strong>.
@@ -144,14 +146,21 @@ export function SubscriptionCheckoutModal({
             <div className="pt-4 flex justify-center gap-3">
               <Button
                 type="button"
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={onClose}
                 className="bg-blue-600 text-white hover:bg-blue-700 px-6"
               >
                 Bắt đầu sử dụng ngay
               </Button>
             </div>
+          </div>
+        ) : timeLeft === 0 ? (
+          <div className="space-y-4 p-8 text-center">
+            <h3 className="text-lg font-bold">Mã thanh toán đã hết hạn</h3>
+            <p className="text-sm text-slate-500">
+              Nếu chưa chuyển khoản, hãy đóng và chọn lại gói để lấy mã mới. Nếu đã chuyển,
+              vui lòng chờ xác nhận, không chuyển thêm lần nữa.
+            </p>
+            <Button type="button" onClick={onClose}>Đóng</Button>
           </div>
         ) : (
           /* PENDING PAYMENT STATE */

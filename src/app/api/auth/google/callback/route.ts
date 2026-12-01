@@ -74,6 +74,7 @@ export async function GET(request: Request): Promise<Response> {
 
   const db = getDb();
   let row = findStaffByGoogleEmail(db, profile.email);
+  let registered = false;
 
   if (!row) {
     // Tự động khởi tạo Studio mới cho người dùng Google
@@ -95,6 +96,7 @@ export async function GET(request: Request): Promise<Response> {
       });
 
       row = findStaffByGoogleEmail(db, profile.email);
+      registered = true;
     } catch {
       return NextResponse.redirect(
         resolvePublicUrl(
@@ -173,7 +175,8 @@ export async function GET(request: Request): Promise<Response> {
     metadata: { email: profile.email, role: row.staff.role, ip },
   });
 
-  const destination = row.staff.role === "platform_admin" ? "/platform" : "/manage/dashboard";
+  const destination = registered ? "/manage/settings/mode?welcome=1"
+    : row.staff.role === "platform_admin" ? "/platform" : "/manage/dashboard";
   const redirectResponse = NextResponse.redirect(resolvePublicUrl(destination, request));
 
   redirectResponse.cookies.set({

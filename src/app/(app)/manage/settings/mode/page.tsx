@@ -22,6 +22,7 @@ import {
 } from "@/lib/business-modes";
 import { getDb } from "@/lib/db/client";
 import { getBusinessMode } from "@/lib/services/settings-service";
+import { BUSINESS_TRIAL_MONTHS, BUSINESS_TRIAL_PLAN } from "@/lib/subscription-plans";
 import { chooseBusinessModeAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,13 @@ export default async function BusinessModePage({
       {params.saved === "1" ? (
         <Alert tone="success" className="mb-4">
           Đã cập nhật mô hình vận hành.
+        </Alert>
+      ) : null}
+      {params.welcome === "1" && actor.tenantPlan === BUSINESS_TRIAL_PLAN ? (
+        <Alert tone="success">
+          Bạn được dùng thử miễn phí gói Doanh nghiệp trong {BUSINESS_TRIAL_MONTHS} tháng với đầy đủ tính năng.
+          Khi hết hạn, studio chuyển sang chế độ chỉ xem. Bạn cần thanh toán để tiếp tục sử dụng;
+          StudioCore không tự động trừ tiền.
         </Alert>
       ) : null}
 

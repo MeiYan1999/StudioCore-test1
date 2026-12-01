@@ -64,7 +64,7 @@ export function ProductShowcase() {
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <Button asChild>
           <Link href="/register">
-            Dùng thử miễn phí 30 ngày
+            Dùng thử miễn phí 6 tháng
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </Button>

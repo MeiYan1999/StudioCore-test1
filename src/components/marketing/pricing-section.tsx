@@ -40,7 +40,7 @@ export function PricingSection({ showComparison = true }: { showComparison?: boo
         </div>
       </div>
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Bảng giá minh bạch — Miễn phí 30 ngày trải nghiệm đầy đủ tính năng — Tiết kiệm 20% khi thanh toán 12 tháng.
+        Dùng thử đầy đủ tính năng Doanh nghiệp trong 6 tháng. Thanh toán theo năm tiết kiệm 2 tháng.
       </p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -84,7 +84,7 @@ export function PricingSection({ showComparison = true }: { showComparison?: boo
               variant={plan.featured ? "primary" : "outline"}
               className="mt-5 w-full"
             >
-              <Link href={plan.href}>{plan.cta}</Link>
+              <Link href={yearly && plan.monthly > 0 ? `${plan.href}&cycle=yearly` : plan.href}>{plan.cta}</Link>
             </Button>
           </article>
         ))}
@@ -112,10 +112,9 @@ export function PricingSection({ showComparison = true }: { showComparison?: boo
                   <th scope="row" className="px-4 py-3 text-left font-medium">
                     {row.feature}
                   </th>
-                  <td className="px-4 py-3 text-muted-foreground">{row.trial}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{row.basic}</td>
-                  <td className="px-4 py-3 text-foreground">{row.pro}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{row.business}</td>
+                  {row.values.map((value, index) => (
+                    <td key={PLANS[index].key} className="px-4 py-3 text-muted-foreground">{value}</td>
+                  ))}
                 </tr>
               ))}
             </tbody>

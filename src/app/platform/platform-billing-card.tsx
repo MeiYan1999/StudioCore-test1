@@ -22,6 +22,7 @@ import { formatVnd } from "@/lib/utils";
 import { DateTimeText } from "@/components/shared/date-time";
 import { savePlatformBillingConfigAction } from "@/lib/actions/subscription-actions";
 import type { PlatformBillingConfig } from "@/lib/services/subscription-service";
+import { planName } from "@/lib/subscription-plans";
 
 const POPULAR_BANKS = [
   { bin: "970422", name: "MBBank (Ngân hàng Quân Đội)" },
@@ -44,8 +45,13 @@ export interface PlatformBillingTransaction {
   plan: string;
   billingCycle: string;
   amount: number;
+  receivedAmount: number | null;
   code: string;
+  transferCode: string | null;
+  transactionRef: string | null;
   status: string;
+  gateway: string | null;
+  expiresAt: Date;
   createdAt: Date | string | null;
   paidAt: Date | string | null;
 }
@@ -59,6 +65,7 @@ export function PlatformBillingCard({
   platformConfig,
   recentTransactions = [],
 }: PlatformBillingCardProps) {
+  const [nowMs] = useState(() => Date.now());
   const [isPending, startTransition] = useTransition();
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -324,23 +331,24 @@ export function PlatformBillingCard({
                 {recentTransactions.map((tx) => (
                   <tr key={tx.id} className="hover:bg-accent/20 transition-colors">
                     <td className="py-2.5 pr-3 font-mono font-bold text-foreground">
-                      {tx.code}
+                      {tx.transferCode ?? tx.code}
+                      {tx.transactionRef && <div className="font-normal text-muted-foreground">Tham chiếu: {tx.transactionRef}</div>}
                     </td>
                     <td className="py-2.5 pr-3 text-foreground font-medium">
                       {tx.tenantName || tx.tenantId}
                     </td>
                     <td className="py-2.5 pr-3 uppercase font-semibold text-primary">
-                      {tx.plan}
+                      {planName(tx.plan)}
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
-                      {tx.billingCycle === "yearly" ? "Theo năm" : "Theo tháng"}
+                      {tx.gateway === "manual_admin" ? "Thủ công" : tx.billingCycle === "yearly" ? "Theo năm" : "Theo tháng"}
                     </td>
                     <td className="py-2.5 pr-3 font-semibold text-foreground">
-                      {formatVnd(tx.amount)}
+                      {formatVnd(tx.receivedAmount ?? tx.amount)}
                     </td>
                     <td className="py-2.5 pr-3">
                       <Badge tone={tx.status === "completed" ? "success" : "warning"}>
-                        {tx.status === "completed" ? "Đã duyệt" : "Chờ chuyển khoản"}
+                        {tx.status === "completed" ? "Đã duyệt" : tx.status === "review_required" ? "Chờ đối soát" : tx.expiresAt.getTime() <= nowMs ? "Mã hết hạn" : "Chờ chuyển khoản"}
                       </Badge>
                     </td>
                     <td className="py-2.5 text-muted-foreground">

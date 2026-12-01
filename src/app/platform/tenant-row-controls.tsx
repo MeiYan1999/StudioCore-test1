@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Building2, CalendarPlus, Check, KeyRound, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BUSINESS_TRIAL_MONTHS, BUSINESS_TRIAL_NAME, BUSINESS_TRIAL_PLAN, isPaidPlan, resolvePlanKey } from "@/lib/subscription-plans";
 import {
   updateTenantPlanAction,
   updateTenantStatusAction,
@@ -25,7 +26,7 @@ export function TenantPlanSelect({
       <input type="hidden" name="tenantId" value={tenantId} />
       <select
         name="plan"
-        defaultValue={currentPlan}
+        defaultValue={resolvePlanKey(currentPlan) ?? currentPlan}
         onChange={(e) => e.target.form?.requestSubmit()}
         aria-label="Đổi gói cước"
         className="rounded-lg border border-border bg-background px-2 py-1 text-xs font-medium text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-primary"
@@ -33,7 +34,11 @@ export function TenantPlanSelect({
         <option value="trial">Dùng thử (Trial)</option>
         <option value="basic">Cơ bản (399k)</option>
         <option value="pro">Pro (499k)</option>
-        <option value="business">Doanh nghiệp (699k)</option>
+        <option value="enterprise">Doanh nghiệp (699k)</option>
+        {resolvePlanKey(currentPlan) === BUSINESS_TRIAL_PLAN && (
+          <option value={BUSINESS_TRIAL_PLAN}>{BUSINESS_TRIAL_NAME}</option>
+        )}
+        {!resolvePlanKey(currentPlan) && <option value={currentPlan}>{currentPlan}</option>}
       </select>
     </form>
   );
@@ -166,6 +171,7 @@ export function ExtendTenantPlanModal({
   tenantName: string;
   currentPlan: string;
 }) {
+  const currentPlanKey = resolvePlanKey(currentPlan);
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -207,12 +213,12 @@ export function ExtendTenantPlanModal({
               <label className="block text-[11px] text-muted-foreground">Gói cước</label>
               <select
                 name="plan"
-                defaultValue={currentPlan === "trial" ? "basic" : currentPlan}
+                defaultValue={isPaidPlan(currentPlanKey) ? currentPlanKey : currentPlanKey === BUSINESS_TRIAL_PLAN ? "enterprise" : "basic"}
                 className="mt-1 w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground"
               >
                 <option value="basic">Gói Cơ bản (399k)</option>
                 <option value="pro">Gói Pro (499k)</option>
-                <option value="business">Gói Doanh nghiệp (699k)</option>
+                <option value="enterprise">Gói Doanh nghiệp (699k)</option>
               </select>
             </div>
             <div>
@@ -258,6 +264,7 @@ export function ExtendTenantPlanModal({
 
 export function CreateTenantModal() {
   const [open, setOpen] = useState(false);
+  const [initialPlan, setInitialPlan] = useState<string>(BUSINESS_TRIAL_PLAN);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -369,20 +376,23 @@ export function CreateTenantModal() {
                   <label className="font-medium text-foreground">Gói cước ban đầu</label>
                   <select
                     name="plan"
-                    defaultValue="trial"
+                    value={initialPlan}
+                    onChange={(event) => setInitialPlan(event.target.value)}
                     className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground"
                   >
-                    <option value="trial">Dùng thử (Trial 30 ngày)</option>
+                    <option value={BUSINESS_TRIAL_PLAN}>{BUSINESS_TRIAL_NAME}</option>
                     <option value="basic">Gói Cơ bản (399.000 đ/tháng)</option>
                     <option value="pro">Gói Pro (499.000 đ/tháng)</option>
-                    <option value="business">Gói Doanh nghiệp (699.000 đ/tháng)</option>
+                    <option value="enterprise">Gói Doanh nghiệp (699.000 đ/tháng)</option>
                   </select>
                 </div>
                 <div>
                   <label className="font-medium text-foreground">Thời hạn cấp ban đầu</label>
                   <select
                     name="months"
-                    defaultValue="1"
+                    key={initialPlan === BUSINESS_TRIAL_PLAN ? "trial" : "paid"}
+                    defaultValue={initialPlan === BUSINESS_TRIAL_PLAN ? String(BUSINESS_TRIAL_MONTHS) : "1"}
+                    disabled={initialPlan === BUSINESS_TRIAL_PLAN}
                     className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground"
                   >
                     <option value="1">1 Tháng</option>

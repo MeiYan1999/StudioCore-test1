@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { count, desc, eq, like, ne, or, and } from "drizzle-orm";
+import { count, desc, eq, inArray, isNull, like, ne, or, and, sql } from "drizzle-orm";
 import {
   Building2,
   Clock,
@@ -25,6 +25,7 @@ import { getDb } from "@/lib/db/client";
 import { branches, contactRequests, platformSubscriptions, staff, tenants } from "@/lib/db/schema";
 import { formatDateTime, formatVnd } from "@/lib/utils";
 import { getPlatformBillingConfig } from "@/lib/services/subscription-service";
+import { BUSINESS_TRIAL_NAME, BUSINESS_TRIAL_PLAN, isTrialPlan, resolvePlanKey, SUBSCRIPTION_PLANS } from "@/lib/subscription-plans";
 import {
   TenantPlanSelect,
   TenantStatusSelect,
@@ -43,13 +44,6 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-const PLAN_PRICES: Record<string, number> = {
-  trial: 0,
-  basic: 399_000,
-  pro: 499_000,
-  business: 699_000,
-};
-
 export default async function PlatformPage({
   searchParams,
 }: {
@@ -66,7 +60,7 @@ export default async function PlatformPage({
 
   const params = await searchParams;
   const query = (params.q ?? "").trim();
-  const filterPlan = params.plan ?? "";
+  const filterPlan = resolvePlanKey(params.plan ?? "") ?? "";
   const filterStatus = params.status ?? "";
 
   const db = getDb();
@@ -76,23 +70,33 @@ export default async function PlatformPage({
 
   const totalStudios = allTenants.length;
   const activeTenants = allTenants.filter((t) => t.status === "active").length;
-  const trialTenants = allTenants.filter((t) => t.status === "trial").length;
+  const trialTenants = allTenants.filter((t) => isTrialPlan(t.plan)).length;
   const suspendedTenants = allTenants.filter((t) => t.status === "suspended").length;
 
   const estimatedMrr = allTenants
     .filter((t) => t.status === "active")
-    .reduce((sum, t) => sum + (PLAN_PRICES[t.plan] ?? 0), 0);
+    .reduce((sum, t) => {
+      const key = resolvePlanKey(t.plan);
+      return sum + (key ? SUBSCRIPTION_PLANS[key].monthly : 0);
+    }, 0);
 
-  const allCompletedSubs = db
-    .select({ amount: platformSubscriptions.amount })
+  const collectedPayments = db
+    .select({
+      amount: platformSubscriptions.amount,
+      receivedAmount: platformSubscriptions.receivedAmount,
+      status: platformSubscriptions.status,
+    })
     .from(platformSubscriptions)
     .where(and(
-      eq(platformSubscriptions.status, "completed"),
+      inArray(platformSubscriptions.status, ["completed", "review_required"]),
       ne(platformSubscriptions.tenantId, INTERNAL_PLATFORM_TENANT_ID),
+      or(isNull(platformSubscriptions.gateway), ne(platformSubscriptions.gateway, "manual_admin")),
     ))
     .all();
 
-  const totalRevenueCollected = allCompletedSubs.reduce((sum, s) => sum + s.amount, 0);
+  const totalRevenueCollected = collectedPayments.reduce((sum, s) => sum + (s.receivedAmount ?? s.amount), 0);
+  const completedPaymentCount = collectedPayments.filter((s) => s.status === "completed").length;
+  const reviewPaymentCount = collectedPayments.length - completedPaymentCount;
 
   // Filtered tenants for display
   const conditions = [customerTenantFilter];
@@ -101,7 +105,7 @@ export default async function PlatformPage({
     if (match) conditions.push(match);
   }
   if (filterPlan) {
-    conditions.push(eq(tenants.plan, filterPlan));
+    conditions.push(inArray(sql`lower(trim(${tenants.plan}))`, filterPlan === "enterprise" ? ["enterprise", "business"] : [filterPlan]));
   }
   if (filterStatus) {
     conditions.push(eq(tenants.status, filterStatus));
@@ -164,8 +168,13 @@ export default async function PlatformPage({
       plan: platformSubscriptions.plan,
       billingCycle: platformSubscriptions.billingCycle,
       amount: platformSubscriptions.amount,
+      receivedAmount: platformSubscriptions.receivedAmount,
       code: platformSubscriptions.code,
+      transferCode: platformSubscriptions.transferCode,
+      transactionRef: platformSubscriptions.transactionRef,
       status: platformSubscriptions.status,
+      gateway: platformSubscriptions.gateway,
+      expiresAt: platformSubscriptions.expiresAt,
       createdAt: platformSubscriptions.createdAt,
       paidAt: platformSubscriptions.paidAt,
     })
@@ -261,7 +270,7 @@ export default async function PlatformPage({
               <Users className="h-4 w-4 text-blue-500" />
             </div>
             <p className="mt-2 text-2xl font-bold text-blue-500">{trialTenants}</p>
-            <p className="text-xs text-muted-foreground">Trial 30 ngày</p>
+            <p className="text-xs text-muted-foreground">Studio có gói dùng thử</p>
           </div>
           <div className="rounded-xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between">
@@ -269,7 +278,9 @@ export default async function PlatformPage({
               <Sparkles className="h-4 w-4 text-emerald-500" />
             </div>
             <p className="mt-2 text-2xl font-bold text-emerald-600">{formatVnd(totalRevenueCollected)}</p>
-            <p className="text-xs text-muted-foreground">{allCompletedSubs.length} đơn hoàn tất</p>
+            <p className="text-xs text-muted-foreground">
+              {completedPaymentCount} đơn hoàn tất{reviewPaymentCount > 0 && ` · ${reviewPaymentCount} chờ đối soát`}
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between">
@@ -316,7 +327,8 @@ export default async function PlatformPage({
               <option value="trial">Gói Dùng thử (Trial)</option>
               <option value="basic">Gói Cơ bản (399k)</option>
               <option value="pro">Gói Pro (499k)</option>
-              <option value="business">Gói Doanh nghiệp (699k)</option>
+              <option value="enterprise">Gói Doanh nghiệp (699k)</option>
+              <option value={BUSINESS_TRIAL_PLAN}>{BUSINESS_TRIAL_NAME}</option>
             </select>
             <select
               name="status"

@@ -6,6 +6,7 @@ import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { platformSubscriptions } from "@/lib/db/schema";
 import { getTenantCurrentSubscription } from "@/lib/services/subscription-service";
+import { isPaidPlan } from "@/lib/subscription-plans";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +18,12 @@ export const metadata = {
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ plan?: string }>;
+  searchParams?: Promise<{ plan?: string; cycle?: string }>;
 }) {
   const actor = await requireActor();
-  const canView =
-    hasPermission(actor.permissions, "settings.view") ||
-    hasPermission(actor.permissions, "settings.manage") ||
-    Boolean(actor.canRenewPlan);
+  const canPurchase =
+    hasPermission(actor.permissions, "settings.manage") || Boolean(actor.canRenewPlan);
+  const canView = hasPermission(actor.permissions, "settings.view") || canPurchase;
 
   if (!canView) {
     return (
@@ -32,7 +32,6 @@ export default async function BillingPage({
   }
 
   const params = searchParams ? await searchParams : {};
-  const initialPlan = params.plan;
 
   const db = getDb();
   const currentPlanData = getTenantCurrentSubscription(db, actor.tenantId);
@@ -54,7 +53,9 @@ export default async function BillingPage({
     <BillingManagementView
       currentPlanData={currentPlanData}
       subscriptionHistory={history}
-      initialPlan={initialPlan}
+      canPurchase={canPurchase}
+      initialPlan={isPaidPlan(params.plan) ? params.plan : undefined}
+      initialCycle={params.cycle === "yearly" ? "yearly" : "monthly"}
     />
   );
 }

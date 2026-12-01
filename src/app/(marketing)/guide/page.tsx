@@ -97,7 +97,7 @@ export default function GuidePage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild>
-              <Link href="/register">Đăng ký dùng thử 30 ngày</Link>
+              <Link href="/register">Đăng ký dùng thử 6 tháng</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/demo" prefetch={false}>Xem trải nghiệm thực tế</Link>
@@ -145,7 +145,7 @@ export default function GuidePage() {
         <section className="rounded-2xl border border-primary/30 bg-accent p-6">
           <h2 className="text-xl font-semibold">Sẵn sàng tối ưu vận hành Studio?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Đăng ký dùng thử 30 ngày hoàn toàn miễn phí. Đội ngũ chuyên viên StudioCore luôn sẵn sàng hỗ trợ bạn thiết lập và số hóa toàn bộ quy trình.
+            Đăng ký dùng thử 6 tháng hoàn toàn miễn phí. Đội ngũ chuyên viên StudioCore luôn sẵn sàng hỗ trợ bạn thiết lập và số hóa toàn bộ quy trình.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button asChild><Link href="/register">Bắt đầu dùng thử</Link></Button>

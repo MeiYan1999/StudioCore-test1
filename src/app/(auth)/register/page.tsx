@@ -6,9 +6,9 @@ import { RegisterForm } from "@/components/auth/register-form";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Đăng ký dùng thử 30 ngày — StudioCore",
+  title: "Đăng ký dùng thử 6 tháng — StudioCore",
   description:
-    "Đăng ký tài khoản StudioCore — Trải nghiệm miễn phí 30 ngày giải pháp quản lý Studio ảnh cưới & sự kiện chuyên nghiệp.",
+    "Đăng ký tài khoản StudioCore — Trải nghiệm miễn phí 6 tháng giải pháp quản lý Studio ảnh cưới & sự kiện chuyên nghiệp.",
   robots: { index: true, follow: true },
 };
 
@@ -27,7 +27,7 @@ export default async function RegisterPage() {
           Đăng ký dùng thử StudioCore
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Khởi tạo studio, thiết lập chi nhánh đầu tiên và bắt đầu dùng thử 30 ngày miễn phí. Không cần thẻ tín dụng.
+          Khởi tạo studio, thiết lập chi nhánh đầu tiên và bắt đầu dùng thử 6 tháng miễn phí. Không cần thẻ tín dụng.
         </p>
       </div>
       <div className="rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6">

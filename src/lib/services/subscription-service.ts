@@ -1,54 +1,26 @@
 import crypto from "node:crypto";
-import { and, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import type { AppDb } from "../db/client";
 import {
-  activityLogs,
   notifications,
   platformSubscriptions,
   settings,
   staff,
   tenants,
 } from "../db/schema";
-import { buildVietQrPayload, sanitizeTransferContent } from "../finance/vietqr";
-import { getEnv } from "../env";
+import { buildVietQrPayload } from "../finance/vietqr";
+import {
+  addBillingMonths,
+  isPaidPlan,
+  isTrialPlan,
+  planName,
+  resolvePlanKey,
+  SUBSCRIPTION_PLANS,
+  type BillingCycle,
+  type PaidPlanKey,
+} from "../subscription-plans";
 import { setTenantSetting } from "./settings-write-service";
-
-export type SubscriptionPlanKey = "trial" | "basic" | "pro" | "enterprise";
-export type BillingCycle = "monthly" | "yearly";
-
-export interface PlanPricing {
-  key: SubscriptionPlanKey;
-  name: string;
-  monthly: number;
-  yearly: number;
-}
-
-export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanKey, PlanPricing> = {
-  trial: {
-    key: "trial",
-    name: "Dùng thử 30 ngày",
-    monthly: 0,
-    yearly: 0,
-  },
-  basic: {
-    key: "basic",
-    name: "Vận hành cơ bản",
-    monthly: 399_000,
-    yearly: 3_990_000,
-  },
-  pro: {
-    key: "pro",
-    name: "Chuyên nghiệp (Pro)",
-    monthly: 499_000,
-    yearly: 4_990_000,
-  },
-  enterprise: {
-    key: "enterprise",
-    name: "Doanh nghiệp",
-    monthly: 699_000,
-    yearly: 6_990_000,
-  },
-};
+import { isPlanLapsed } from "./plan-limits";
 
 export interface PlatformBillingConfig {
   bankBin: string;
@@ -111,7 +83,7 @@ export function getPlatformBillingConfig(db: AppDb): PlatformBillingConfig {
     accountNumber:
       getSetting("platform.bank_account") ||
       process.env.PLATFORM_BANK_ACCOUNT ||
-      "0987654321",
+      (process.env.NODE_ENV === "production" ? "" : "0987654321"),
     accountName:
       getSetting("platform.account_name") ||
       process.env.PLATFORM_ACCOUNT_NAME ||
@@ -155,7 +127,7 @@ export function generateTransferCode(): string {
 export interface CreateSubscriptionResult {
   subscriptionId: string;
   tenantId: string;
-  plan: SubscriptionPlanKey;
+  plan: PaidPlanKey;
   billingCycle: BillingCycle;
   amount: number;
   code: string;
@@ -177,72 +149,92 @@ export interface CreateSubscriptionResult {
 export function createSubscriptionInvoice(
   db: AppDb,
   tenantId: string,
-  planKey: SubscriptionPlanKey,
+  planKey: string,
   billingCycle: BillingCycle = "monthly",
 ): CreateSubscriptionResult {
-  const planInfo = SUBSCRIPTION_PLANS[planKey];
-  if (!planInfo || planInfo.monthly === 0) {
+  if (!isPaidPlan(planKey)) {
     throw new Error("Gói cước không hợp lệ để tạo hóa đơn thanh toán.");
   }
-
-  const amount = billingCycle === "yearly" ? planInfo.yearly : planInfo.monthly;
-  const config = getPlatformBillingConfig(db);
-
-  // Sinh mã nạp duy nhất, kiểm tra không trùng
-  let code = generateTransferCode();
-  let attempts = 0;
-  while (attempts < 5) {
-    const existing = db
-      .select({ id: platformSubscriptions.id })
-      .from(platformSubscriptions)
-      .where(eq(platformSubscriptions.code, code))
-      .get();
-    if (!existing) break;
-    code = generateTransferCode();
-    attempts++;
+  if (billingCycle !== "monthly" && billingCycle !== "yearly") {
+    throw new Error("Chu kỳ thanh toán không hợp lệ.");
   }
 
-  const id = `sub_${crypto.randomUUID().slice(0, 16)}`;
-  const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 phút
+  const planInfo = SUBSCRIPTION_PLANS[planKey];
+  const amount = billingCycle === "yearly" ? planInfo.yearly : planInfo.monthly;
+  const config = getPlatformBillingConfig(db);
+  if (!config.accountNumber || (process.env.NODE_ENV === "production" &&
+      config.sepayApiKey === DEFAULT_PLATFORM_SEPAY_API_KEY)) {
+    throw new Error("Thanh toán VietQR chưa được cấu hình. Vui lòng liên hệ hỗ trợ.");
+  }
 
-  db.insert(platformSubscriptions)
-    .values({
-      id,
+  return db.transaction((tx) => {
+    const now = new Date();
+    const pending = tx
+      .select()
+      .from(platformSubscriptions)
+      .where(and(
+        eq(platformSubscriptions.tenantId, tenantId),
+        eq(platformSubscriptions.plan, planKey),
+        eq(platformSubscriptions.billingCycle, billingCycle),
+        eq(platformSubscriptions.amount, amount),
+        eq(platformSubscriptions.status, "pending"),
+        gt(platformSubscriptions.expiresAt, now),
+      ))
+      .orderBy(desc(platformSubscriptions.createdAt))
+      .get();
+
+    const id = pending?.id ?? `sub_${crypto.randomUUID().slice(0, 16)}`;
+    const expiresAt = pending?.expiresAt ?? new Date(now.getTime() + 30 * 60 * 1000);
+    let code = pending?.code;
+    for (let attempt = 0; !code && attempt < 5; attempt++) {
+      const candidate = generateTransferCode();
+      const existing = tx.select({ id: platformSubscriptions.id })
+        .from(platformSubscriptions)
+        .where(eq(platformSubscriptions.code, candidate))
+        .get();
+      if (!existing) code = candidate;
+    }
+    if (!code) throw new Error("Không thể tạo mã thanh toán. Vui lòng thử lại.");
+
+    const vietQr = buildVietQrPayload({
+      bankBin: config.bankBin,
+      accountNumber: config.accountNumber,
+      accountName: config.accountName,
+      amount,
+      content: code,
+    });
+
+    if (!pending) tx.insert(platformSubscriptions)
+      .values({
+        id,
+        tenantId,
+        plan: planKey,
+        billingCycle,
+        amount,
+        code,
+        status: "pending",
+        expiresAt,
+      })
+      .run();
+
+    return {
+      subscriptionId: id,
       tenantId,
       plan: planKey,
       billingCycle,
       amount,
       code,
+      expiresAt: expiresAt.toISOString(),
       status: "pending",
-      expiresAt,
-    })
-    .run();
-
-  const vietQr = buildVietQrPayload({
-    bankBin: config.bankBin,
-    accountNumber: config.accountNumber,
-    accountName: config.accountName,
-    amount,
-    content: code,
-  });
-
-  return {
-    subscriptionId: id,
-    tenantId,
-    plan: planKey,
-    billingCycle,
-    amount,
-    code,
-    expiresAt: expiresAt.toISOString(),
-    status: "pending",
-    vietQr,
-    bank: {
-      bankBin: config.bankBin,
-      bankName: config.bankName,
-      accountNumber: config.accountNumber,
-      accountName: config.accountName,
-    },
-  };
+      vietQr,
+      bank: {
+        bankBin: config.bankBin,
+        bankName: config.bankName,
+        accountNumber: config.accountNumber,
+        accountName: config.accountName,
+      },
+    };
+  }, { behavior: "immediate" });
 }
 
 export function getSubscriptionById(db: AppDb, subscriptionId: string) {
@@ -268,7 +260,7 @@ export function getSubscriptionById(db: AppDb, subscriptionId: string) {
   return {
     ...sub,
     tenant,
-    isExpired: sub.status === "pending" && sub.expiresAt.getTime() < Date.now(),
+    isExpired: sub.status === "pending" && sub.expiresAt.getTime() <= Date.now(),
   };
 }
 
@@ -287,23 +279,13 @@ export function getTenantCurrentSubscription(db: AppDb, tenantId: string) {
 
   if (!tenant) return null;
 
-  const latestSub = db
-    .select()
-    .from(platformSubscriptions)
-    .where(eq(platformSubscriptions.tenantId, tenantId))
-    .orderBy(desc(platformSubscriptions.createdAt))
-    .limit(1)
-    .get();
-
-  const planInfo =
-    SUBSCRIPTION_PLANS[tenant.plan as SubscriptionPlanKey] ||
-    SUBSCRIPTION_PLANS.trial;
-
+  const now = new Date();
   return {
     tenant,
-    planInfo,
-    latestSub,
-    isTrial: tenant.plan === "trial",
+    planName: planName(tenant.plan),
+    isTrial: isTrialPlan(tenant.plan),
+    isLapsed: isPlanLapsed(tenant.planExpiresAt, now, tenant.plan),
+    nowMs: now.getTime(),
   };
 }
 
@@ -315,82 +297,124 @@ export interface ProcessWebhookResult {
   tenantId?: string;
 }
 
-export function activateSubscription(
+function activateSubscription(
   db: AppDb,
-  subscription: typeof platformSubscriptions.$inferSelect,
+  subscriptionId: string,
   paymentDetails: {
     gateway?: string;
     transactionRef?: string;
     accountNumber?: string;
     content?: string;
+    receivedAmount?: number;
   },
-): { success: boolean; newExpiryDate: Date } {
-  const tenant = db
-    .select()
-    .from(tenants)
-    .where(eq(tenants.id, subscription.tenantId))
-    .get();
+  allowRepeatPayment = false,
+): { newExpiryDate: Date | null; subscriptionId: string } | null {
+  return db.transaction((tx) => {
+    const subscription = tx.select().from(platformSubscriptions)
+      .where(eq(platformSubscriptions.id, subscriptionId)).get();
+    if (!subscription) return null;
 
-  if (!tenant) {
-    throw new Error(`Không tìm thấy Studio (tenantId: ${subscription.tenantId})`);
-  }
+    const pending = subscription.status === "pending";
+    if (!pending && !(subscription.status === "completed" && allowRepeatPayment && paymentDetails.transactionRef)) {
+      return null;
+    }
 
-  // Tính ngày hết hạn mới
-  const daysToAdd = subscription.billingCycle === "yearly" ? 365 : 30;
-  const currentExpiry =
-    tenant.planExpiresAt && tenant.planExpiresAt.getTime() > Date.now()
-      ? tenant.planExpiresAt.getTime()
-      : Date.now();
+    const tenant = tx
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, subscription.tenantId))
+      .get();
 
-  const newExpiryDate = new Date(currentExpiry + daysToAdd * 24 * 60 * 60 * 1000);
+    if (!tenant) {
+      throw new Error(`Không tìm thấy Studio (tenantId: ${subscription.tenantId})`);
+    }
 
-  // 1. Cập nhật subscription
-  db.update(platformSubscriptions)
-    .set({
-      status: "completed",
-      paidAt: new Date(),
-      gateway: paymentDetails.gateway || "SePay",
+    const now = new Date();
+    const targetPlan = resolvePlanKey(subscription.plan);
+    if (!isPaidPlan(targetPlan)) return null;
+    const needsReview = !pending && resolvePlanKey(tenant.plan) !== targetPlan;
+    const gateway = paymentDetails.gateway || "SePay";
+
+    if (paymentDetails.transactionRef && tx.select({ id: platformSubscriptions.id })
+      .from(platformSubscriptions)
+      .where(and(
+        inArray(platformSubscriptions.status, ["completed", "review_required"]),
+        eq(platformSubscriptions.gateway, gateway),
+        eq(platformSubscriptions.transactionRef, paymentDetails.transactionRef),
+      ))
+      .get()) return null;
+
+    const recordedPayment = {
+      status: needsReview ? "review_required" : "completed",
+      paidAt: now,
+      gateway,
       transactionRef: paymentDetails.transactionRef,
       accountNumber: paymentDetails.accountNumber,
       content: paymentDetails.content,
-      updatedAt: new Date(),
-    })
-    .where(eq(platformSubscriptions.id, subscription.id))
-    .run();
+      receivedAmount: paymentDetails.receivedAmount,
+      updatedAt: now,
+    };
+    let paymentId = subscription.id;
+    if (pending) {
+      tx.update(platformSubscriptions).set(recordedPayment)
+        .where(eq(platformSubscriptions.id, subscription.id)).run();
+    } else {
+      const receiptId = crypto.randomUUID();
+      paymentId = `sub_${receiptId}`;
+      tx.insert(platformSubscriptions).values({
+        ...recordedPayment,
+        id: paymentId,
+        tenantId: subscription.tenantId,
+        plan: subscription.plan,
+        billingCycle: subscription.billingCycle,
+        amount: subscription.amount,
+        code: paymentId,
+        transferCode: subscription.code,
+        expiresAt: subscription.expiresAt,
+        createdAt: now,
+      }).run();
+    }
 
-  // 2. Cập nhật tenant plan & planExpiresAt. Trạng thái studio do quản trị nền tảng
-  // quyết định: thanh toán không tự mở lại studio đang bị khóa.
-  db.update(tenants)
-    .set({
-      plan: subscription.plan,
-      planExpiresAt: newExpiryDate,
-      updatedAt: new Date(),
-    })
-    .where(eq(tenants.id, tenant.id))
-    .run();
+    if (needsReview) return { newExpiryDate: null, subscriptionId: paymentId };
 
-  // 3. Ghi thông báo cho chủ studio
-  const ownerStaff = db
-    .select({ id: staff.id })
-    .from(staff)
-    .where(and(eq(staff.tenantId, tenant.id), eq(staff.role, "owner")))
-    .get();
+    const currentExpiry = !isTrialPlan(tenant.plan) &&
+      tenant.planExpiresAt && tenant.planExpiresAt > now ? tenant.planExpiresAt : now;
+    const newExpiryDate = addBillingMonths(currentExpiry, subscription.billingCycle === "yearly" ? 12 : 1);
 
-  if (ownerStaff) {
-    db.insert(notifications)
-      .values({
-        id: `notif_${crypto.randomUUID().slice(0, 16)}`,
-        tenantId: tenant.id,
-        userId: ownerStaff.id,
-        type: "subscription_activated",
-        title: "Kích hoạt gói cước thành công! 🎉",
-        content: `Gói ${SUBSCRIPTION_PLANS[subscription.plan as SubscriptionPlanKey]?.name || subscription.plan} của bạn đã được kích hoạt tới ${newExpiryDate.toLocaleDateString("vi-VN")}. Cảm ơn bạn đã đồng hành cùng StudioCore!`,
-        link: "/manage/settings/billing",
+    // 2. Cập nhật tenant plan & planExpiresAt. Trạng thái studio do quản trị nền tảng
+    // quyết định: thanh toán không tự mở lại studio đang bị khóa.
+    tx.update(tenants)
+      .set({
+        plan: targetPlan,
+        planExpiresAt: newExpiryDate,
+        updatedAt: now,
       })
+      .where(eq(tenants.id, tenant.id))
       .run();
-  }
 
-  return { success: true, newExpiryDate };
+    // 3. Ghi thông báo cho chủ studio
+    const ownerStaff = tx
+      .select({ id: staff.id })
+      .from(staff)
+      .where(and(eq(staff.tenantId, tenant.id), eq(staff.role, "owner")))
+      .get();
+
+    if (ownerStaff) {
+      tx.insert(notifications)
+        .values({
+          id: `notif_${crypto.randomUUID().slice(0, 16)}`,
+          tenantId: tenant.id,
+          userId: ownerStaff.id,
+          type: "subscription_activated",
+          title: "Kích hoạt gói cước thành công! 🎉",
+          content: `Gói ${planName(subscription.plan)} của bạn đã được kích hoạt tới ${newExpiryDate.toLocaleDateString("vi-VN")}. Cảm ơn bạn đã đồng hành cùng StudioCore!`,
+          link: "/manage/settings/billing",
+        })
+        .run();
+    }
+
+    return { newExpiryDate, subscriptionId: paymentId };
+  }, { behavior: "immediate" });
 }
 
 export function processPlatformBillingWebhook(
@@ -417,14 +441,14 @@ export function processPlatformBillingWebhook(
   }
 
   // Chỉ xử lý giao dịch tiền vào (tiền nạp mua gói)
-  if (payload.transferType && payload.transferType !== "in") {
+  if (payload?.transferType && payload.transferType !== "in") {
     return {
       success: true,
       message: "Bỏ qua giao dịch tiền ra (transferType: out).",
     };
   }
 
-  const rawContent = (payload.content || "").toUpperCase();
+  const rawContent = typeof payload?.content === "string" ? payload.content.toUpperCase() : "";
   const transferAmount = Number(payload.transferAmount || 0);
 
   // 2. Tìm mã nạp dạng SCxxxxx trong nội dung
@@ -444,22 +468,17 @@ export function processPlatformBillingWebhook(
 
   const transferCode = codeMatch[0].toUpperCase();
 
-  // 3. Tìm đơn hàng thanh toán gói đang pending
+  // 3. Tìm hóa đơn theo mã chuyển khoản
   const subscription = db
     .select()
     .from(platformSubscriptions)
-    .where(
-      and(
-        eq(platformSubscriptions.code, transferCode),
-        eq(platformSubscriptions.status, "pending"),
-      ),
-    )
+    .where(eq(platformSubscriptions.code, transferCode))
     .get();
 
   if (!subscription) {
     return {
       success: false,
-      message: `Không tìm thấy đơn nạp gói đang chờ với mã ${transferCode} (hoặc đơn đã được xử lý trước đó).`,
+      message: `Không tìm thấy đơn nạp gói với mã ${transferCode}.`,
     };
   }
 
@@ -472,17 +491,21 @@ export function processPlatformBillingWebhook(
   }
 
   // 5. Kích hoạt gói cước ngay lập tức
-  const result = activateSubscription(db, subscription, {
+  const result = activateSubscription(db, subscription.id, {
     gateway: payload.gateway,
     transactionRef: payload.referenceCode || String(payload.id || ""),
     accountNumber: payload.accountNumber,
     content: payload.content,
-  });
+    receivedAmount: transferAmount,
+  }, true);
+  if (!result) return { success: false, message: "Giao dịch không hợp lệ hoặc đã được xử lý." };
 
   return {
     success: true,
-    message: `Thanh toán thành công! Đã kích hoạt gói ${subscription.plan} cho studio tới ngày ${result.newExpiryDate.toLocaleDateString("vi-VN")}.`,
-    subscriptionId: subscription.id,
+    message: result.newExpiryDate
+      ? `Thanh toán thành công! Đã kích hoạt gói ${subscription.plan} cho studio tới ngày ${result.newExpiryDate.toLocaleDateString("vi-VN")}.`
+      : "Đã ghi nhận chuyển khoản để đối soát vì gói hiện tại khác với gói đã thanh toán.",
+    subscriptionId: result.subscriptionId,
     plan: subscription.plan,
     tenantId: subscription.tenantId,
   };
@@ -506,12 +529,13 @@ export function simulateDevSubscriptionPayment(
     return { success: true, message: "Đơn nạp này đã được duyệt trước đó." };
   }
 
-  const result = activateSubscription(db, subscription, {
+  const result = activateSubscription(db, subscription.id, {
     gateway: "MBBank Test",
-    transactionRef: `TEST_${Date.now()}`,
+    transactionRef: `TEST_${subscription.id}`,
     accountNumber: "0987654321",
     content: `${subscription.code} test payment`,
   });
+  if (!result?.newExpiryDate) return { success: false, message: "Giao dịch không hợp lệ hoặc đã được xử lý." };
 
   return {
     success: true,

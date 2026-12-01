@@ -72,4 +72,26 @@ test.describe("landing và public website", () => {
     expect(await robots.text()).toContain("Sitemap:");
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   });
+
+  test("đăng ký nhận dùng thử Doanh nghiệp 6 tháng và mở thanh toán theo năm", async ({ page }) => {
+    await page.goto("/register");
+    await page.getByLabel("Tên studio", { exact: true }).fill("Studio kiểm thử gói cước");
+    await page.getByLabel("Tên chủ studio").fill("Chủ Studio QA");
+    await page.getByLabel("Email", { exact: true }).fill(`billing-${Date.now()}@example.test`);
+    await page.getByLabel("Mật khẩu", { exact: true }).fill("LocalBilling9307");
+    await page.getByLabel("Xác nhận mật khẩu").fill("LocalBilling9307");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Tạo tài khoản dùng thử" }).click();
+    await expect(page.getByText(/gói Doanh nghiệp trong 6 tháng với đầy đủ tính năng/)).toBeVisible();
+
+    await page.goto("/manage/settings/billing?plan=enterprise&cycle=yearly");
+    await expect(page.getByRole("heading", { name: "Dùng thử Doanh nghiệp 6 tháng" })).toBeVisible();
+    await expect(page.getByText(/Còn \d+ ngày/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Theo năm/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("6.990.000 ₫")).toBeVisible();
+    await page.getByRole("button", { name: "Chọn gói Doanh nghiệp" }).click();
+    const checkout = page.getByRole("dialog", { name: "Thanh toán gói Doanh nghiệp" });
+    await expect(checkout).toBeVisible();
+    await expect(checkout.getByText("6.990.000 ₫")).toBeVisible();
+  });
 });
