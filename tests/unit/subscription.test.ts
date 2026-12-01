@@ -125,6 +125,25 @@ describe("Subscription & Automated VietQR Billing Service", () => {
     }
   });
 
+  it("chờ đối soát khi thanh toán lại gói cũ sau khi studio đã nâng cấp", () => {
+    const fresh = createTestDb();
+    fresh.insert(tenants).values({ id: "upgraded", name: "Upgraded", slug: "upgraded", plan: "trial" }).run();
+    const pay = (invoice: ReturnType<typeof createSubscriptionInvoice>, referenceCode: string) =>
+      processPlatformBillingWebhook(fresh, {
+        transferType: "in", transferAmount: invoice.amount, content: invoice.code, referenceCode,
+      }, DEFAULT_PLATFORM_SEPAY_API_KEY);
+    const basic = createSubscriptionInvoice(fresh, "upgraded", "basic");
+    expect(pay(basic, "basic-first").success).toBe(true);
+    const enterprise = createSubscriptionInvoice(fresh, "upgraded", "enterprise");
+    expect(pay(enterprise, "enterprise-first").success).toBe(true);
+    const upgraded = getTenantCurrentSubscription(fresh, "upgraded")?.tenant;
+    const repeat = pay(basic, "basic-repeat");
+    expect(repeat.success).toBe(true);
+    expect(getTenantCurrentSubscription(fresh, "upgraded")?.tenant).toEqual(upgraded);
+    expect(getSubscriptionById(fresh, repeat.subscriptionId!)?.status).toBe("review_required");
+    expect(pay(basic, "basic-repeat").success).toBe(false);
+  });
+
   it("khởi tạo đơn thanh toán gói Pro theo tháng với mã nạp SCxxxxx và VietQR hợp lệ", () => {
     const invoice = createSubscriptionInvoice(
       db,

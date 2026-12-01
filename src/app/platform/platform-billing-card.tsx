@@ -344,7 +344,7 @@ export function PlatformBillingCard({
                     </td>
                     <td className="py-2.5 pr-3">
                       <Badge tone={tx.status === "completed" ? "success" : "warning"}>
-                        {tx.status === "completed" ? "Đã duyệt" : tx.expiresAt.getTime() <= nowMs ? "Mã hết hạn" : "Chờ chuyển khoản"}
+                        {tx.status === "completed" ? "Đã duyệt" : tx.status === "review_required" ? "Chờ đối soát" : tx.expiresAt.getTime() <= nowMs ? "Mã hết hạn" : "Chờ chuyển khoản"}
                       </Badge>
                     </td>
                     <td className="py-2.5 text-muted-foreground">

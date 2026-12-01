@@ -286,7 +286,7 @@ export function BillingManagementView({
                     </td>
                     <td className="py-3 pr-4">
                       <Badge tone={sub.status === "completed" ? "success" : "warning"}>
-                        {sub.status === "completed" ? "Đã kích hoạt" : sub.expiresAt.getTime() <= nowMs ? "Mã hết hạn" : "Đang chờ"}
+                        {sub.status === "completed" ? "Đã kích hoạt" : sub.status === "review_required" ? "Chờ đối soát" : sub.expiresAt.getTime() <= nowMs ? "Mã hết hạn" : "Đang chờ"}
                       </Badge>
                     </td>
                     <td className="py-3 text-slate-500">

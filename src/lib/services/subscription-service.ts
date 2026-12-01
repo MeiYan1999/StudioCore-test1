@@ -307,7 +307,7 @@ function activateSubscription(
     content?: string;
   },
   allowRepeatPayment = false,
-): { newExpiryDate: Date; subscriptionId: string } | null {
+): { newExpiryDate: Date | null; subscriptionId: string } | null {
   return db.transaction((tx) => {
     const subscription = tx.select().from(platformSubscriptions)
       .where(eq(platformSubscriptions.id, subscriptionId)).get();
@@ -331,22 +331,20 @@ function activateSubscription(
     const now = new Date();
     const targetPlan = resolvePlanKey(subscription.plan);
     if (!isPaidPlan(targetPlan)) return null;
-    const currentExpiry = !isTrialPlan(tenant.plan) &&
-      tenant.planExpiresAt && tenant.planExpiresAt > now ? tenant.planExpiresAt : now;
-    const newExpiryDate = addBillingMonths(currentExpiry, subscription.billingCycle === "yearly" ? 12 : 1);
+    const needsReview = !pending && resolvePlanKey(tenant.plan) !== targetPlan;
     const gateway = paymentDetails.gateway || "SePay";
 
     if (paymentDetails.transactionRef && tx.select({ id: platformSubscriptions.id })
       .from(platformSubscriptions)
       .where(and(
-        eq(platformSubscriptions.status, "completed"),
+        inArray(platformSubscriptions.status, ["completed", "review_required"]),
         eq(platformSubscriptions.gateway, gateway),
         eq(platformSubscriptions.transactionRef, paymentDetails.transactionRef),
       ))
       .get()) return null;
 
-    const completedPayment = {
-      status: "completed",
+    const recordedPayment = {
+      status: needsReview ? "review_required" : "completed",
       paidAt: now,
       gateway,
       transactionRef: paymentDetails.transactionRef,
@@ -356,13 +354,13 @@ function activateSubscription(
     };
     let paymentId = subscription.id;
     if (pending) {
-      tx.update(platformSubscriptions).set(completedPayment)
+      tx.update(platformSubscriptions).set(recordedPayment)
         .where(eq(platformSubscriptions.id, subscription.id)).run();
     } else {
       const receiptId = crypto.randomUUID();
       paymentId = `sub_${receiptId}`;
       tx.insert(platformSubscriptions).values({
-        ...completedPayment,
+        ...recordedPayment,
         id: paymentId,
         tenantId: subscription.tenantId,
         plan: subscription.plan,
@@ -373,6 +371,12 @@ function activateSubscription(
         createdAt: now,
       }).run();
     }
+
+    if (needsReview) return { newExpiryDate: null, subscriptionId: paymentId };
+
+    const currentExpiry = !isTrialPlan(tenant.plan) &&
+      tenant.planExpiresAt && tenant.planExpiresAt > now ? tenant.planExpiresAt : now;
+    const newExpiryDate = addBillingMonths(currentExpiry, subscription.billingCycle === "yearly" ? 12 : 1);
 
     // 2. Cập nhật tenant plan & planExpiresAt. Trạng thái studio do quản trị nền tảng
     // quyết định: thanh toán không tự mở lại studio đang bị khóa.
@@ -494,7 +498,9 @@ export function processPlatformBillingWebhook(
 
   return {
     success: true,
-    message: `Thanh toán thành công! Đã kích hoạt gói ${subscription.plan} cho studio tới ngày ${result.newExpiryDate.toLocaleDateString("vi-VN")}.`,
+    message: result.newExpiryDate
+      ? `Thanh toán thành công! Đã kích hoạt gói ${subscription.plan} cho studio tới ngày ${result.newExpiryDate.toLocaleDateString("vi-VN")}.`
+      : "Đã ghi nhận chuyển khoản để đối soát vì gói hiện tại khác với gói đã thanh toán.",
     subscriptionId: result.subscriptionId,
     plan: subscription.plan,
     tenantId: subscription.tenantId,
@@ -525,7 +531,7 @@ export function simulateDevSubscriptionPayment(
     accountNumber: "0987654321",
     content: `${subscription.code} test payment`,
   });
-  if (!result) return { success: false, message: "Giao dịch không hợp lệ hoặc đã được xử lý." };
+  if (!result?.newExpiryDate) return { success: false, message: "Giao dịch không hợp lệ hoặc đã được xử lý." };
 
   return {
     success: true,
