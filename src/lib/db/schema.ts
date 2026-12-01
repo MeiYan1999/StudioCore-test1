@@ -50,6 +50,8 @@ export const platformSubscriptions = sqliteTable(
     billingCycle: text("billing_cycle").notNull().default("monthly"),
     amount: integer("amount").notNull(),
     code: text("code").notNull(),
+    transferCode: text("transfer_code"),
+    receivedAmount: integer("received_amount"),
     status: text("status").notNull().default("pending"),
     gateway: text("gateway"),
     transactionRef: text("transaction_ref"),

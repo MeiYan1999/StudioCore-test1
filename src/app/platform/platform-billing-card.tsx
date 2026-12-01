@@ -46,6 +46,8 @@ export interface PlatformBillingTransaction {
   billingCycle: string;
   amount: number;
   code: string;
+  transferCode: string | null;
+  transactionRef: string | null;
   status: string;
   gateway: string | null;
   expiresAt: Date;
@@ -328,7 +330,8 @@ export function PlatformBillingCard({
                 {recentTransactions.map((tx) => (
                   <tr key={tx.id} className="hover:bg-accent/20 transition-colors">
                     <td className="py-2.5 pr-3 font-mono font-bold text-foreground">
-                      {tx.code}
+                      {tx.transferCode ?? tx.code}
+                      {tx.transactionRef && <div className="font-normal text-muted-foreground">Tham chiếu: {tx.transactionRef}</div>}
                     </td>
                     <td className="py-2.5 pr-3 text-foreground font-medium">
                       {tx.tenantName || tx.tenantId}

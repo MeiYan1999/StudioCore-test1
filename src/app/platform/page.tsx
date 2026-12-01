@@ -163,6 +163,8 @@ export default async function PlatformPage({
       billingCycle: platformSubscriptions.billingCycle,
       amount: platformSubscriptions.amount,
       code: platformSubscriptions.code,
+      transferCode: platformSubscriptions.transferCode,
+      transactionRef: platformSubscriptions.transactionRef,
       status: platformSubscriptions.status,
       gateway: platformSubscriptions.gateway,
       expiresAt: platformSubscriptions.expiresAt,

@@ -118,7 +118,9 @@ describe("Subscription & Automated VietQR Billing Service", () => {
       expect(history).toHaveLength(2);
       expect(history).toEqual(expect.arrayContaining([
         expect.objectContaining({ status: "completed", transactionRef: "bank-first", amount: first.amount }),
-        expect.objectContaining({ status: "completed", transactionRef: "bank-second", amount: first.amount }),
+        expect.objectContaining({
+          status: "completed", transferCode: first.code, transactionRef: "bank-second", amount: first.amount,
+        }),
       ]));
     } finally {
       vi.useRealTimers();

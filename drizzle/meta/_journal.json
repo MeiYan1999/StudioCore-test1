@@ -190,6 +190,13 @@
       "when": 1795974571286,
       "tag": "0026_booking_crew_payroll",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1796116510519,
+      "tag": "0027_platform_payment_receipts",
+      "breakpoints": true
     }
   ]
 }

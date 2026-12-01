@@ -366,7 +366,8 @@ function activateSubscription(
         plan: subscription.plan,
         billingCycle: subscription.billingCycle,
         amount: subscription.amount,
-        code: `${subscription.code}-${receiptId}`,
+        code: paymentId,
+        transferCode: subscription.code,
         expiresAt: subscription.expiresAt,
         createdAt: now,
       }).run();

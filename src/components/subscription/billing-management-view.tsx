@@ -271,7 +271,8 @@ export function BillingManagementView({
                 {subscriptionHistory.map((sub) => (
                   <tr key={sub.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850">
                     <td className="py-3 pr-4 font-mono font-bold text-blue-600 dark:text-blue-400">
-                      {sub.code}
+                      {sub.transferCode ?? sub.code}
+                      {sub.transactionRef && <div className="font-normal text-muted-foreground">Tham chiếu: {sub.transactionRef}</div>}
                     </td>
                     <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200 uppercase">
                       {planName(sub.plan)}
