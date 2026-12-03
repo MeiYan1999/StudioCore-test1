@@ -103,7 +103,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
         if (nextState && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
           new Notification("StudioCore - Đã bật thông báo đẩy", {
             body: "Thiết bị này đã sẵn sàng nhận thông báo khi có tin nhắn, đơn mới và lịch chụp.",
-            icon: "/icon.svg",
+            icon: "/brand-icon.png",
           });
         }
       } else {
@@ -153,7 +153,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
 
     new Notification("StudioCore - Thông báo thử nghiệm", {
       body: "Chúc mừng! Hệ thống Web Push đang hoạt động ổn định trên thiết bị này.",
-      icon: "/icon.svg",
+      icon: "/brand-icon.png",
     });
 
     setFeedback({

@@ -41,7 +41,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: "StudioCore",
     url: siteUrl(),
-    logo: `${siteUrl()}/icon.svg`,
+    logo: `${siteUrl()}/brand-icon.png`,
     description:
       "Nền tảng quản lý studio chụp ảnh: CRM, đơn hàng, lịch chụp, PhotoShare, tài chính và vận hành.",
     contactPoint: [
