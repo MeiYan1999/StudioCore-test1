@@ -21,7 +21,6 @@ test.describe("app thật và vai trò", () => {
       ["/manage/tasks", "Công việc"],
       ["/manage/payroll", "Bảng lương"],
       ["/manage/reports", "Báo cáo"],
-      ["/manage/activity-log", "Nhật ký hoạt động"],
       ["/manage/settings/studio", "Cài đặt studio"],
     ];
     for (const [route, heading] of routes) {
@@ -31,6 +30,13 @@ test.describe("app thật và vai trò", () => {
     }
   });
 
+  test("owner gói Pro không có quyền xem nhật ký hoạt động", async ({ page }) => {
+    await login(page, "owner@studiocore.demo");
+    await page.waitForURL("**/manage/dashboard");
+    await page.goto("/manage/activity-log");
+    await expect(page.getByRole("heading", { name: "403 — Không có quyền truy cập" })).toBeVisible();
+    await expect(page.getByText("Vai trò của bạn không có quyền xem nhật ký.")).toBeVisible();
+  });
 
   test("smoke toàn bộ route chính", async ({ page }) => {
     test.setTimeout(150_000);
