@@ -5,6 +5,7 @@ import {
   Clock,
   DollarSign,
   Download,
+  KeyRound,
   Mail,
   Phone,
   Search,
@@ -204,6 +205,12 @@ export default async function PlatformPage({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/platform/ban-quyen">
+                <KeyRound className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                Bản quyền phần mềm
+              </Link>
+            </Button>
             <CreateTenantModal />
             <Button asChild variant="outline" size="sm">
               <a href="/api/exports/platform-backup" download>

@@ -2306,3 +2306,61 @@ export const websiteLeads = sqliteTable(
 export type StudioWebsite = typeof studioWebsites.$inferSelect;
 export type WebsiteEvent = typeof websiteEvents.$inferSelect;
 export type WebsiteLead = typeof websiteLeads.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// Bản quyền app desktop StudioCore Album — key gắn cứng 1 HWID
+// ---------------------------------------------------------------------------
+
+export const licenseKeys = sqliteTable(
+  "license_keys",
+  {
+    id: text("id").primaryKey(),
+    code: text("code").notNull(),
+    plan: text("plan").notNull().default("lifetime"),
+    /** HWID (mã máy) đăng ký — key chỉ kích hoạt được trên đúng máy này. */
+    hwid: text("hwid").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    /** null = vĩnh viễn */
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
+    note: text("note").notNull().default(""),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    uniqueIndex("license_keys_code_unique").on(table.code),
+    index("license_keys_hwid_idx").on(table.hwid),
+  ],
+);
+
+export const licenseDevices = sqliteTable(
+  "license_devices",
+  {
+    id: text("id").primaryKey(),
+    keyId: text("key_id").notNull(),
+    hardwareId: text("hardware_id").notNull(),
+    deviceName: text("device_name").notNull().default(""),
+    firstSeenAt: integer("first_seen_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [index("license_devices_key_idx").on(table.keyId)],
+);
+
+export const licenseContacts = sqliteTable("license_contacts", {
+  id: text("id").primaryKey(),
+  keyId: text("key_id"),
+  hoTen: text("ho_ten").notNull().default(""),
+  email: text("email").notNull().default(""),
+  soDienThoai: text("so_dien_thoai").notNull().default(""),
+  tenStudio: text("ten_studio").notNull().default(""),
+  createdAt: createdAtColumn(),
+  updatedAt: updatedAtColumn(),
+});
+
+export type LicenseKey = typeof licenseKeys.$inferSelect;
+export type LicenseDevice = typeof licenseDevices.$inferSelect;
