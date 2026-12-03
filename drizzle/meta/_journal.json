@@ -204,6 +204,13 @@
       "when": 1796304540336,
       "tag": "0028_late_bishop",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1796307337726,
+      "tag": "0029_big_joseph",
+      "breakpoints": true
     }
   ]
 }

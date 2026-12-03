@@ -176,7 +176,7 @@ export function activateLicense(input: {
   if (state === "expired")
     return { ok: false, error: "Mã đã hết hạn — liên hệ StudioCore để gia hạn." };
   const hw = normalizeHwid(input.hardwareId);
-  if (normalizeHwid(row.hwid) !== hw) {
+  if (!row.isTest && normalizeHwid(row.hwid) !== hw) {
     return {
       ok: false,
       error:
@@ -205,7 +205,7 @@ export function checkStatus(input: {
   if (state === "expired")
     return { ok: false, notFound: false, error: "Mã đã hết hạn.", reason: "het_han" };
   const hw = normalizeHwid(input.hardwareId);
-  if (normalizeHwid(row.hwid) !== hw) {
+  if (!row.isTest && normalizeHwid(row.hwid) !== hw) {
     return {
       ok: false,
       notFound: false,
@@ -265,6 +265,7 @@ export type AdminKeyRow = {
   id: string;
   code: string;
   hwid: string;
+  isTest: boolean;
   note: string;
   state: KeyState;
   createdAt: number;
@@ -286,6 +287,7 @@ export function listKeysForAdmin(): AdminKeyRow[] {
     id: k.id,
     code: k.code,
     hwid: k.hwid,
+    isTest: k.isTest,
     note: k.note,
     state: keyState(k),
     createdAt: k.createdAt.getTime(),

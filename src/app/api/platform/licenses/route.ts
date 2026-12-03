@@ -33,14 +33,16 @@ export async function POST(req: Request) {
     // body rỗng
   }
   const count = Math.max(1, Math.min(100, Number(body.count) || 1));
-  const days = Math.max(0, Number(body.days ?? 365));
-  const hwid = normalizeHwid(body.hwid);
-  const note = String(body.note ?? "").slice(0, 200);
-  if (!hwid) {
+  const isTest = String(body.mode ?? "") === "test";
+  const days = isTest ? 7 : Math.max(0, Number(body.days ?? 365));
+  const hwid = isTest ? "" : normalizeHwid(body.hwid);
+  const note = String(body.note ?? "").slice(0, 200) || (isTest ? "Key test 7 ngày" : "");
+  if (!isTest && !hwid) {
     return NextResponse.json({
       ok: false,
       error:
-        "Cần nhập HWID (mã máy) của khách — lấy ở màn hình nhập key của app (nút Sao chép).",
+        "Cần nhập HWID (máy khách) — lấy ở màn hình nhập key của app (nút Sao chép). " +
+        "Muốn tạo key dùng thử không khóa máy, bấm “Tạo key test 7 ngày”.",
     });
   }
 
@@ -54,7 +56,15 @@ export async function POST(req: Request) {
     let code = generateKey();
     while (codeExists(code)) code = generateKey();
     db.insert(licenseKeys)
-      .values({ id: crypto.randomUUID(), code, hwid, note, plan: "lifetime", expiresAt })
+      .values({
+        id: crypto.randomUUID(),
+        code,
+        hwid,
+        note,
+        plan: "lifetime",
+        expiresAt,
+        isTest,
+      })
       .run();
     codes.push(code);
   }

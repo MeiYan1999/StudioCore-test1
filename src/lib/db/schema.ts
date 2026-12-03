@@ -2319,6 +2319,8 @@ export const licenseKeys = sqliteTable(
     plan: text("plan").notNull().default("lifetime"),
     /** HWID (mã máy) đăng ký — key chỉ kích hoạt được trên đúng máy này. */
     hwid: text("hwid").notNull(),
+    /** Key test 7 ngày — không ràng buộc HWID */
+    isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     /** null = vĩnh viễn */
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
