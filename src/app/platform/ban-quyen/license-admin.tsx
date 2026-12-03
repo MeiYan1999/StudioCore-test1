@@ -12,6 +12,7 @@ type AdminKeyRow = {
   id: string;
   code: string;
   hwid: string;
+  isTest: boolean;
   note: string;
   state: "ok" | "expired" | "off";
   createdAt: number;
@@ -85,6 +86,31 @@ export function LicenseAdmin({ initial }: { initial: AdminKeyRow[] }) {
         await refresh();
       } else {
         toast.error(d.error ?? "Lỗi tạo key");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createTestKeys() {
+    setBusy(true);
+    try {
+      const r = await fetch("/api/platform/licenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "test",
+          count: Number(fCount) || 1,
+          note: fNote || "Key test 7 ngày",
+        }),
+      });
+      const d = (await r.json()) as { ok: boolean; codes?: string[]; error?: string };
+      if (d.ok && d.codes) {
+        setNewCodes(d.codes);
+        toast.success(`Đã tạo ${d.codes.length} key test 7 ngày (không khóa máy)`);
+        await refresh();
+      } else {
+        toast.error(d.error ?? "Lỗi tạo key test");
       }
     } finally {
       setBusy(false);
@@ -184,6 +210,9 @@ export function LicenseAdmin({ initial }: { initial: AdminKeyRow[] }) {
             <Button onClick={createKeys} disabled={busy}>
               + Tạo key
             </Button>
+            <Button variant="secondary" onClick={createTestKeys} disabled={busy}>
+              🧪 Tạo key test 7 ngày
+            </Button>
             <Button variant="outline" onClick={() => void refresh()} disabled={busy}>
               ⟳ Làm mới danh sách
             </Button>
@@ -241,9 +270,13 @@ export function LicenseAdmin({ initial }: { initial: AdminKeyRow[] }) {
                     >
                       {k.code}
                     </button>
+                    {k.isTest ? <Badge tone="warning" className="ml-2 align-middle">TEST 7 NGÀY · không khóa máy</Badge> : null}
                     <p className="mt-0.5 text-[11px] text-muted-foreground">Tạo: {fmtDate(k.createdAt)}</p>
                   </td>
                   <td className="px-4 py-3">
+                    {k.isTest ? (
+                      <span className="text-xs text-muted-foreground">Mọi máy (key test)</span>
+                    ) : (
                     <button
                       type="button"
                       onClick={() => void copyText(k.hwid, "HWID")}
@@ -252,6 +285,7 @@ export function LicenseAdmin({ initial }: { initial: AdminKeyRow[] }) {
                     >
                       {k.hwid.slice(0, 16)}…
                     </button>
+                    )}
                     {k.devices
                       .filter((d) => d.hardwareId === k.hwid)
                       .map((d) => (
@@ -281,9 +315,11 @@ export function LicenseAdmin({ initial }: { initial: AdminKeyRow[] }) {
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => void setExpiry(k.id)}>
                         Đặt hạn…
                       </Button>
-                      <Button size="sm" variant="outline" disabled={busy} onClick={() => void setHwid(k.id, k.hwid)}>
-                        Đổi HWID…
-                      </Button>
+                      {k.isTest ? null : (
+                        <Button size="sm" variant="outline" disabled={busy} onClick={() => void setHwid(k.id, k.hwid)}>
+                          Đổi HWID…
+                        </Button>
+                      )}
                       <Button size="sm" variant="ghost" disabled={busy} onClick={() => void toggle(k.id)}>
                         {k.state === "off" ? "Mở khóa" : "Khóa"}
                       </Button>

@@ -1,0 +1,1 @@
+ALTER TABLE `license_keys` ADD `is_test` integer DEFAULT false NOT NULL;
