@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function BrandIcon({ className = "size-9 shrink-0" }: { className?: string }) {
   return (
-    <Image src="/icon.svg" alt="" width={40} height={40} className={className} />
+    <Image src="/brand-icon.png" alt="" width={256} height={256} className={className} />
   );
 }
 
@@ -13,11 +13,11 @@ export function BrandLogo({ stacked = false }: { stacked?: boolean }) {
       {stacked ? (
         <Image
           src="/brand-logo.png"
-          alt="StudioCore — Since 2026"
+          alt="StudioCore"
           width={390}
-          height={320}
-          sizes="144px"
-          className="h-auto w-36 rounded-xl border border-border"
+          height={618}
+          sizes="128px"
+          className="h-auto w-32"
         />
       ) : (
         <>
