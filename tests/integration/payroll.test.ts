@@ -35,6 +35,11 @@ async function login(email: string, ip: string): Promise<ActorContext> {
 
 beforeAll(async () => {
   db = createTestDb();
+  const novemberCommissionDate = new Date("2026-11-01T00:00:00+07:00");
+  db.update(commissions)
+    .set({ createdAt: novemberCommissionDate, approvedAt: novemberCommissionDate })
+    .where(eq(commissions.id, "commission-demo-makeup-01"))
+    .run();
   owner = await login("owner@studiocore.demo", "192.0.2.110");
   manager = await login("manager@studiocore.demo", "192.0.2.111");
   accountant = await login("ketoan@studiocore.demo", "192.0.2.112");
