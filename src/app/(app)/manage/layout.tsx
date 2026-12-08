@@ -10,6 +10,8 @@ import {
   type NavItem,
   type NotificationView,
 } from "@/components/layout/app-shell";
+import { SectionsProvider } from "@/components/shared/section-tabs";
+import { buildSections } from "@/lib/ui/sections";
 import { applyBusinessMode } from "@/lib/business-modes";
 import { getBusinessMode } from "@/lib/services/settings-service";
 
@@ -25,221 +27,117 @@ export default async function ManageLayout({
   const businessMode = getBusinessMode(db, actor.tenantId);
   const notificationSummary = getNotificationsForActor(db, actor);
 
+  const can = (permission: Parameters<typeof hasPermission>[1]) => hasPermission(actor.permissions, permission);
   const groups: NavGroup[] = [];
+  const addGroup = (label: string, items: NavItem[]) => {
+    if (items.length > 0) groups.push({ label, items });
+  };
 
-  if (hasPermission(actor.permissions, "dashboard.view")) {
-    groups.push({
-      label: "Tổng quan",
-      items: [
-        { href: "/manage/dashboard", label: "Dashboard", icon: "dashboard" },
-      ],
-    });
-  }
+  addGroup("", can("dashboard.view") ? [{ href: "/manage/dashboard", label: "Tổng quan", icon: "dashboard" }] : []);
 
-  if (hasPermission(actor.permissions, "khachhang.xem")) {
-    groups.push({
-      label: "Kinh doanh",
-      items: [
-        { href: "/manage/customers", label: "Khách hàng", icon: "customers" },
-        { href: "/manage/campaigns", label: "Chiến dịch", icon: "campaigns" },
-        { href: "/manage/inbox", label: "Inbox", icon: "inbox" },
-      ],
-    });
-  }
+  const canSeeOrders = can("orders.view");
+  const canSeeQuotes = hasAnyPermission(actor.permissions, ["orders.view", "hopdong.xem"]);
+  const canSeeCustomers = can("khachhang.xem");
+  addGroup("Kinh doanh", [
+    ...(canSeeCustomers ? [{ href: "/manage/customers", label: "Khách hàng", icon: "customers" as const }] : []),
+    ...(canSeeOrders ? [{ href: "/manage/orders", label: "Đơn hàng", icon: "orders" as const }] : []),
+    ...(canSeeQuotes ? [{ href: "/crm/de-xuat", label: "Đề xuất báo giá", icon: "documents" as const }] : []),
+    ...(canSeeCustomers
+      ? [
+          { href: "/manage/inbox", label: "Inbox", icon: "inbox" as const },
+          { href: "/manage/campaigns", label: "Chiến dịch", icon: "campaigns" as const },
+        ]
+      : []),
+  ]);
 
-  if (hasAnyPermission(actor.permissions, ["orders.view", "hopdong.xem"])) {
-    const businessItems: NavItem[] = [
-      ...(hasPermission(actor.permissions, "orders.view")
-        ? [{ href: "/manage/orders", label: "Đơn hàng", icon: "orders" as const }]
-        : []),
-      { href: "/crm/de-xuat", label: "Đề xuất báo giá", icon: "documents" as const },
-      ...(hasPermission(actor.permissions, "orders.view")
-        ? [
-            { href: "/manage/services", label: "Dịch vụ", icon: "services" as const },
-            { href: "/manage/vouchers", label: "Voucher", icon: "vouchers" as const },
-            { href: "/manage/products", label: "Sản phẩm", icon: "products" as const },
-          ]
-        : []),
-    ];
+  addGroup(
+    "Bảng giá",
+    canSeeOrders
+      ? [
+          { href: "/manage/services", label: "Dịch vụ", icon: "services" },
+          { href: "/manage/products", label: "Sản phẩm", icon: "products" },
+          { href: "/manage/vouchers", label: "Voucher", icon: "vouchers" },
+        ]
+      : [],
+  );
 
-    const businessGroup = groups.find((group) => group.label === "Kinh doanh");
-    if (businessGroup) {
-      businessGroup.items.push(...businessItems);
-    } else {
-      groups.push({ label: "Kinh doanh", items: businessItems });
-    }
-  }
+  const canSeeSchedule = can("lichchup.xem");
+  addGroup("Sản xuất", [
+    ...(canSeeSchedule
+      ? [
+          {
+            href: "/manage/calendar",
+            label: "Lịch chụp",
+            icon: "calendar" as const,
+            alsoActive: ["/manage/check-in", "/manage/settings/rooms"],
+          },
+          ...(businessMode !== "rental" ? [{ href: "/crm/hau-ky", label: "Hậu kỳ", icon: "tasks" as const }] : []),
+        ]
+      : []),
+    ...(businessMode === "makeup" && canSeeSchedule
+      ? [{ href: "/manage/makeup-jobs", label: "Job makeup", icon: "tasks" as const }]
+      : []),
+    ...(can("album.xem")
+      ? [
+          { href: "/manage/photos", label: "Album ảnh", icon: "photos" as const, alsoActive: ["/manage/albums"] },
+          { href: "/manage/drive", label: "StudioCore Drive", icon: "drive" as const },
+          { href: "/manage/photos/filter", label: "Lọc ảnh khách chọn", icon: "filter" as const },
+        ]
+      : []),
+  ]);
 
-  if (hasPermission(actor.permissions, "lichchup.xem")) {
-    groups.push({
-      label: "Sản xuất",
-      items: [
-        { href: "/manage/calendar", label: "Lịch chụp", icon: "calendar" },
-        ...(businessMode !== "rental"
-          ? [{ href: "/crm/hau-ky", label: "Hậu kỳ", icon: "tasks" as const }]
-          : []),
-        ...(hasPermission(actor.permissions, "lichchup.sua")
-          ? [
-              {
-                href: "/manage/settings/rooms",
-                label: "Phòng chụp",
-                icon: "rooms" as const,
-              },
-            ]
-          : []),
-      ],
-    });
+  addGroup("Kho & cho thuê", [
+    ...(canSeeSchedule ? [{ href: "/manage/wardrobe", label: "Kho trang phục", icon: "wardrobe" as const }] : []),
+    ...(can("thietbi.xem") ? [{ href: "/manage/equipment", label: "Thiết bị", icon: "equipment" as const }] : []),
+  ]);
 
-    groups.push({
-      label: "Vận hành",
-      items: [
-        { href: "/manage/wardrobe", label: "Kho trang phục", icon: "wardrobe" },
-      ],
-    });
-  }
-
-  if (hasPermission(actor.permissions, "tasks.view")) {
-    let operationsGroup = groups.find((group) => group.label === "Vận hành");
-    if (!operationsGroup) {
-      operationsGroup = { label: "Vận hành", items: [] };
-      groups.push(operationsGroup);
-    }
-    operationsGroup.items.push(
-      { href: "/manage/tasks", label: "Công việc", icon: "tasks" },
-      { href: "/manage/documents", label: "Tài liệu", icon: "documents" },
-    );
-  }
-
-  if (hasPermission(actor.permissions, "staff.view")) {
-    let operationsGroup = groups.find((group) => group.label === "Vận hành");
-    if (!operationsGroup) {
-      operationsGroup = { label: "Vận hành", items: [] };
-      groups.push(operationsGroup);
-    }
-    operationsGroup.items.push({
-      href: "/manage/staff",
-      label: "Nhân sự",
-      icon: "staff",
-    });
-  }
+  addGroup("Nội bộ", [
+    ...(can("tasks.view")
+      ? [
+          { href: "/manage/tasks", label: "Công việc", icon: "tasks" as const },
+          { href: "/manage/documents", label: "Tài liệu", icon: "documents" as const },
+        ]
+      : []),
+    ...(can("staff.view") ? [{ href: "/manage/staff", label: "Nhân sự", icon: "staff" as const }] : []),
+  ]);
 
   const financeItems: NavItem[] = [];
-  if (hasPermission(actor.permissions, "soquy.xem")) financeItems.push(
-    { href: "/crm/so-quy", label: "Sổ quỹ", icon: "finance" },
-  );
-  if (hasPermission(actor.permissions, "taichinh.xem")) financeItems.push(
-    { href: "/manage/finance/invoices", label: "Hóa đơn", icon: "invoices" },
-    { href: "/manage/finance/debts", label: "Công nợ", icon: "debts" },
-  );
-  if (hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"])) financeItems.push(
-    { href: "/manage/finance/commissions", label: "Hoa hồng", icon: "commissions" },
-  );
-  if (hasPermission(actor.permissions, "luong.xem")) financeItems.push(
-    { href: "/manage/payroll", label: "Bảng lương", icon: "payroll" },
-  );
-  if (hasPermission(actor.permissions, "reports.view") && hasPermission(actor.permissions, "taichinh.xem")) financeItems.push(
-    { href: "/manage/reports", label: "Báo cáo", icon: "reports" },
-  );
-  if (financeItems.length) groups.push({ label: "Tài chính", items: financeItems });
-
-  if (hasPermission(actor.permissions, "album.xem")) {
-    let productionGroup = groups.find((group) => group.label === "Sản xuất");
-    if (!productionGroup) {
-      productionGroup = { label: "Sản xuất", items: [] };
-      groups.push(productionGroup);
-    }
-    productionGroup.items.push(
-      { href: "/manage/photos", label: "Album ảnh", icon: "photos" },
-      { href: "/manage/drive", label: "StudioCore Drive", icon: "drive" as const },
-      { href: "/manage/photos/filter", label: "Lọc ảnh khách chọn", icon: "filter" },
+  if (can("soquy.xem")) financeItems.push({ href: "/crm/so-quy", label: "Sổ quỹ", icon: "finance" });
+  if (can("taichinh.xem")) {
+    financeItems.push(
+      { href: "/manage/finance/invoices", label: "Hoá đơn", icon: "invoices" },
+      { href: "/manage/finance/debts", label: "Công nợ", icon: "debts" },
     );
   }
-
-  if (hasPermission(actor.permissions, "thietbi.xem")) {
-    const rentalItems: NavItem[] = [
-      { href: "/manage/equipment", label: "Thiết bị", icon: "equipment" },
-    ];
-    if (businessMode === "rental" || businessMode === "studio_rental") {
-      rentalItems.push({
-        href: "/manage/equipment/rentals",
-        label: "Đơn thuê thiết bị",
-        icon: "rentals",
-      });
-    }
-    if (businessMode === "rental" && hasPermission(actor.permissions, "lichchup.xem")) {
-      rentalItems.push({
-        href: "/manage/wardrobe/rentals",
-        label: "Phiếu thuê trang phục",
-        icon: "rentals",
-      });
-    }
-    const group = groups.find((group) => group.label === "Vận hành");
-    if (group) group.items.push(...rentalItems);
-    else groups.push({ label: "Vận hành", items: rentalItems });
+  if (hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"])) {
+    financeItems.push({ href: "/manage/finance/commissions", label: "Hoa hồng", icon: "commissions" });
   }
-
-  if (businessMode === "makeup" && hasPermission(actor.permissions, "lichchup.xem")) {
-    groups
-      .find((group) => group.label === "Sản xuất")
-      ?.items.push({ href: "/manage/makeup-jobs", label: "Job makeup", icon: "tasks" });
+  if (can("luong.xem")) financeItems.push({ href: "/manage/payroll", label: "Bảng lương", icon: "payroll" });
+  if (can("reports.view") && can("taichinh.xem")) {
+    financeItems.push({ href: "/manage/reports", label: "Báo cáo", icon: "reports" });
   }
+  addGroup("Tài chính", financeItems);
 
-  if (hasPermission(actor.permissions, "website.sua")) {
-    groups.push({
-      label: "Website & tăng trưởng",
-      items: [
-        {
-          href: "/website-studio",
-          label: "Website Studio",
-          icon: "website",
-        },
-      ],
-    });
-  }
+  addGroup("Website", can("website.sua") ? [{ href: "/website-studio", label: "Website Studio", icon: "website" }] : []);
 
-  const canManageSettings =
-    hasPermission(actor.permissions, "settings.manage") ||
-    hasPermission(actor.permissions, "settings.view");
-  const canViewAudit = hasPermission(actor.permissions, "nhatky.xem");
-  const canManageRoles = hasPermission(actor.permissions, "vaitro.quanly");
-  const canManageStaff = hasPermission(actor.permissions, "nhansu.quanly");
-  const canEditStudio = hasPermission(actor.permissions, "caidat.sua");
-
-  if (canManageSettings || canViewAudit || canManageRoles || canManageStaff || canEditStudio) {
-    const systemItems: NavItem[] = [];
-
-    if (canManageRoles) systemItems.push({ href: "/manage/settings/roles", label: "Vai trò & quyền", icon: "settings" });
-    if (canManageStaff) systemItems.push({ href: "/manage/settings/users", label: "Tài khoản nhân sự", icon: "staff" });
-    if (canEditStudio && !canManageSettings) systemItems.push({ href: "/manage/settings/studio", label: "Thông tin Studio", icon: "settings" });
-
-    if (canViewAudit) {
-      systemItems.push({
-        href: "/manage/activity-log",
-        label: "Nhật ký hoạt động",
-        icon: "audit",
-      });
-    }
-
-    if (canManageSettings) {
-      systemItems.push({
-        href: "/manage/settings",
-        label: "Cài đặt",
-        icon: "settings",
-      });
-      systemItems.push({
-        href: "/manage/settings/billing",
-        label: "Quản lý gói",
-        icon: "billing",
-      });
-    }
-
-    if (systemItems.length > 0) {
-      groups.push({
-        label: "Hệ thống",
-        items: systemItems,
-      });
-    }
-  }
+  const canManageSettings = can("settings.manage") || can("settings.view");
+  const canViewAudit = can("nhatky.xem");
+  const canManageRoles = can("vaitro.quanly");
+  const canManageStaff = can("nhansu.quanly");
+  const canEditStudio = can("caidat.sua");
+  addGroup("Hệ thống", [
+    ...(canViewAudit ? [{ href: "/manage/activity-log", label: "Nhật ký hoạt động", icon: "audit" as const }] : []),
+    ...(canManageSettings
+      ? [
+          { href: "/manage/settings", label: "Cài đặt", icon: "settings" as const },
+          { href: "/manage/settings/billing", label: "Quản lý gói", icon: "billing" as const },
+        ]
+      : [
+          ...(canManageRoles ? [{ href: "/manage/settings/roles", label: "Vai trò & quyền", icon: "settings" as const }] : []),
+          ...(canManageStaff ? [{ href: "/manage/settings/users", label: "Tài khoản nhân sự", icon: "staff" as const }] : []),
+          ...(canEditStudio ? [{ href: "/manage/settings/studio", label: "Thông tin Studio", icon: "settings" as const }] : []),
+        ]),
+  ]);
 
   const notifications: NotificationView[] = notificationSummary.items.map((item) => ({
     id: item.id,
@@ -270,7 +168,7 @@ export default async function ManageLayout({
       notifications={notifications}
       unreadCount={notificationSummary.unreadCount}
     >
-      {children}
+      <SectionsProvider sections={buildSections(actor, businessMode)}>{children}</SectionsProvider>
     </AppShell>
   );
 }

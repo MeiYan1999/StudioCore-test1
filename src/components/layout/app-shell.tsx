@@ -116,6 +116,7 @@ export type NavItem = {
   href: string;
   label: string;
   icon: NavIcon;
+  alsoActive?: string[];
 };
 
 export type NavGroup = {
@@ -240,26 +241,38 @@ const SEGMENT_LABELS: Record<string, string> = {
   "website-studio": "Website Studio",
 };
 
+const DETAIL_PARENTS = new Set(["customers", "orders", "albums", "users"]);
+
 function getBreadcrumbs(pathname: string): string[] {
   if (pathname === "/manage/dashboard") {
     return ["Tổng quan"];
   }
 
   const parts = pathname.split("/").filter(Boolean);
-  return parts.map((part) => {
+  const crumbs = parts[0] === "manage" ? parts.slice(1) : parts;
+  return crumbs.map((part, index) => {
     const known = SEGMENT_LABELS[part];
     if (known) {
       return known;
     }
-    if (part.length > 20) {
+    if (part.length > 20 || DETAIL_PARENTS.has(crumbs[index - 1] ?? "")) {
       return "Chi tiết";
     }
     return part;
   });
 }
 
-function isActive(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
+function matchLength(pathname: string, prefix: string): number {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`) ? prefix.length : 0;
+}
+
+function activeHrefFor(pathname: string, nav: NavGroup[]): string | null {
+  let best: { href: string; length: number } | null = null;
+  for (const item of nav.flatMap((group) => group.items)) {
+    const length = Math.max(matchLength(pathname, item.href), ...(item.alsoActive ?? []).map((prefix) => matchLength(pathname, prefix)));
+    if (length > 0 && (!best || length > best.length)) best = { href: item.href, length };
+  }
+  return best?.href ?? null;
 }
 
 function BranchSwitcher({
@@ -299,7 +312,7 @@ function BranchSwitcher({
         defaultValue={actor.activeBranchId ?? ""}
         onChange={() => formRef.current?.requestSubmit()}
         className={cn(
-          "h-8 rounded-lg border border-[var(--input-border)] bg-surface px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
+          "h-8 rounded-md border border-[var(--control)] bg-surface px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
           compact ? "w-full" : "w-36 sm:w-44",
         )}
       >
@@ -337,14 +350,14 @@ function NotificationsMenu({
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
           {unreadCount > 0 ? (
-            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--negative)] px-1 text-[11px] font-semibold text-white">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           ) : null}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 p-0">
-        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--rule)] px-3 py-2.5">
           <p className="text-sm font-semibold text-foreground">Thông báo</p>
           {unreadCount > 0 ? (
             <form action={markAllNotificationsReadAction}>
@@ -381,7 +394,7 @@ function NotificationsMenu({
                     <p className="line-clamp-2 text-xs text-muted-foreground">
                       {notification.content}
                     </p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {notification.createdAtLabel}
                     </p>
                   </div>
@@ -412,8 +425,8 @@ function UserMenu({ actor, pathname }: { actor: ShellActor; pathname: string }) 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-10 gap-2 px-2" aria-label="Mở menu tài khoản">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+        <Button variant="ghost" className="h-8 gap-2 px-1.5" aria-label="Mở menu tài khoản">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--active)] text-[11px] font-semibold text-foreground">
             {initials(actor.staffName)}
           </span>
           <span className="hidden max-w-28 truncate text-sm font-medium md:block">
@@ -467,31 +480,32 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
+  const activeHref = activeHrefFor(pathname, nav);
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center gap-3 border-b border-border px-5">
-        <BrandIcon />
-        <div className="min-w-0">
+      <div className="flex h-12 shrink-0 items-center gap-2.5 px-4">
+        <BrandIcon className="size-7 shrink-0" />
+        <div className="min-w-0 leading-tight">
           <p className="truncate text-sm font-semibold text-foreground">StudioCore</p>
           <p className="truncate text-xs text-muted-foreground">{actor.tenantName}</p>
         </div>
       </div>
 
-      <div className="border-b border-border px-4 py-3 lg:hidden">
+      <div className="px-4 pb-2 pt-1 lg:hidden">
         <BranchSwitcher actor={actor} compact />
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Điều hướng chính">
-        {nav.map((group) => (
-          <div key={group.label}>
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              {group.label}
-            </p>
-            <ul className="space-y-1">
+      <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-2" aria-label="Điều hướng chính">
+        {nav.map((group, groupIndex) => (
+          <div key={group.label || `group-${groupIndex}`} className={groupIndex > 0 ? "mt-6" : undefined}>
+            {group.label ? (
+              <p className="px-2.5 pb-1.5 text-xs text-muted-foreground">{group.label}</p>
+            ) : null}
+            <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = ICONS[item.icon];
-                const active = isActive(pathname, item.href);
+                const active = item.href === activeHref;
                 return (
                   <li key={item.href}>
                     <Link
@@ -499,14 +513,14 @@ function SidebarContent({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
+                        "flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
                         active
-                          ? "bg-accent text-accent-foreground"
-                          : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+                          ? "bg-[var(--active)] font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-[var(--active)]/60 hover:text-foreground",
                       )}
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {item.label}
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <span className="truncate">{item.label}</span>
                     </Link>
                   </li>
                 );
@@ -515,10 +529,6 @@ function SidebarContent({
           </div>
         ))}
       </nav>
-
-      <div className="border-t border-border px-5 py-4">
-        <p className="text-xs font-medium text-foreground">{actor.roleLabel}</p>
-      </div>
     </div>
   );
 }
@@ -544,18 +554,18 @@ export function AppShell({
     <TooltipProvider delayDuration={200}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
         Bỏ qua điều hướng
       </a>
 
-      <div className="studio-workspace min-h-screen lg:flex">
-        <aside className="hidden w-60 shrink-0 border-r border-border bg-surface dark:bg-surface/80 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <div className="min-h-screen bg-[var(--ground)] lg:flex">
+        <aside className="hidden w-[var(--sidebar-width)] shrink-0 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
           <SidebarContent actor={actor} nav={nav} />
         </aside>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="w-72 max-w-[85vw] p-0">
+          <SheetContent side="left" className="w-72 max-w-[85vw] bg-[var(--ground)] p-0">
             <SheetHeader className="sr-only">
               <SheetTitle>Điều hướng StudioCore</SheetTitle>
               <SheetDescription>Menu điều hướng và chọn chi nhánh.</SheetDescription>
@@ -569,7 +579,7 @@ export function AppShell({
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-surface/95 px-3 backdrop-blur sm:px-5">
+          <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] shrink-0 items-center gap-2 bg-[var(--ground)] px-3 lg:px-4">
             <Button
               variant="ghost"
               size="icon"
@@ -580,11 +590,17 @@ export function AppShell({
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
 
-            <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-sm sm:flex">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm">
               {breadcrumbs.map((crumb, index) => (
-                <span key={`${crumb}-${index}`} className="flex items-center gap-1">
+                <span
+                  key={`${crumb}-${index}`}
+                  className={cn(
+                    "flex min-w-0 items-center gap-1",
+                    index < breadcrumbs.length - 1 && "max-sm:hidden",
+                  )}
+                >
                   {index > 0 ? (
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   ) : null}
                   <span
                     className={cn(
@@ -604,6 +620,10 @@ export function AppShell({
               <div className="hidden md:block">
                 <BranchSwitcher actor={actor} />
               </div>
+              <NotificationsMenu
+                notifications={notifications}
+                unreadCount={unreadCount}
+              />
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span>
@@ -612,61 +632,49 @@ export function AppShell({
                 </TooltipTrigger>
                 <TooltipContent>Đổi giao diện sáng/tối</TooltipContent>
               </Tooltip>
-              <NotificationsMenu
-                notifications={notifications}
-                unreadCount={unreadCount}
-              />
               <UserMenu actor={actor} pathname={pathname} />
             </div>
           </header>
 
-          {actor.planLapsed ? (
-            <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-sm text-[var(--warning)] sm:px-6 lg:px-8 dark:border-amber-900 dark:bg-amber-950/40">
-              <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
-                <span>
-                  Gói dịch vụ đã hết hạn quá 7 ngày. Studio đang ở chế độ chỉ xem: vẫn xem và xuất
-                  được dữ liệu, các thao tác ghi bị chặn cho đến khi gia hạn.
-                </span>
-                {actor.canRenewPlan ? (
-                  <a href="/manage/settings/billing" className="font-semibold underline">
-                    Gia hạn gói
-                  </a>
-                ) : (
-                  <span>Liên hệ chủ studio để gia hạn.</span>
-                )}
+          <div className="flex-1 bg-surface lg:mb-[var(--sheet-inset)] lg:mr-[var(--sheet-inset)] lg:rounded-[var(--radius-sheet)] lg:border lg:border-border">
+            {actor.planLapsed ? (
+              <div className="rounded-t-[inherit] bg-[var(--pill-warning-bg)] px-4 py-2 text-sm text-[var(--pill-warning-fg)] lg:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Gói dịch vụ đã hết hạn quá 7 ngày. Studio đang ở chế độ chỉ xem: vẫn xem và xuất
+                    được dữ liệu, các thao tác ghi bị chặn cho đến khi gia hạn.
+                  </span>
+                  {actor.canRenewPlan ? (
+                    <a href="/manage/settings/billing" className="font-semibold underline">
+                      Gia hạn gói
+                    </a>
+                  ) : (
+                    <span>Liên hệ chủ studio để gia hạn.</span>
+                  )}
+                </div>
               </div>
-            </div>
-          ) : null}
-          {actor.readOnly ? (
-            <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-sm text-[var(--warning)] sm:px-6 lg:px-8 dark:border-amber-900 dark:bg-amber-950/40">
-              <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
-                <span>
-                  Đây là dữ liệu demo. Chế độ chỉ xem: mọi thao tác ghi đều bị chặn ở server.
-                </span>
-                <span className="flex gap-3">
-                  <a href="/register" className="font-semibold underline">
-                    Đăng ký dùng thử
-                  </a>
-                  <a href="/pricing" className="underline">
-                    Xem gói cước
-                  </a>
-                </span>
+            ) : null}
+            {actor.readOnly ? (
+              <div className="rounded-t-[inherit] bg-[var(--pill-warning-bg)] px-4 py-2 text-sm text-[var(--pill-warning-fg)] lg:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Đây là dữ liệu demo. Chế độ chỉ xem: mọi thao tác ghi đều bị chặn ở server.
+                  </span>
+                  <span className="flex gap-3">
+                    <a href="/register" className="font-semibold underline">
+                      Đăng ký dùng thử
+                    </a>
+                    <a href="/pricing" className="underline">
+                      Xem gói cước
+                    </a>
+                  </span>
+                </div>
               </div>
-            </div>
-          ) : null}
-          <main
-            id="main-content"
-            className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
-          >
-            {children}
-          </main>
-
-          <footer className="border-t border-border px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
-            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
-              <span>StudioCore · Hệ điều hành Quản lý Studio chuyên nghiệp</span>
-              <span>Asia/Ho_Chi_Minh · VND</span>
-            </div>
-          </footer>
+            ) : null}
+            <main id="main-content" className="mx-auto w-full max-w-[1600px] p-4 sm:p-6">
+              {children}
+            </main>
+          </div>
         </div>
       </div>
     </TooltipProvider>

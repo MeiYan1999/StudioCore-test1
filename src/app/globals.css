@@ -4,79 +4,97 @@
 
 :root {
   --app-font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --background: hsl(220 20% 96%);
-  --surface: hsl(0 0% 100%);
-  --surface-muted: hsl(220 14% 96%);
-  --foreground: hsl(0 0% 20%);
-  --muted-foreground: hsl(215 16% 47%);
-  --border: hsl(220 13% 91%);
-  --input-border: #788494;
-  --primary: hsl(211 100% 35%);
-  --primary-hover: hsl(211 100% 30%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(210 100% 65%);
-  --accent: hsl(210 100% 95%);
-  --accent-foreground: hsl(211 100% 35%);
-  --focus: hsl(211 100% 35%);
-  --danger: #dc2626;
-  --success: #059669;
-  --warning: #d97706;
-  --info: hsl(210 100% 65%);
+
+  --ground: #f6f5f1;
+  --surface: #ffffff;
+  --raised: #f4f6f8;
+  --active: #ebedee;
+  --border: #e8eaec;
+  --rule: #f0f1f2;
+  --control: #cdced1;
+  --foreground: #131416;
+  --muted-foreground: #5d5f60;
+  --primary: #0b5cad;
+  --primary-hover: #094d91;
+  --primary-foreground: #ffffff;
+  --positive: #1e7b4f;
+  --negative: #c4242a;
+  --warning: #92400e;
+  --chart-1: #0b5cad;
+  --chart-2: #2f70bb;
+  --chart-3: #a86f0c;
+
+  --pill-positive-bg: #dcfae5;
+  --pill-positive-fg: #04250e;
+  --pill-negative-bg: #ffedea;
+  --pill-negative-fg: #831c1e;
+  --pill-warning-bg: #fffbeb;
+  --pill-warning-fg: #92400e;
+  --pill-neutral-bg: #ebedee;
+  --pill-neutral-fg: #353736;
+  --pill-info-bg: #e8f0fa;
+  --pill-info-fg: #0a3d75;
+
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-sheet: 16px;
+  --sheet-inset: 8px;
+  --sidebar-width: 228px;
+  --topbar-height: 48px;
+  --row-height: 48px;
+  --control-height: 32px;
+  --pad: 24px;
+
+  --background: var(--ground);
+  --surface-muted: var(--raised);
+  --input-border: var(--control);
+  --secondary: var(--raised);
+  --accent: var(--active);
+  --accent-foreground: var(--foreground);
+  --focus: var(--primary);
+  --danger: var(--negative);
+  --success: var(--positive);
+  --info: var(--primary);
 }
 
 .dark {
-  --background: hsl(220 20% 7%);
-  --surface: hsl(220 20% 10%);
-  --surface-muted: hsl(215 28% 17%);
-  --foreground: hsl(213 31% 91%);
-  --muted-foreground: hsl(215 20% 65%);
-  --border: hsl(215 28% 17%);
-  --input-border: #8594a9;
-  --primary: hsl(210 100% 50%);
-  --primary-hover: hsl(210 100% 45%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(215 28% 17%);
-  --accent: hsl(215 28% 17%);
-  --accent-foreground: hsl(213 31% 91%);
-  --focus: hsl(210 100% 50%);
-  --danger: #f87171;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --info: hsl(210 100% 65%);
-}
+  --ground: #0f1113;
+  --surface: #17191c;
+  --raised: #1e2125;
+  --active: #262a2f;
+  --border: #2a2d32;
+  --rule: #202327;
+  --control: #3a3e44;
+  --foreground: #eceef0;
+  --muted-foreground: #9a9fa6;
+  --primary: #6fb1f5;
+  --primary-hover: #8cc1f8;
+  --primary-foreground: #0b1620;
+  --positive: #5fc08f;
+  --negative: #f08a8d;
+  --warning: #e6b265;
+  --chart-1: #6fb1f5;
+  --chart-2: #9cc9f5;
+  --chart-3: #e6b265;
 
-/* Set workspace colors on the root so menus and dialogs share them in portals. */
-html.dark:has(.studio-workspace) {
-  --background: #09090b;
-  --surface: #18181c;
-  --surface-muted: #202127;
-  --foreground: #f4f4f5;
-  --muted-foreground: #aaaab5;
-  --border: #303138;
-  --input-border: #717480;
-  --primary: #80baff;
-  --primary-hover: #a2cdff;
-  --primary-foreground: #0b1930;
-  --secondary: #232a39;
-  --accent: #1a2b48;
-  --accent-foreground: #bfdbfe;
-  --focus: #80baff;
-}
-
-@media screen {
-  .dark .studio-workspace {
-    background-color: var(--background);
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 2%), transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 2%), transparent 1px),
-      radial-gradient(ellipse at top left, #142553, transparent 46%),
-      radial-gradient(ellipse at bottom right, #172c62, transparent 54%);
-    background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
-    background-attachment: fixed;
-  }
+  --pill-positive-bg: #12301f;
+  --pill-positive-fg: #8fd8ad;
+  --pill-negative-bg: #3a1618;
+  --pill-negative-fg: #f3a3a5;
+  --pill-warning-bg: #3a2a0c;
+  --pill-warning-fg: #f0c078;
+  --pill-neutral-bg: #262a2f;
+  --pill-neutral-fg: #d4d7db;
+  --pill-info-bg: #14283f;
+  --pill-info-fg: #9cc9f5;
 }
 
 @theme inline {
+  --color-ground: var(--ground);
+  --color-raised: var(--raised);
+  --color-active: var(--active);
+  --color-rule: var(--rule);
+  --color-control: var(--control);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
