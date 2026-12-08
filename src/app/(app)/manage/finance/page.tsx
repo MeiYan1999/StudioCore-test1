@@ -1,3 +1,4 @@
+import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import {
@@ -90,23 +91,13 @@ function SummaryCard({
   label,
   value,
   hint,
-  icon,
 }: {
   label: string;
   value: string;
   hint?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
-  return (
-    <div className="rounded-lg border border-border bg-surface p-4">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <span className="text-primary">{icon}</span>
-      </div>
-      <p className="mt-2 text-xl font-semibold tabular-nums text-foreground">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
+  return <KpiCell label={label} value={value} hint={hint} />;
 }
 
 export default async function FinancePage({
@@ -276,7 +267,7 @@ export default async function FinancePage({
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <section className={`${KPI_STRIP_CLASS} xl:grid-cols-5`}>
         <SummaryCard
           label="Thu trong kỳ"
           value={formatVnd(summary.income)}

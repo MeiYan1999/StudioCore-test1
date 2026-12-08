@@ -96,7 +96,7 @@ export function CustomerInteractionForm({ customerId }: { customerId: string }) 
           />
         </div>
         <div>
-          <Label htmlFor="interaction-follow-up">Follow-up tiếp theo</Label>
+          <Label htmlFor="interaction-follow-up">Hẹn chăm sóc tiếp theo</Label>
           <Input
             id="interaction-follow-up"
             name="followUpAt"

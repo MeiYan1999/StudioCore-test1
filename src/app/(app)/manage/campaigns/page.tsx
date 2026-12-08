@@ -73,7 +73,7 @@ export default async function CampaignsPage({
     },
     {
       key: "leads",
-      header: "Lead / đơn",
+      header: "Tiềm năng / đơn",
       className: "text-right",
       cell: (row) => `${row.leads} / ${row.ordersCount}`,
     },

@@ -1,3 +1,4 @@
+import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -72,15 +73,7 @@ function Metric({
   value: React.ReactNode;
   hint?: string;
 }) {
-  return (
-    <Card>
-      <CardContent className="pt-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-      </CardContent>
-    </Card>
-  );
+  return <KpiCell label={label} value={value} hint={hint} />;
 }
 
 function DetailField({
@@ -257,7 +250,7 @@ export default async function CustomerDetailPage({
         ))}
       </div>
 
-      <section aria-label="Chỉ số khách hàng" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Chỉ số khách hàng" className={KPI_STRIP_CLASS}>
         <Metric
           label="Giá trị đơn lũy kế"
           value={<Money value={customer.metrics.ltv} />}
@@ -326,7 +319,7 @@ export default async function CustomerDetailPage({
                       icon={<Users className="h-3.5 w-3.5" aria-hidden="true" />}
                     />
                     <DetailField
-                      label="Follow-up tiếp theo"
+                      label="Hẹn chăm sóc tiếp theo"
                       value={
                         <span className="flex items-center gap-2">
                           <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />

@@ -281,7 +281,7 @@ export function CustomerFormSheet({
             </div>
 
             <div>
-              <Label htmlFor="customer-follow-up">Follow-up tiếp theo</Label>
+              <Label htmlFor="customer-follow-up">Hẹn chăm sóc tiếp theo</Label>
               <Input
                 id="customer-follow-up"
                 name="followUpAt"

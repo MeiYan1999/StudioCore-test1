@@ -188,7 +188,7 @@ export default async function CustomersPage({
     },
     {
       key: "followUp",
-      header: "Follow-up",
+      header: "Hẹn chăm sóc",
       cell: (row) => (
         <div className="text-sm">
           <DateText value={row.followUpAt} />

@@ -3,7 +3,7 @@ export const CUSTOMER_SOURCES = [
   { value: "tiktok", label: "TikTok" },
   { value: "google", label: "Google" },
   { value: "referral", label: "Giới thiệu" },
-  { value: "walk_in", label: "Walk-in" },
+  { value: "walk_in", label: "Khách vãng lai" },
   { value: "other", label: "Khác" },
 ] as const;
 
@@ -37,7 +37,7 @@ export const INTERACTION_TYPES = [
   { value: "message", label: "Tin nhắn" },
   { value: "meeting", label: "Gặp mặt" },
   { value: "note", label: "Ghi chú" },
-  { value: "follow_up", label: "Follow-up" },
+  { value: "follow_up", label: "Hẹn chăm sóc" },
   { value: "review", label: "Đánh giá" },
 ] as const;
 

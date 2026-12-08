@@ -1,3 +1,4 @@
+import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import {
@@ -37,23 +38,13 @@ function Summary({
   label,
   value,
   hint,
-  icon,
 }: {
   label: string;
   value: string;
   hint?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
-  return (
-    <div className="rounded-lg border border-border bg-surface p-4">
-      <div className="flex items-start justify-between">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <span className="text-primary">{icon}</span>
-      </div>
-      <p className="mt-2 text-xl font-semibold tabular-nums">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
+  return <KpiCell label={label} value={value} hint={hint} />;
 }
 
 function Bar({ value, max }: { value: number; max: number }) {
@@ -135,7 +126,7 @@ export default async function ReportsPage({
         clearHref="/manage/reports"
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <section className={`${KPI_STRIP_CLASS} xl:grid-cols-5`}>
         <Summary
           label="Thực thu"
           value={formatVnd(revenue.collected - revenue.refunded)}
@@ -288,7 +279,7 @@ export default async function ReportsPage({
             <thead className="text-muted-foreground">
               <tr>
                 <th className="py-1 text-left">Nhân sự</th>
-                <th className="py-1 text-right">Lead</th>
+                <th className="py-1 text-right">Tiềm năng</th>
                 <th className="py-1 text-right">Đơn</th>
                 <th className="py-1 text-right">Hoàn tất</th>
                 <th className="py-1 text-right">Tỷ lệ chốt</th>

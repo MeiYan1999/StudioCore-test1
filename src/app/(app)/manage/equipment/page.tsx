@@ -1,3 +1,4 @@
+import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Camera, CheckCircle2, Clock, TrendingUp, Wrench } from "lucide-react";
@@ -117,41 +118,29 @@ export default async function EquipmentPage({
       <RentalHouseTabs current="/manage/equipment" />
 
       {/* 4 KPI Cards */}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Tổng thiết bị</span>
-            <Camera className="h-4 w-4 text-primary" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{allItems.length}</p>
+      <section className={KPI_STRIP_CLASS}>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Tổng thiết bị</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{allItems.length}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {activeCategories.length} nhóm danh mục
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Sẵn sàng cho thuê</span>
-            <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--pill-positive-fg)]">
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Sẵn sàng cho thuê</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             {availableCount}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Có thể xuất kho ngay</p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Đang sử dụng / cho thuê</span>
-            <Clock className="h-4 w-4 text-[var(--pill-info-fg)]" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{inUseCount}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Đang sử dụng / cho thuê</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{inUseCount}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đang ngoài kho</p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Đang bảo trì</span>
-            <Wrench className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{maintenanceCount}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Đang bảo trì</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{maintenanceCount}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {overview.openCount} phiếu bảo trì đang mở
           </p>

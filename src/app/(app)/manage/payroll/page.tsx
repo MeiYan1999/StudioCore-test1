@@ -1,3 +1,4 @@
+import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
 import { Award, Banknote, Lock, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -241,43 +242,31 @@ export default async function PayrollPage({
       />
 
       {/* 4 KPI Cards */}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Tổng thực nhận ({period})</span>
-            <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+      <section className={KPI_STRIP_CLASS}>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Tổng thực nhận ({period})</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             <Money value={totalNet} />
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Sau thưởng và khấu trừ</p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Tổng lương cơ bản</span>
-            <Banknote className="h-4 w-4 text-[var(--pill-info-fg)]" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Tổng lương cơ bản</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             <Money value={totalBase} />
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{totalWorkDays} ngày công ghi nhận</p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Hoa hồng &amp; thưởng</span>
-            <Award className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Hoa hồng &amp; thưởng</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             <Money value={totalCommissionAndBonus} />
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Theo đơn đã duyệt trong kỳ</p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Nhân sự trong kỳ</span>
-            <Users className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Nhân sự trong kỳ</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             {paidCount}/{rows.length}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đã hoàn tất chi trả</p>

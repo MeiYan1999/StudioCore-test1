@@ -1,3 +1,4 @@
+import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
 import { HardDrive, Percent, Printer, Shirt } from "lucide-react";
 import { CrmActionForm, CrmCopyLink, CrmField } from "@/components/crm/form-controls";
@@ -231,40 +232,28 @@ export default async function ProductionPage({
         description="Theo dõi xưởng in, sao lưu RAW, lịch thử váy và hoa hồng theo lịch chụp."
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>In ấn đang theo dõi</span>
-            <Printer className="h-4 w-4 text-primary" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{printInProgress}</p>
+      <section className={KPI_STRIP_CLASS}>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">In ấn đang theo dõi</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{printInProgress}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">/ {bookings.length} buổi chụp</p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>RAW đã sao lưu 2 nơi</span>
-            <HardDrive className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{rawBackedUp}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">RAW đã sao lưu 2 nơi</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{rawBackedUp}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {bookings.length - rawBackedUp} buổi cần kiểm tra sao lưu
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Thử váy sẵn sàng</span>
-            <Shirt className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{fittingReady}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Thử váy sẵn sàng</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{fittingReady}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đã hoàn tất chỉnh sửa</p>
         </div>
         {canSeeCommission && (
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Hoa hồng Sale đã cấu hình</span>
-              <Percent className="h-4 w-4 text-primary" aria-hidden />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+          <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Hoa hồng Sale đã cấu hình</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
               {formatVnd(totalCommission)}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
