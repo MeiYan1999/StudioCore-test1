@@ -230,7 +230,11 @@ export function EquipmentSheet({
                 message={state.fieldErrors?.purchasePrice}
               />
             </div>
-            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Phụ kiện & ghi chú</h3>
+            </div>
+            <details className="rounded-lg border border-[var(--rule)] px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn</summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <h3 className="text-sm font-semibold text-foreground sm:col-span-2">Phụ kiện & ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-accessories">Phụ kiện đi kèm</Label>
               <Input
@@ -253,6 +257,7 @@ export function EquipmentSheet({
               />
             </div>
           </div>
+            </details>
 
           <SheetFooter>
             <SheetClose asChild>

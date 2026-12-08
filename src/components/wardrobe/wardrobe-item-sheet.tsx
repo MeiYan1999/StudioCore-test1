@@ -213,7 +213,11 @@ export function WardrobeItemSheet({
                 className="mt-1.5"
               />
             </div>
-            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Ảnh & ghi chú</h3>
+            </div>
+            <details className="rounded-lg border border-[var(--rule)] px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn</summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <h3 className="text-sm font-semibold text-foreground sm:col-span-2">Ảnh & ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="wardrobe-image">Ảnh (URL, không bắt buộc)</Label>
               <Input
@@ -234,6 +238,7 @@ export function WardrobeItemSheet({
               />
             </div>
           </div>
+            </details>
 
           <SheetFooter>
             <SheetClose asChild>

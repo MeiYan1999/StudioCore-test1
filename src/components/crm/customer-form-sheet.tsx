@@ -282,7 +282,11 @@ export function CustomerFormSheet({
               </p>
             </div>
 
-            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Chăm sóc</h3>
+          </div>
+          <details className="rounded-lg border border-[var(--rule)] px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn</summary>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <h3 className="text-sm font-semibold text-foreground sm:col-span-2">Chăm sóc</h3>
             <div>
               <Label htmlFor="customer-follow-up">Hẹn chăm sóc tiếp theo</Label>
               <Input
@@ -348,6 +352,7 @@ export function CustomerFormSheet({
               />
             </div>
           </div>
+          </details>
 
           <SheetFooter>
             <SheetClose asChild>

@@ -364,32 +364,6 @@ export function EquipmentRentalCreateSheet({
             )}
           </fieldset>
 
-          <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm" aria-live="polite">
-            {days === null ? (
-              <p className="text-[var(--danger)]">Thời gian trả phải sau thời gian nhận.</p>
-            ) : (
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">
-                    {selected.length} thiết bị × {days} ngày
-                  </span>
-                  <span className="tabular-nums text-foreground">{formatVnd(baseAmount)}</span>
-                </div>
-                {discount.amount > 0 ? (
-                  <div className="flex items-center justify-between gap-3 text-[var(--success)]">
-                    <span>{discount.label}</span>
-                    <span className="tabular-nums">−{formatVnd(discount.amount)}</span>
-                  </div>
-                ) : null}
-                <div className="flex items-center justify-between gap-3 font-semibold">
-                  <span>Tiền thuê</span>
-                  <span className="tabular-nums text-foreground">
-                    {formatVnd(baseAmount - discount.amount)}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
 
           <div>
             <Label htmlFor="rental-deposit">Tiền cọc (đ)</Label>
@@ -426,6 +400,37 @@ export function EquipmentRentalCreateSheet({
               placeholder="Phụ kiện đi kèm, giấy tờ giữ lại..."
               className={textareaClass}
             />
+          </div>
+
+          <div className="sticky bottom-8 z-10 -mx-6 border-t border-[var(--rule)] bg-surface px-6 py-2 text-sm" aria-live="polite">
+            {days === null ? (
+              <p className="text-[var(--danger)]">Thời gian trả phải sau thời gian nhận.</p>
+            ) : (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">
+                    {selected.length} thiết bị × {days} ngày
+                  </span>
+                  <span className="tabular-nums text-foreground">{formatVnd(baseAmount)}</span>
+                </div>
+                {discount.amount > 0 ? (
+                  <div className="flex items-center justify-between gap-3 text-[var(--success)]">
+                    <span>{discount.label}</span>
+                    <span className="tabular-nums">−{formatVnd(discount.amount)}</span>
+                  </div>
+                ) : null}
+                <div className="flex items-center justify-between gap-3 font-semibold">
+                  <span>Tiền thuê</span>
+                  <span className="tabular-nums text-foreground">
+                    {formatVnd(baseAmount - discount.amount)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-muted-foreground">
+                  <span>Tiền cọc</span>
+                  <span className="tabular-nums">{formatVnd(Number(deposit) || 0)}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           <SheetFooter>

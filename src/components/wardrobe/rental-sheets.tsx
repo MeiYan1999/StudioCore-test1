@@ -50,6 +50,7 @@ export function RentalSheet({
   orders: OrderOption[];
   defaultDueAt: string;
 }) {
+  const [depositValue, setDepositValue] = useState(item.depositPrice);
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [state, formAction] = useActionState(
@@ -127,6 +128,7 @@ export function RentalSheet({
               min={0}
               step={1}
               defaultValue={values?.deposit ?? item.depositPrice}
+              onChange={(event) => setDepositValue(Number(event.target.value) || 0)}
               className="mt-1.5"
             />
             <p className="mt-1 text-xs text-muted-foreground">
@@ -160,6 +162,10 @@ export function RentalSheet({
             />
           </div>
 
+          <div className="sticky bottom-8 z-10 -mx-6 flex items-center justify-between gap-3 border-t border-[var(--rule)] bg-surface px-6 py-2 text-sm" aria-live="polite">
+            <span className="text-muted-foreground">Giá thuê {formatVnd(item.rentalPrice)}</span>
+            <span className="font-medium tabular-nums">Tiền cọc {formatVnd(depositValue)}</span>
+          </div>
           <SheetFooter>
             <SheetClose asChild>
               <Button type="button" variant="ghost">
