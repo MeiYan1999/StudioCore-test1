@@ -22,7 +22,7 @@ const config = {
   redirectUri: new URL("https://www.studiocore.io.vn/api/calendar/google/callback"),
 };
 const calendarId = "studio@group.calendar.google.com";
-const scope = "https://www.googleapis.com/auth/calendar.events.owned.readonly";
+const scope = "https://www.googleapis.com/auth/calendar.events";
 const owner: ActorContext = {
   sessionId: "test-session",
   tenantId: "test-tenant",
@@ -45,7 +45,19 @@ const input = { branchId: "branch-a", calendarId };
 const token = { access_token: "mock-access", expires_in: 3600 };
 
 function mockConnection() {
-  return { ...input, tenantId: owner.tenantId, refreshTokenEncrypted: encryptSecret("mock-refresh") };
+  return {
+    ...input,
+    tenantId: owner.tenantId,
+    refreshTokenEncrypted: encryptSecret("mock-refresh"),
+    canWrite: false,
+    syncToken: null,
+    channelId: null,
+    channelResourceId: null,
+    channelTokenHash: null,
+    channelExpiresAt: null,
+    lastSyncedAt: null,
+    lastError: null,
+  };
 }
 
 function timed(id: string, summary: string) {
@@ -89,7 +101,7 @@ describe("Google Calendar inbound", () => {
     expect(canViewGoogleCalendar({ ...owner, permissions: [] }, connection, null)).toBe(false);
   });
 
-  it("uses read-only OAuth scope and binds the expiring state to the same session and branch", () => {
+  it("uses the calendar events OAuth scope and binds the expiring state to the same session and branch", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const flow = startGoogleCalendarOAuth(config, owner, input)!;
     const state = flow.url.searchParams.get("state");

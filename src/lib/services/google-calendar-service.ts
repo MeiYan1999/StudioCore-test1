@@ -17,7 +17,9 @@ import { decryptSecret, encryptSecret } from "@/lib/security/secret-crypto";
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const EVENTS_SCOPE = "https://www.googleapis.com/auth/calendar.events.owned.readonly";
+export const GOOGLE_CALENDAR_WRITE_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+export const GOOGLE_CALENDAR_READ_SCOPE = "https://www.googleapis.com/auth/calendar.events.owned.readonly";
+const EVENTS_SCOPE = GOOGLE_CALENDAR_WRITE_SCOPE;
 export const GOOGLE_CALENDAR_STATE_COOKIE = "studiocore_google_calendar";
 export const GOOGLE_CALENDAR_STATE_TTL = 600;
 const CALLBACK_PATH = "/api/calendar/google/callback";
@@ -29,8 +31,8 @@ export function resolveGoogleCalendarOrigin(requestHeaders: Pick<Headers, "get">
 
 export function getGoogleCalendarConfig(requestHeaders?: Pick<Headers, "get">) {
   const env = getEnv();
-  const clientId = env.GOOGLE_CALENDAR_CLIENT_ID?.trim();
-  const clientSecret = env.GOOGLE_CALENDAR_CLIENT_SECRET?.trim();
+  const clientId = (env.GOOGLE_CALENDAR_CLIENT_ID || process.env.GOOGLE_CLIENT_ID)?.trim();
+  const clientSecret = (env.GOOGLE_CALENDAR_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET)?.trim();
   if (!clientId || !clientSecret) return null;
   const canonical = new URL(env.NEXT_PUBLIC_SITE_URL);
   const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
@@ -41,8 +43,8 @@ export function getGoogleCalendarConfig(requestHeaders?: Pick<Headers, "get">) {
   return origin ? { clientId, clientSecret, redirectUri: new URL(CALLBACK_PATH, origin) } : null;
 }
 
-type Config = NonNullable<ReturnType<typeof getGoogleCalendarConfig>>;
-type Connection = typeof googleCalendarConnections.$inferSelect;
+export type Config = NonNullable<ReturnType<typeof getGoogleCalendarConfig>>;
+export type Connection = typeof googleCalendarConnections.$inferSelect;
 
 export function canManageGoogleCalendar(actor: ActorContext | null): actor is ActorContext {
   return !!actor && actor.role === "owner" && !(actor.readOnly || actor.planLapsed) &&
@@ -129,8 +131,8 @@ export function readGoogleCalendarOAuthState(actor: ActorContext, cookie: string
   return actual.length === expected.length && timingSafeEqual(actual, expected) ? state : null;
 }
 
-class GoogleCalendarError extends Error {
-  constructor(readonly reconnect: boolean) {
+export class GoogleCalendarError extends Error {
+  constructor(readonly reconnect: boolean, readonly status?: number) {
     super("Không thể đọc Google Calendar.");
   }
 }
@@ -142,7 +144,7 @@ const tokenSchema = z.object({
   expires_in: z.number().positive(),
 });
 
-async function fetchToken(config: Config, grant: Record<string, string>) {
+export async function fetchToken(config: Config, grant: Record<string, string>) {
   const response = await fetch(TOKEN_URL, {
     method: "POST",
     body: new URLSearchParams({ client_id: config.clientId, client_secret: config.clientSecret, ...grant }),
@@ -157,11 +159,11 @@ async function fetchToken(config: Config, grant: Record<string, string>) {
   return tokenSchema.parse(data);
 }
 
-function eventsUrl(calendarId: string) {
+export function eventsUrl(calendarId: string) {
   return new URL(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`);
 }
 
-async function fetchEventsPage(url: URL, accessToken: string, signal: AbortSignal) {
+export async function fetchEventsPage(url: URL, accessToken: string, signal: AbortSignal) {
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
@@ -187,7 +189,9 @@ export async function completeGoogleCalendarOAuth(
     grant_type: "authorization_code", code, code_verifier: state.verifier,
     redirect_uri: config.redirectUri.toString(),
   });
-  if (!token.refresh_token || !token.scope?.split(" ").includes(EVENTS_SCOPE)) {
+  const grantedScopes = token.scope?.split(" ") ?? [];
+  const canWrite = grantedScopes.includes(GOOGLE_CALENDAR_WRITE_SCOPE);
+  if (!token.refresh_token || (!canWrite && !grantedScopes.includes(GOOGLE_CALENDAR_READ_SCOPE))) {
     throw new GoogleCalendarError(true);
   }
   const url = eventsUrl(state.calendarId);
@@ -201,6 +205,13 @@ export async function completeGoogleCalendarOAuth(
     branchId: state.branchId,
     calendarId: state.calendarId,
     refreshTokenEncrypted: encryptSecret(token.refresh_token),
+    canWrite,
+    syncToken: null,
+    channelId: null,
+    channelResourceId: null,
+    channelTokenHash: null,
+    channelExpiresAt: null,
+    lastError: null,
   };
   db.insert(googleCalendarConnections).values(values).onConflictDoUpdate({
     target: googleCalendarConnections.tenantId,
@@ -229,6 +240,7 @@ const rawEventSchema = z.object({
   summary: z.string().optional(),
   start: eventBoundary.optional(),
   end: eventBoundary.optional(),
+  extendedProperties: z.object({ private: z.record(z.string(), z.string()).optional() }).optional(),
 });
 const eventListSchema = z.object({
   accessRole: z.literal("owner"),
@@ -253,6 +265,7 @@ function placeEvents(raw: Iterable<unknown>, startKey: string, endKey: string) {
     if (!parsed.success) continue;
     const { id, status, summary, visibility, start, end } = parsed.data;
     if (status === "cancelled" || seen.has(id)) continue;
+    if (parsed.data.extendedProperties?.private?.studiocoreAppointmentId) continue;
     const startDate = start?.date;
     const endDate = end?.date;
     const allDay = startDate !== undefined && endDate !== undefined;
@@ -294,7 +307,7 @@ function trimCache<K, V>(map: Map<K, V>, limit: number) {
 type AccessToken = { value: string; expiresAt: number };
 const accessTokens = new Map<string, Promise<AccessToken>>();
 
-async function getAccessToken(config: Config, credential: string) {
+export async function getAccessToken(config: Config, credential: string) {
   const pending = accessTokens.get(credential);
   if (pending) {
     const cached = await pending;
@@ -330,7 +343,7 @@ async function loadSnapshot(config: Config, connection: Connection, startKey: st
       showDeleted: "false",
       timeZone: VIETNAM_TIME_ZONE,
       maxResults: "250",
-      fields: "accessRole,nextPageToken,items(id,status,visibility,summary,start(date,dateTime),end(date,dateTime))",
+      fields: "accessRole,nextPageToken,items(id,status,visibility,summary,start(date,dateTime),end(date,dateTime),extendedProperties/private)",
     }).toString();
     const accessToken = await getAccessToken(config, connection.refreshTokenEncrypted);
     const signal = AbortSignal.timeout(6000);
