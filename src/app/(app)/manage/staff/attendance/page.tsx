@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { ArrowLeft, ClipboardClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -123,17 +124,13 @@ export default async function AttendancePage({
           </>
         }
       />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border bg-surface p-4">
-        <div>
-          <Label htmlFor="attendance-from">Từ ngày</Label>
-          <Input id="attendance-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-        </div>
-        <div>
-          <Label htmlFor="attendance-to">Đến ngày</Label>
-          <Input id="attendance-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-        </div>
-        <Button type="submit" size="sm">Lọc</Button>
-      </form>
+      <ListToolbar
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        clearHref="/manage/staff/attendance"
+      />
       <DataTable
         columns={columns}
         rows={rows}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateText } from "@/components/shared/date-time";
@@ -234,125 +235,21 @@ export default async function CustomersPage({
         }
       />
 
-      <form
-        method="get"
-        className="mb-5 rounded-lg border border-border bg-surface p-4"
-        aria-label="Bộ lọc khách hàng"
-      >
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-          <div className="xl:col-span-2">
-            <Label htmlFor="filter-q">Tìm kiếm</Label>
-            <Input
-              id="filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Tên, SĐT, email, tag..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="filter-status">Trạng thái</Label>
-            <Select
-              id="filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {CUSTOMER_STATUSES.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="filter-tier">Hạng</Label>
-            <Select id="filter-tier" name="tier" defaultValue={params.tier ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {CUSTOMER_TIERS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="filter-source">Nguồn</Label>
-            <Select
-              id="filter-source"
-              name="source"
-              defaultValue={params.source ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {CUSTOMER_SOURCES.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="filter-segment">Phân khúc</Label>
-            <Select
-              id="filter-segment"
-              name="segment"
-              defaultValue={params.segment ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {CUSTOMER_SEGMENTS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="filter-owner">Phụ trách</Label>
-            <Select
-              id="filter-owner"
-              name="ownerId"
-              defaultValue={params.ownerId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {staffOptions.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          {actor.branches.length > 1 ? (
-            <div>
-              <Label htmlFor="filter-branch">Chi nhánh</Label>
-              <Select
-                id="filter-branch"
-                name="branchId"
-                defaultValue={params.branchId ?? ""}
-                className="mt-1.5"
-              >
-                <option value="">Tất cả được xem</option>
-                {actor.branches.map((branch) => (
-                  <option key={branch.id} value={branch.id}>
-                    {branch.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          ) : null}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="submit" size="sm">
-            Lọc
-          </Button>
-          <Button asChild type="button" size="sm" variant="ghost">
-            <Link href="/manage/customers">Xóa bộ lọc</Link>
-          </Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tên, SĐT, email, tag..." }}
+        filters={[
+          { name: "status", label: "Trạng thái", value: params.status ?? "", options: CUSTOMER_STATUSES.map((o) => ({ value: o.value, label: o.label })) },
+          { name: "tier", label: "Hạng", value: params.tier ?? "", options: CUSTOMER_TIERS.map((o) => ({ value: o.value, label: o.label })) },
+          { name: "source", label: "Nguồn", value: params.source ?? "", options: CUSTOMER_SOURCES.map((o) => ({ value: o.value, label: o.label })) },
+          { name: "segment", label: "Phân khúc", value: params.segment ?? "", options: CUSTOMER_SEGMENTS.map((o) => ({ value: o.value, label: o.label })) },
+          { name: "ownerId", label: "Phụ trách", value: params.ownerId ?? "", options: staffOptions.map((m) => ({ value: m.id, label: m.name })) },
+          ...(actor.branches.length > 1
+            ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }]
+            : []),
+        ]}
+        count={`${result.total} khách`}
+        clearHref="/manage/customers"
+      />
 
       <DataTable
         columns={columns}

@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { FileText, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -169,43 +170,14 @@ export default async function InvoicesPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-4 md:items-end">
-          <div>
-            <Label htmlFor="invoice-q">Tìm kiếm</Label>
-            <Input
-              id="invoice-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Số hoá đơn, đơn, khách..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="invoice-status">Trạng thái</Label>
-            <Select id="invoice-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {Object.entries(INVOICE_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="invoice-branch">Chi nhánh</Label>
-            <Select id="invoice-branch" name="branchId" defaultValue={params.branchId ?? ""} className="mt-1.5">
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm số hoá đơn, đơn, khách..." }}
+        filters={[
+          { name: "status", label: "Trạng thái", value: params.status ?? "", options: Object.entries(INVOICE_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
+          ...(actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []),
+        ]}
+        clearHref="/manage/finance/invoices"
+      />
 
       <DataTable
         columns={columns}

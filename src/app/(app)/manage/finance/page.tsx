@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import {
   ArrowDownLeft,
@@ -306,59 +307,18 @@ export default async function FinancePage({
         /> : null}
       </section>
 
-      <form method="get" className="my-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-          <div>
-            <Label htmlFor="finance-q">Tìm kiếm</Label>
-            <Input
-              id="finance-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã đơn, khách, diễn giải..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="finance-type">Loại</Label>
-            <Select id="finance-type" name="type" defaultValue={params.type ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              <option value="income">Thu</option>
-              <option value="expense">Chi</option>
-              <option value="refund">Hoàn tiền</option>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="finance-branch">Chi nhánh</Label>
-            <Select
-              id="finance-branch"
-              name="branchId"
-              defaultValue={params.branchId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="finance-from">Từ ngày</Label>
-            <Input id="finance-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="finance-to">Đến ngày</Label>
-            <Input id="finance-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-          </div>
-          <div className="flex items-end gap-2">
-            <Button type="submit" size="sm">Lọc</Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/manage/finance">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã đơn, khách, diễn giải..." }}
+        filters={[
+          { name: "type", label: "Loại", value: params.type ?? "", options: [{ value: "income", label: "Thu" }, { value: "expense", label: "Chi" }, { value: "refund", label: "Hoàn tiền" }] },
+          ...(actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []),
+        ]}
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        clearHref="/manage/finance"
+      />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="min-w-0">

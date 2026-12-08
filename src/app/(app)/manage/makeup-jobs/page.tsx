@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -144,44 +145,11 @@ export default async function MakeupJobsPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="makeup-job-filter-q">Tìm kiếm</Label>
-            <Input
-              id="makeup-job-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã job, tên hoặc số điện thoại khách..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="makeup-job-filter-status">Trạng thái</Label>
-            <Select
-              id="makeup-job-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {MAKEUP_JOB_STATUSES.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm">
-              Lọc
-            </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/makeup-jobs">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã job, tên hoặc SĐT khách..." }}
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: MAKEUP_JOB_STATUSES.map((s) => ({ value: s.value, label: s.label })) }]}
+        clearHref="/manage/makeup-jobs"
+      />
 
       <DataTable
         columns={columns}

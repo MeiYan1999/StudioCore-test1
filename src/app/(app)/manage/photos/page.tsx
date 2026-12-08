@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -206,80 +207,18 @@ export default async function AlbumsPage({
         }
       />
 
-      <form
-        method="get"
-        className="mb-5 rounded-lg border border-border bg-surface p-4"
-        aria-label="Bộ lọc album"
-      >
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div>
-            <Label htmlFor="album-filter-q">Tìm kiếm</Label>
-            <Input
-              id="album-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Tiêu đề, khách, mã đơn..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="album-filter-status">Trạng thái</Label>
-            <Select
-              id="album-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {ALBUM_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {ALBUM_STATUS_META[status].label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="album-filter-customer">Khách hàng</Label>
-            <Select
-              id="album-filter-customer"
-              name="customerId"
-              defaultValue={params.customerId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả khách</option>
-              {customers.map((customer) => (
-                <option key={customer.id} value={customer.id}>
-                  {customer.name} · {customer.phone}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="album-filter-branch">Chi nhánh</Label>
-            <Select
-              id="album-filter-branch"
-              name="branchId"
-              defaultValue={params.branchId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả chi nhánh được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="submit" size="sm">
-            Lọc
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/manage/photos">Xóa bộ lọc</Link>
-          </Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tiêu đề, khách, mã đơn..." }}
+        filters={[
+          { name: "status", label: "Trạng thái", value: params.status ?? "", options: ALBUM_STATUSES.map((s) => ({ value: s, label: ALBUM_STATUS_META[s].label })) },
+          { name: "customerId", label: "Khách hàng", value: params.customerId ?? "", options: customers.map((c) => ({ value: c.id, label: `${c.name} · ${c.phone}` })) },
+          ...(actor.branches.length > 1
+            ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }]
+            : []),
+        ]}
+        count={`${result.total} album`}
+        clearHref="/manage/photos"
+      />
 
       <DataTable
         columns={columns}

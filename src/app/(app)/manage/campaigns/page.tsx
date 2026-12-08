@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Megaphone } from "lucide-react";
@@ -145,22 +146,14 @@ export default async function CampaignsPage({
       <Alert tone="warning" className="mb-4">
         {adapter.label}. {adapter.detail}
       </Alert>
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border bg-surface p-4">
-        <div>
-          <Label htmlFor="campaign-filter-status">Trạng thái</Label>
-          <Select id="campaign-filter-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-            <option value="">Tất cả</option>
-            {CAMPAIGN_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {CAMPAIGN_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <label className="text-sm">Đơn từ ngày<Input type="date" name="from" defaultValue={params.from} /></label>
-        <label className="text-sm">Đến ngày<Input type="date" name="to" defaultValue={params.to} /></label>
-        <Button type="submit" size="sm">Lọc</Button>
-      </form>
+      <ListToolbar
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: CAMPAIGN_STATUSES.map((s) => ({ value: s, label: CAMPAIGN_STATUS_LABELS[s] })) }]}
+        dates={[
+          { name: "from", label: "Đơn từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        clearHref="/manage/campaigns"
+      />
       <DataTable
         columns={columns}
         rows={campaigns}

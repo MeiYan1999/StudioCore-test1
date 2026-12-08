@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Activity, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -105,36 +106,16 @@ export default async function ActivityLogPage({
           ) : null
         }
       />
-      <form method="get" className="mb-4 grid gap-3 rounded-lg border border-border bg-surface p-4 md:grid-cols-3 xl:grid-cols-6 xl:items-end">
-        <div>
-          <Label htmlFor="audit-q">Tìm kiếm</Label>
-          <Input id="audit-q" name="q" defaultValue={params.q ?? ""} className="mt-1.5" />
-        </div>
-        <div>
-          <Label htmlFor="audit-action">Hành động</Label>
-          <Select id="audit-action" name="action" defaultValue={params.action ?? ""} className="mt-1.5">
-            <option value="">Tất cả</option>
-            {actions.map((action) => (
-              <option key={action} value={action}>
-                {action}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="audit-entity">Entity</Label>
-          <Input id="audit-entity" name="entity" defaultValue={params.entity ?? ""} className="mt-1.5" />
-        </div>
-        <div>
-          <Label htmlFor="audit-from">Từ ngày</Label>
-          <Input id="audit-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-        </div>
-        <div>
-          <Label htmlFor="audit-to">Đến ngày</Label>
-          <Input id="audit-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-        </div>
-        <Button type="submit" size="sm">Lọc</Button>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm trong nhật ký..." }}
+        filters={[{ name: "action", label: "Hành động", value: params.action ?? "", options: actions.map((a) => ({ value: a, label: a })) }]}
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        texts={[{ name: "entity", label: "Đối tượng (entity)", value: params.entity ?? "" }]}
+        clearHref="/manage/activity-log"
+      />
       <DataTable
         columns={columns}
         rows={result.items}

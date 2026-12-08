@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Camera, CheckCircle2, Clock, TrendingUp, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -218,43 +219,12 @@ export default async function EquipmentPage({
       )}
 
       {/* Search & Status Filter */}
-      <form method="get" className="rounded-lg border border-border bg-surface p-4">
-        {activeCategory ? <input type="hidden" name="category" value={activeCategory} /> : null}
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="equipment-filter-q">Tìm kiếm</Label>
-            <Input
-              id="equipment-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Tên hoặc serial..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="equipment-filter-status">Trạng thái</Label>
-            <Select
-              id="equipment-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {EQUIPMENT_STATUSES.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm">Lọc</Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/equipment">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tên hoặc serial..." }}
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: EQUIPMENT_STATUSES.map((s) => ({ value: s.value, label: s.label })) }]}
+        hidden={{ category: activeCategory || undefined }}
+        clearHref="/manage/equipment"
+      />
 
       {/* Equipment Cards Grid */}
       {items.length === 0 ? (

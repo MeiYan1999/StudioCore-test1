@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import {
   BarChart3,
@@ -125,30 +126,14 @@ export default async function ReportsPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:items-end">
-          <div>
-            <Label htmlFor="report-from">Từ ngày</Label>
-            <Input id="report-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="report-to">Đến ngày</Label>
-            <Input id="report-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="report-branch">Chi nhánh</Label>
-            <Select id="report-branch" name="branchId" defaultValue={params.branchId ?? ""} className="mt-1.5">
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc báo cáo</Button>
-        </div>
-      </form>
+      <ListToolbar
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        filters={actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []}
+        clearHref="/manage/reports"
+      />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Summary

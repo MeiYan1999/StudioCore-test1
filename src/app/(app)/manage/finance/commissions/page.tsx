@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Percent, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -172,24 +173,11 @@ export default async function CommissionsPage({
             </div>
           </div>
 
-          <form method="get" className="mb-4 rounded-lg border border-border bg-surface p-4">
-            <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-              <div>
-                <Label htmlFor="commission-status">Trạng thái</Label>
-                <Select id="commission-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-                  <option value="">Tất cả</option>
-                  <option value="pending">Chờ duyệt</option>
-                  <option value="approved">Đã duyệt</option>
-                  <option value="paid">Đã trả</option>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="commission-period">Kỳ</Label>
-                <Input id="commission-period" name="period" type="month" defaultValue={params.period ?? ""} className="mt-1.5" />
-              </div>
-              <Button type="submit" size="sm">Lọc</Button>
-            </div>
-          </form>
+          <ListToolbar
+            filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: [{ value: "pending", label: "Chờ duyệt" }, { value: "approved", label: "Đã duyệt" }, { value: "paid", label: "Đã trả" }] }]}
+            dates={[{ name: "period", label: "Kỳ", value: params.period ?? "", type: "month" }]}
+            clearHref="/manage/finance/commissions"
+          />
         </>
       ) : null}
 

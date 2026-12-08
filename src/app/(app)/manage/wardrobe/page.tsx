@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Shirt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -124,42 +125,11 @@ export default async function WardrobePage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="wardrobe-filter-q">Tìm / quét QR</Label>
-            <Input
-              id="wardrobe-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Tên, SKU hoặc mã QR..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="wardrobe-filter-status">Trạng thái</Label>
-            <Select
-              id="wardrobe-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {WARDROBE_STATUSES.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm">Lọc</Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/wardrobe">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tên, SKU hoặc quét mã QR..." }}
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: WARDROBE_STATUSES.map((s) => ({ value: s.value, label: s.label })) }]}
+        clearHref="/manage/wardrobe"
+      />
 
       <DataTable
         columns={columns}

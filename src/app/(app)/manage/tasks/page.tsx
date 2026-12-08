@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { notFound } from "next/navigation";
 import { AuthorizationError, NotFoundError } from "@/lib/errors";
 import { ClipboardList } from "lucide-react";
@@ -69,52 +70,16 @@ export default async function TasksPage({
         description={`${tasks.length} task trong phạm vi xem · ${overdue} quá hạn. Board/list, assignee, deadline, comment và mention.`}
         actions={<ClipboardList className="h-5 w-5 text-muted-foreground" aria-hidden />}
       />
-      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5 xl:items-end">
-          <div>
-            <Label htmlFor="task-filter-q">Tìm kiếm</Label>
-            <Input id="task-filter-q" name="q" defaultValue={params.q ?? ""} placeholder="Tiêu đề, mô tả..." className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="task-filter-status">Trạng thái</Label>
-            <Select id="task-filter-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {TASK_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {TASK_STATUS_META[status].label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="task-filter-priority">Ưu tiên</Label>
-            <Select id="task-filter-priority" name="priority" defaultValue={params.priority ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {TASK_PRIORITIES.map((priority) => (
-                <option key={priority} value={priority}>
-                  {TASK_PRIORITY_META[priority].label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="task-filter-assignee">Phụ trách</Label>
-            <Select id="task-filter-assignee" name="assigneeId" defaultValue={params.assigneeId ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {assignees.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="overdue" value="1" defaultChecked={params.overdue === "1"} />
-            Chỉ việc quá hạn
-          </label>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tiêu đề, mô tả..." }}
+        filters={[
+          { name: "status", label: "Trạng thái", value: params.status ?? "", options: TASK_STATUSES.map((s) => ({ value: s, label: TASK_STATUS_META[s].label })) },
+          { name: "priority", label: "Ưu tiên", value: params.priority ?? "", options: TASK_PRIORITIES.map((p) => ({ value: p, label: TASK_PRIORITY_META[p].label })) },
+          { name: "assigneeId", label: "Phụ trách", value: params.assigneeId ?? "", options: assignees.map((a) => ({ value: a.id, label: a.name })) },
+          { name: "overdue", label: "Hạn xử lý", value: params.overdue ?? "", options: [{ value: "1", label: "Chỉ việc quá hạn" }] },
+        ]}
+        clearHref="/manage/tasks"
+      />
 
       <TaskBoard selfId={actor.readOnly||actor.planLapsed ? "" : actor.staffId} key={params.taskId ?? ""} initialDetail={initialDetail}
         tasks={tasks}

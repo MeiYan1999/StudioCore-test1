@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { ExternalLink, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -124,26 +125,11 @@ export default async function DocumentsPage({
           ) : null
         }
       />
-      <form method="get" className="mb-4 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-          <div>
-            <Label htmlFor="doc-filter-q">Tìm kiếm</Label>
-            <Input id="doc-filter-q" name="q" placeholder="Tên tài liệu, khách, SĐT, mã đơn" defaultValue={params.q ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="doc-filter-category">Danh mục</Label>
-            <Select id="doc-filter-category" name="category" defaultValue={params.category ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {DOCUMENT_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {DOCUMENT_CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tên tài liệu, khách, SĐT, mã đơn" }}
+        filters={[{ name: "category", label: "Danh mục", value: params.category ?? "", options: DOCUMENT_CATEGORIES.map((c) => ({ value: c, label: DOCUMENT_CATEGORY_LABELS[c] })) }]}
+        clearHref="/manage/documents"
+      />
       <DataTable
         columns={columns}
         rows={rows}

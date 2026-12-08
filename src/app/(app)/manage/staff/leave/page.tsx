@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { ArrowLeft, CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -98,18 +99,10 @@ export default async function LeavePage({
           </>
         }
       />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border bg-surface p-4">
-        <div>
-          <Label htmlFor="leave-status">Trạng thái</Label>
-          <Select id="leave-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-            <option value="">Tất cả</option>
-            <option value="pending">Chờ duyệt</option>
-            <option value="approved">Đã duyệt</option>
-            <option value="rejected">Từ chối</option>
-          </Select>
-        </div>
-        <Button type="submit" size="sm">Lọc</Button>
-      </form>
+      <ListToolbar
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: [{ value: "pending", label: "Chờ duyệt" }, { value: "approved", label: "Đã duyệt" }, { value: "rejected", label: "Từ chối" }] }]}
+        clearHref="/manage/staff/leave"
+      />
       <DataTable
         columns={columns}
         rows={rows}

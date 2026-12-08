@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -96,7 +97,7 @@ export default async function OrdersPage({
       defaultBranchId={defaultBranchId}
       studioBankConfig={studioBankConfig}
       trigger={
-        <Button variant="primary">
+        <Button variant="outline">
           <FileText className="h-4 w-4 mr-1.5" />
           Thêm hợp đồng mới
         </Button>
@@ -195,73 +196,36 @@ export default async function OrdersPage({
         title="Đơn hàng"
         description={`${result.total} đơn trong phạm vi xem. Tìm theo mã đơn, tên hoặc SĐT khách.`}
         actions={
-          <div className="flex items-center gap-2">
+          <>
             {createContractModal}
             {createSheet}
-          </div>
+          </>
         }
       />
 
-      <form
-        method="get"
-        className="mb-5 rounded-lg border border-border bg-surface p-4"
-        aria-label="Bộ lọc đơn hàng"
-      >
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div>
-            <Label htmlFor="order-filter-q">Tìm kiếm</Label>
-            <Input
-              id="order-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã đơn, tên, SĐT..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="order-filter-status">Trạng thái</Label>
-            <Select
-              id="order-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {ORDER_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {ORDER_STATUS_META[status].label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          {actor.branches.length > 1 ? (
-            <div>
-              <Label htmlFor="order-filter-branch">Chi nhánh</Label>
-              <Select
-                id="order-filter-branch"
-                name="branchId"
-                defaultValue={params.branchId ?? ""}
-                className="mt-1.5"
-              >
-                <option value="">Tất cả được xem</option>
-                {actor.branches.map((branch) => (
-                  <option key={branch.id} value={branch.id}>
-                    {branch.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          ) : null}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="submit" size="sm">
-            Lọc
-          </Button>
-          <Button asChild size="sm" variant="ghost">
-            <Link href="/manage/orders">Xóa bộ lọc</Link>
-          </Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã đơn, tên, SĐT..." }}
+        filters={[
+          {
+            name: "status",
+            label: "Trạng thái",
+            value: params.status ?? "",
+            options: ORDER_STATUSES.map((status) => ({ value: status, label: ORDER_STATUS_META[status].label })),
+          },
+          ...(actor.branches.length > 1
+            ? [
+                {
+                  name: "branchId",
+                  label: "Chi nhánh",
+                  value: params.branchId ?? "",
+                  options: actor.branches.map((branch) => ({ value: branch.id, label: branch.name })),
+                },
+              ]
+            : []),
+        ]}
+        count={`${result.total} đơn`}
+        clearHref="/manage/orders"
+      />
 
       <DataTable
         columns={columns}

@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Download, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -138,32 +139,11 @@ export default async function DebtsPage({
         ))}
       </div>
 
-      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.8fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="debt-q">Tìm kiếm</Label>
-            <Input
-              id="debt-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã đơn, tên, SĐT..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="debt-branch">Chi nhánh</Label>
-            <Select id="debt-branch" name="branchId" defaultValue={params.branchId ?? ""} className="mt-1.5">
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã đơn, tên, SĐT..." }}
+        filters={actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []}
+        clearHref="/manage/finance/debts"
+      />
 
       <DataTable
         columns={columns}
