@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getActorContext } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { getEnv } from "@/lib/env";
+import { queueGoogleCalendarSync } from "@/lib/services/google-calendar-sync-service";
 import {
   canManageGoogleCalendar,
   completeGoogleCalendarOAuth,
@@ -28,12 +29,16 @@ export async function GET(request: NextRequest) {
       try {
         await completeGoogleCalendarOAuth(getDb(), config, state, code);
         status = "connected";
+        queueGoogleCalendarSync(actor.tenantId);
       } catch {
         // Do not disclose OAuth credentials or upstream diagnostics in the redirect.
       }
     }
   }
-  const response = NextResponse.redirect(new URL(`/manage/calendar?googleCalendar=${status}`, origin));
+  const destination = state?.onboarding
+    ? `/manage/settings/mode?welcome=1&googleCalendar=${status === "connected" ? "connected" : "skipped"}`
+    : `/manage/calendar?googleCalendar=${status}`;
+  const response = NextResponse.redirect(new URL(destination, origin));
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
   if (state && config) {

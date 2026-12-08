@@ -11,6 +11,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { BookingSheet } from "@/components/scheduling/booking-sheet";
 import { GoogleCalendarSyncDialog } from "@/components/scheduling/google-calendar-sync-dialog";
+import { GoogleSyncStatus } from "@/components/scheduling/google-sync-status";
+import { getGoogleSyncStatus } from "@/lib/services/google-calendar-sync-service";
+import { retryGoogleCalendarSyncAction } from "@/lib/actions/google-calendar-actions";
 import { GoogleCalendarLiveRefresh } from "@/components/scheduling/google-calendar-live-refresh";
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
 import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
@@ -291,6 +294,15 @@ export default async function CalendarPage({
       />
 
       {google ? <GoogleCalendarLiveRefresh /> : null}
+      {googleConnection && googleVisible ? (
+        <div className="mb-3">
+          <GoogleSyncStatus
+            initial={getGoogleSyncStatus(getDb(), actor.tenantId)}
+            canManage={canManageGoogleCalendar(actor)}
+            retryAction={retryGoogleCalendarSyncAction.bind(null, buildQuery(currentFilters))}
+          />
+        </div>
+      ) : null}
       {googleVisible && (!google || google.status !== "ok") ? (
         <p role="status" className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-muted-foreground">
           {google?.status === "reconnect"

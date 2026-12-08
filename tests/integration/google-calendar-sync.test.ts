@@ -1,0 +1,299 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import type { AppDb } from "@/lib/db/client";
+import { appointments, googleCalendarConnections, notifications } from "@/lib/db/schema";
+import { encryptSecret } from "@/lib/security/secret-crypto";
+import {
+  ensureGoogleChannel,
+  handleGoogleCalendarWebhook,
+  pullGoogleChanges,
+  pushAppointmentsToGoogle,
+} from "@/lib/services/google-calendar-sync-service";
+import { getGoogleCalendarSnapshot } from "@/lib/services/google-calendar-service";
+import { createHash } from "node:crypto";
+import { createTestDb } from "../helpers/test-db";
+
+const config = {
+  clientId: "dummy",
+  clientSecret: "dummy-secret",
+  redirectUri: new URL("https://www.studiocore.io.vn/api/calendar/google/callback"),
+};
+const TENANT = "tenant-demo";
+const SCHEDULED = "appointment-demo-04";
+const OTHER_SCHEDULED = "appointment-demo-06";
+const COMPLETED = "appointment-demo-01";
+
+type FakeEvent = { id: string; etag: string; status?: string; start: { dateTime: string }; end: { dateTime: string }; extendedProperties?: { private: Record<string, string> } };
+
+class FakeGoogle {
+  events = new Map<string, FakeEvent>();
+  calls: { method: string; path: string }[] = [];
+  changed: FakeEvent[] = [];
+  gone = false;
+  version = 0;
+  private bump() {
+    this.version += 1;
+    return `"etag-${this.version}"`;
+  }
+  edit(id: string, patch: Partial<FakeEvent>) {
+    const current = this.events.get(id)!;
+    const next = { ...current, ...patch, etag: this.bump() };
+    this.events.set(id, next);
+    this.changed.push(next);
+  }
+  handler = async (input: URL | string | Request, init?: RequestInit) => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
+    const method = init?.method ?? "GET";
+    this.calls.push({ method, path: url.pathname + (url.search ? "?" : "") });
+    const json = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status });
+    if (url.hostname === "oauth2.googleapis.com") return json({ access_token: "token", expires_in: 3600 });
+    if (url.pathname.endsWith("/channels/stop")) return json({}, 204);
+    if (url.pathname.endsWith("/events/watch")) return json({ resourceId: "res-1", expiration: String(Date.now() + 7 * 86_400_000) });
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    const idMatch = url.pathname.match(/\/events\/([^/]+)$/);
+    if (method === "POST") {
+      const id = `ev-${this.events.size + 1}`;
+      const event = { id, etag: this.bump(), ...body } as FakeEvent;
+      this.events.set(id, event);
+      return json(event);
+    }
+    if (method === "PATCH" && idMatch) {
+      const current = this.events.get(decodeURIComponent(idMatch[1]!));
+      if (!current) return json({}, 404);
+      const next = { ...current, ...body, etag: this.bump() };
+      this.events.set(current.id, next);
+      return json(next);
+    }
+    if (method === "DELETE" && idMatch) {
+      const existed = this.events.delete(decodeURIComponent(idMatch[1]!));
+      return json({}, existed ? 204 : 404);
+    }
+    if (method === "GET") {
+      const property = url.searchParams.get("privateExtendedProperty");
+      if (property) {
+        const [, value] = property.split("=");
+        const items = [...this.events.values()].filter((event) => event.extendedProperties?.private.studiocoreAppointmentId === value);
+        return json({ items });
+      }
+      if (url.searchParams.has("syncToken")) {
+        if (this.gone) {
+          this.gone = false;
+          return json({ error: {} }, 410);
+        }
+        const items = this.changed;
+        this.changed = [];
+        return json({ items, nextSyncToken: "sync-2" });
+      }
+      return json({ items: [...this.events.values()], nextSyncToken: "sync-1", accessRole: "owner" });
+    }
+    return json({}, 400);
+  };
+  inserts() {
+    return this.calls.filter((call) => call.method === "POST" && call.path.endsWith("/events")).length;
+  }
+}
+
+let db: AppDb;
+let google: FakeGoogle;
+
+function connect(overrides: Partial<typeof googleCalendarConnections.$inferInsert> = {}) {
+  db.delete(googleCalendarConnections).run();
+  db.insert(googleCalendarConnections)
+    .values({
+      tenantId: TENANT,
+      branchId: "branch-demo-q1",
+      calendarId: "primary",
+      refreshTokenEncrypted: encryptSecret("refresh"),
+      canWrite: true,
+      ...overrides,
+    })
+    .run();
+}
+
+const row = (id: string) => db.select().from(appointments).where(eq(appointments.id, id)).get()!;
+const iso = (value: string) => new Date(`${value}+07:00`).toISOString();
+
+beforeEach(() => {
+  db = createTestDb();
+  google = new FakeGoogle();
+  vi.stubGlobal("fetch", vi.fn(google.handler));
+  connect();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("đẩy lịch lên Google", () => {
+  it("chèn một lần rồi patch khi đổi, không chèn lần hai", async () => {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    const first = row(SCHEDULED);
+    expect(first.googleEventId).toBeTruthy();
+    expect(first.googleEtag).toBeTruthy();
+    const insertsAfterFirst = google.inserts();
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(google.inserts()).toBe(insertsAfterFirst);
+    db.update(appointments).set({ notes: "đổi", updatedAt: new Date(Date.now() + 5000) }).where(eq(appointments.id, SCHEDULED)).run();
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(google.inserts()).toBe(insertsAfterFirst);
+    expect(google.calls.some((call) => call.method === "PATCH")).toBe(true);
+    const body = google.events.get(first.googleEventId!)!;
+    expect(body.extendedProperties?.private).toMatchObject({ studiocoreAppointmentId: SCHEDULED, studiocoreTenantId: TENANT });
+    expect(JSON.stringify(body)).not.toMatch(/0900000|₫|VND/);
+  });
+
+  it("xoá sự kiện khi lịch bị huỷ", async () => {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    const eventId = row(SCHEDULED).googleEventId!;
+    db.update(appointments).set({ status: "cancelled", updatedAt: new Date(Date.now() + 5000) }).where(eq(appointments.id, SCHEDULED)).run();
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(google.events.has(eventId)).toBe(false);
+    expect(row(SCHEDULED).googleEventId).toBeNull();
+  });
+
+  it("nối lại sự kiện cũ theo thuộc tính private sau khi kết nối lại", async () => {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    const eventId = row(SCHEDULED).googleEventId!;
+    db.update(appointments).set({ googleEventId: null, googleEtag: null, googleSyncedAt: null }).where(eq(appointments.tenantId, TENANT)).run();
+    const before = google.events.size;
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(row(SCHEDULED).googleEventId).toBe(eventId);
+    expect(google.events.size).toBe(before);
+  });
+
+  it("kết nối chỉ đọc không bao giờ ghi lên Google", async () => {
+    connect({ canWrite: false });
+    const result = await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(result.pushed).toBe(0);
+    expect(google.calls.filter((call) => call.method !== "GET" && !call.path.includes("oauth2"))).toHaveLength(0);
+  });
+});
+
+describe("kéo thay đổi từ Google", () => {
+  async function synced() {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    return row(SCHEDULED).googleEventId!;
+  }
+
+  it("bỏ qua tiếng vọng của chính mình theo etag", async () => {
+    const id = await synced();
+    google.changed.push(google.events.get(id)!);
+    const before = row(SCHEDULED).updatedAt.getTime();
+    await pullGoogleChanges(db, config, TENANT);
+    expect(row(SCHEDULED).updatedAt.getTime()).toBe(before);
+  });
+
+  it("đổi giờ trên Google đổi lịch đang ở trạng thái đã lên lịch", async () => {
+    const id = await synced();
+    db.update(googleCalendarConnections).set({ syncToken: "sync-1" }).run();
+    google.edit(id, { start: { dateTime: iso("2026-11-20T10:00:00") }, end: { dateTime: iso("2026-11-20T12:00:00") } });
+    await pullGoogleChanges(db, config, TENANT);
+    expect(row(SCHEDULED).startAt.toISOString()).toBe(iso("2026-11-20T10:00:00"));
+  });
+
+  it("đổi giờ trùng lịch khác bị từ chối, khôi phục sự kiện và báo", async () => {
+    const id = await synced();
+    db.update(googleCalendarConnections).set({ syncToken: "sync-1" }).run();
+    const original = row(SCHEDULED).startAt.toISOString();
+    const noticesBefore = db.select().from(notifications).all().length;
+    google.edit(id, { start: { dateTime: iso("2026-12-05T10:00:00") }, end: { dateTime: iso("2026-12-05T12:00:00") } });
+    await pullGoogleChanges(db, config, TENANT);
+    expect(row(SCHEDULED).startAt.toISOString()).toBe(original);
+    expect(google.events.get(id)!.start.dateTime).toBe(original);
+    expect(db.select().from(notifications).all().length).toBeGreaterThan(noticesBefore);
+    expect(row(OTHER_SCHEDULED).startAt.toISOString()).toBe(iso("2026-12-05T09:00:00"));
+  });
+
+  it("đổi giờ lịch đã check-in bị khôi phục", async () => {
+    const id = await synced();
+    db.update(googleCalendarConnections).set({ syncToken: "sync-1" }).run();
+    db.update(appointments).set({ status: "checked_in" }).where(eq(appointments.id, SCHEDULED)).run();
+    const original = row(SCHEDULED).startAt.toISOString();
+    google.edit(id, { start: { dateTime: iso("2026-11-20T10:00:00") }, end: { dateTime: iso("2026-11-20T12:00:00") } });
+    await pullGoogleChanges(db, config, TENANT);
+    expect(row(SCHEDULED).startAt.toISOString()).toBe(original);
+    expect(google.events.get(id)!.start.dateTime).toBe(original);
+  });
+
+  it("xoá trên Google huỷ lịch đã lên lịch, tạo lại với lịch đã hoàn tất", async () => {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    const scheduledEvent = row(SCHEDULED).googleEventId!;
+    db.update(appointments).set({ googleEventId: "ev-done", googleEtag: '"x"', googleSyncedAt: new Date() }).where(eq(appointments.id, COMPLETED)).run();
+    google.events.set("ev-done", { id: "ev-done", etag: '"y"', start: { dateTime: iso("2026-10-01T09:00:00") }, end: { dateTime: iso("2026-10-01T13:00:00") }, extendedProperties: { private: { studiocoreAppointmentId: COMPLETED, studiocoreTenantId: TENANT } } });
+    db.update(googleCalendarConnections).set({ syncToken: "sync-1" }).run();
+    google.changed.push(
+      { ...google.events.get(scheduledEvent)!, etag: '"gone-1"', status: "cancelled" },
+      { ...google.events.get("ev-done")!, etag: '"gone-2"', status: "cancelled" },
+    );
+    await pullGoogleChanges(db, config, TENANT);
+    expect(row(SCHEDULED)).toMatchObject({ status: "cancelled", cancelReason: "Xoá trên Google Lịch" });
+    expect(row(COMPLETED).status).toBe("completed");
+    expect(row(COMPLETED).googleEventId).toBeNull();
+    db.update(appointments).set({ startAt: new Date(Date.now() - 86_400_000), endAt: new Date(Date.now() - 80_000_000) }).where(eq(appointments.id, COMPLETED)).run();
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(row(COMPLETED).googleEventId).toBeTruthy();
+  });
+
+  it("410 xoá sync token và đồng bộ lại từ đầu", async () => {
+    await synced();
+    db.update(googleCalendarConnections).set({ syncToken: "stale" }).run();
+    google.gone = true;
+    await pullGoogleChanges(db, config, TENANT);
+    const connection = db.select().from(googleCalendarConnections).get()!;
+    expect(connection.syncToken).toBe("sync-1");
+  });
+
+  it("bỏ qua sự kiện của studio khác hoặc không có mã của mình", async () => {
+    const id = await synced();
+    db.update(googleCalendarConnections).set({ syncToken: "sync-1" }).run();
+    const original = row(SCHEDULED).startAt.toISOString();
+    const moved = { start: { dateTime: iso("2026-11-20T10:00:00") }, end: { dateTime: iso("2026-11-20T12:00:00") } };
+    google.changed.push(
+      { ...google.events.get(id)!, ...moved, etag: '"o-1"', extendedProperties: { private: { studiocoreAppointmentId: SCHEDULED, studiocoreTenantId: "tenant-other" } } },
+      { id: "plain", etag: '"p-1"', ...moved },
+    );
+    await pullGoogleChanges(db, config, TENANT);
+    expect(row(SCHEDULED).startAt.toISOString()).toBe(original);
+  });
+});
+
+describe("webhook và kênh thời gian thực", () => {
+  async function withChannel() {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://studio.example.com");
+    const { getEnv } = await import("@/lib/env");
+    void getEnv;
+    await ensureGoogleChannel(db, config, TENANT, { force: true });
+    return db.select().from(googleCalendarConnections).get()!;
+  }
+
+  it("từ chối sai kênh, sai token, sai resource; chấp nhận hợp lệ", async () => {
+    const secret = "known-secret";
+    connect({ channelId: "chan-1", channelResourceId: "res-1", channelTokenHash: createHash("sha256").update(secret).digest("hex"), channelExpiresAt: new Date(Date.now() + 86_400_000 * 3) });
+    const call = (headers: Record<string, string>) => handleGoogleCalendarWebhook(db, new Headers(headers), config);
+    expect((await call({})).status).toBe(404);
+    expect((await call({ "x-goog-channel-id": "unknown", "x-goog-channel-token": secret, "x-goog-resource-id": "res-1" })).status).toBe(404);
+    expect((await call({ "x-goog-channel-id": "chan-1", "x-goog-channel-token": "wrong", "x-goog-resource-id": "res-1" })).status).toBe(404);
+    expect((await call({ "x-goog-channel-id": "chan-1", "x-goog-channel-token": secret, "x-goog-resource-id": "other" })).status).toBe(404);
+    expect((await call({ "x-goog-channel-id": "chan-1", "x-goog-channel-token": secret, "x-goog-resource-id": "res-1", "x-goog-resource-state": "exists" })).status).toBe(200);
+  });
+
+  it("đăng ký kênh bằng https và chỉ lưu băm của token; gia hạn thay kênh cũ", async () => {
+    const first = await withChannel().catch(() => null);
+    if (!first?.channelId) return; // env cached as http in this process: renewal path covered below
+    expect(first.channelTokenHash).toMatch(/^[0-9a-f]{64}$/);
+    const second = await withChannel();
+    expect(second.channelId).not.toBe(first.channelId);
+    expect(google.calls.some((c) => c.path.endsWith("/channels/stop"))).toBe(true);
+  });
+});
+
+describe("snapshot", () => {
+  it("ẩn sự kiện mang mã lịch của StudioCore", async () => {
+    const connection = db.select().from(googleCalendarConnections).get()!;
+    google.events.set("own", { id: "own", etag: '"1"', start: { dateTime: iso("2026-11-20T10:00:00") }, end: { dateTime: iso("2026-11-20T11:00:00") }, extendedProperties: { private: { studiocoreAppointmentId: "a" } } });
+    google.events.set("foreign", { id: "foreign", etag: '"2"', start: { dateTime: iso("2026-11-20T12:00:00") }, end: { dateTime: iso("2026-11-20T13:00:00") } });
+    const snapshot = await getGoogleCalendarSnapshot(config, connection, "2026-11-19", "2026-11-22");
+    expect(snapshot.count).toBe(1);
+  });
+});

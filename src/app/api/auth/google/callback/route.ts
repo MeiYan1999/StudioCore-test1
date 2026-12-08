@@ -1,3 +1,4 @@
+import { getGoogleCalendarConfig } from "@/lib/services/google-calendar-service";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import {
@@ -175,7 +176,7 @@ export async function GET(request: Request): Promise<Response> {
     metadata: { email: profile.email, role: row.staff.role, ip },
   });
 
-  const destination = registered ? "/manage/settings/mode?welcome=1"
+  const destination = registered ? (getGoogleCalendarConfig() ? "/api/calendar/google/connect?onboarding=1" : "/manage/settings/mode?welcome=1")
     : row.staff.role === "platform_admin" ? "/platform" : "/manage/dashboard";
   const redirectResponse = NextResponse.redirect(resolvePublicUrl(destination, request));
 
