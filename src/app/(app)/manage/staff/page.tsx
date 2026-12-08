@@ -144,6 +144,7 @@ export default async function StaffPage() {
         }
       />
       <DataTable
+        mobile={{ title: "staff", value: "salary", status: "status", meta: (row) => `${ROLE_LABELS[row.role as Role] ?? row.role} · ${row.branches.join(", ") || "—"}` }}
         columns={columns}
         rows={rows}
         getRowKey={(row) => row.id}

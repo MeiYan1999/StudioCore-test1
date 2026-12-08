@@ -171,6 +171,7 @@ export default async function InvoicesPage({
       />
 
       <DataTable
+        mobile={{ title: "no", value: "total", status: "status", meta: (row) => `${row.customerName} · ${row.orderCode}` }}
         columns={columns}
         rows={invoices}
         getRowKey={(row) => row.id}

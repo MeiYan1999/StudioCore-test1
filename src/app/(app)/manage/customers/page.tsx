@@ -239,6 +239,7 @@ export default async function CustomersPage({
       />
 
       <DataTable
+        mobile={{ title: "name", status: "segment", meta: (row) => `${row.phone ?? ""} · ${row.ownerName ?? "Chưa phân công"}` }}
         columns={columns}
         rows={result.items}
         getRowKey={(row) => row.id}

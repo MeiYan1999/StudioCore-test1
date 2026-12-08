@@ -22,18 +22,41 @@ export function DataTable<T>({
   getRowKey,
   empty,
   caption,
+  mobile,
 }: {
   columns: DataTableColumn<T>[];
   rows: T[];
   getRowKey: (row: T) => string;
   empty?: ReactNode;
   caption?: string;
+  /** Designed two-line row below md: line 1 = title + value, line 2 = meta text + status pill. */
+  mobile?: { title: string; value?: string; status?: string; meta: (row: T) => ReactNode };
 }) {
   if (rows.length === 0 && empty) {
     return <>{empty}</>;
   }
 
+  const cell = (row: T, key: string | undefined) => columns.find((column) => column.key === key)?.cell(row);
+
   return (
+    <>
+      {mobile ? (
+        <ul className="divide-y divide-[var(--rule)] rounded-lg border border-border bg-surface md:hidden" aria-label={caption}>
+          {rows.map((row) => (
+            <li key={getRowKey(row)} className="px-4 py-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="min-w-0 text-sm font-medium">{cell(row, mobile.title)}</div>
+                <div className="shrink-0 text-sm tabular-nums">{cell(row, mobile.value)}</div>
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
+                <span className="min-w-0 truncate">{mobile.meta(row)}</span>
+                <span className="shrink-0">{cell(row, mobile.status)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    <div className={mobile ? "max-md:hidden" : undefined}>
     <Table className="max-md:block">
       {caption ? <caption className="sr-only">{caption}</caption> : null}
       <TableHeader className="max-md:hidden">
@@ -66,5 +89,7 @@ export function DataTable<T>({
         ))}
       </TableBody>
     </Table>
+    </div>
+    </>
   );
 }

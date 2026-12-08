@@ -137,6 +137,7 @@ export default async function DebtsPage({
       />
 
       <DataTable
+        mobile={{ title: "order", value: "remaining", meta: (row) => `${row.customerName} · ${row.ageDays} ngày` }}
         columns={columns}
         rows={data.rows}
         getRowKey={(row) => row.orderId}

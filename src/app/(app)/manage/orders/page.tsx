@@ -215,6 +215,7 @@ export default async function OrdersPage({
       />
 
       <DataTable
+        mobile={{ title: "code", value: "total", status: "status", meta: (row) => `${row.customerName} · ${row.remaining > 0 ? `Còn ${formatVnd(row.remaining)}` : "Đã thu đủ"}` }}
         columns={columns}
         rows={result.items}
         getRowKey={(row) => row.id}

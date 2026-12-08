@@ -172,6 +172,7 @@ export default async function EquipmentRentalsPage({
       />
 
       <DataTable
+        mobile={{ title: "code", value: "money", status: "status", meta: (row) => `${row.customerName}` }}
         columns={columns}
         rows={rentals}
         getRowKey={(row) => row.id}

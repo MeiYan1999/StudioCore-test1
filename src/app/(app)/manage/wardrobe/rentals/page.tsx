@@ -131,6 +131,7 @@ export default async function RentalsPage({
       />
 
       <DataTable
+        mobile={{ title: "item", status: "status", meta: (row) => `${row.customerName} · hạn trả ${row.dueAt ? new Date(row.dueAt).toLocaleDateString("vi-VN") : "—"}` }}
         columns={columns}
         rows={rentals}
         getRowKey={(row) => row.id}
