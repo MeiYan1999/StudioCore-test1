@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { RowMenu } from "@/components/shared/row-menu";
 import { useRouter } from "next/navigation";
 import { Check, Clock, LogIn, LogOut, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -399,8 +400,15 @@ export function LeaveStatusButtons({ leaveId }: { leaveId: string }) {
     },
     initialActionState,
   );
+  const [, startTransition] = useTransition();
+  const reject = () => {
+    const formData = new FormData();
+    formData.set("leaveId", leaveId);
+    formData.set("status", "rejected");
+    startTransition(() => formAction(formData));
+  };
   return (
-    <div className="flex justify-end gap-1">
+    <div className="flex items-center justify-end gap-1">
       <form action={formAction}>
         <input type="hidden" name="leaveId" value={leaveId} />
         <input type="hidden" name="status" value="approved" />
@@ -409,14 +417,7 @@ export function LeaveStatusButtons({ leaveId }: { leaveId: string }) {
           Duyệt
         </SubmitButton>
       </form>
-      <form action={formAction}>
-        <input type="hidden" name="leaveId" value={leaveId} />
-        <input type="hidden" name="status" value="rejected" />
-        <SubmitButton variant="ghost" size="sm" pendingLabel="...">
-          <X className="h-3.5 w-3.5" aria-hidden />
-          Từ chối
-        </SubmitButton>
-      </form>
+      <RowMenu items={[{ label: "Từ chối", destructive: true, onSelect: reject }]} />
     </div>
   );
 }

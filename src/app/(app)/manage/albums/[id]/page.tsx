@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -109,32 +111,31 @@ export default async function AlbumDetailPage({
         title={album.title}
         description={`${album.customerName ?? "Chưa gắn khách"} · ${album.branchName} · ${album.orderCode ?? "Không gắn đơn"} · Tạo bởi ${album.createdByName}`}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/photos">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Album
-              </Link>
-            </Button>
-            {canManage ? (
-              <AlbumSettingsSheet album={album} customers={customers} orders={orders} />
-            ) : null}
-            {canSync ? (
+          <PageActions
+            more={
+              <DropdownMenuItem asChild>
+                <Link href="/manage/photos">Album</Link>
+              </DropdownMenuItem>
+            }
+            secondary={
               <>
-                <AlbumUploadSheet
-                  albumId={album.id}
-                  maxUploadMb={storage.maxUploadMb}
-                />
-                {album.sources.some(
-                  (source) =>
-                    source.provider === "local_demo" ||
-                    source.provider === "google",
+                {canManage ? (
+                  <AlbumSettingsSheet album={album} customers={customers} orders={orders} />
+                ) : null}
+                {canSync &&
+                album.sources.some(
+                  (source) => source.provider === "local_demo" || source.provider === "google",
                 ) ? (
                   <AlbumRescanButton albumId={album.id} />
                 ) : null}
               </>
-            ) : null}
-          </>
+            }
+            primary={
+              canSync ? (
+                <AlbumUploadSheet albumId={album.id} maxUploadMb={storage.maxUploadMb} />
+              ) : null
+            }
+          />
         }
       />
 

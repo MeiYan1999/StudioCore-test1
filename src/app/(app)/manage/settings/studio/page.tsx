@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { ArrowLeft, Building2, CalendarClock, Percent, Settings2, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,38 +28,28 @@ export default async function StudioSettingsPage() {
         title="Cài đặt studio"
         description="Thông tin studio, ngân hàng/VietQR, giờ làm và mẫu thông báo. Các mục khác liên kết bên dưới."
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/settings">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Cài đặt
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/settings/branches">
-                <Building2 className="h-4 w-4" aria-hidden />
-                Chi nhánh
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/settings/users">
-                <Users className="h-4 w-4" aria-hidden />
-                Người dùng
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/settings/roles">
-                <ShieldCheck className="h-4 w-4" aria-hidden />
-                Quyền
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/settings/ai">
-                <Sparkles className="h-4 w-4" aria-hidden />
-                AI Hub
-              </Link>
-            </Button>
-          </>
+          <PageActions
+            moreLabel="Liên kết cài đặt"
+            more={
+              <>
+                <DropdownMenuItem asChild>
+                  <Link href="/manage/settings">Cài đặt</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/manage/settings/branches">Chi nhánh</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/manage/settings/users">Người dùng</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/manage/settings/roles">Quyền</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/manage/settings/ai">AI Hub</Link>
+                </DropdownMenuItem>
+              </>
+            }
+          />
         }
       />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">

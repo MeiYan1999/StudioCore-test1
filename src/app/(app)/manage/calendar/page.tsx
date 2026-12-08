@@ -292,7 +292,7 @@ export default async function CalendarPage({
                 {...contractModalProps}
                 defaultDate={data.dateKey}
                 trigger={
-                  <Button variant="primary">
+                  <Button variant="outline">
                     <FileText className="h-4 w-4 mr-1.5" aria-hidden="true" />
                     Thêm hợp đồng
                   </Button>

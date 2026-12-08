@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
@@ -91,26 +93,26 @@ export default async function ReportsPage({
         title="Báo cáo"
         description={`Doanh thu thực thu/đã hoàn so với dự kiến, công nợ, chi phí, lợi nhuận, phòng và hiệu suất photographer (${revenue.from} → ${revenue.to}).`}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/exports/reports?${exportQuery("revenue")}`}>
-                <Download className="h-4 w-4" aria-hidden />
-                CSV doanh thu
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href={`/manage/reports/tax/print?${exportQuery("tax")}`}>
-                <Printer className="h-4 w-4" aria-hidden />
-                Sổ hộ kinh doanh
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <Wallet className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
-          </>
+          <PageActions
+            secondary={
+              <Button asChild variant="outline">
+                <Link href="/manage/finance">
+                  <Wallet className="h-4 w-4" aria-hidden />
+                  Sổ quỹ
+                </Link>
+              </Button>
+            }
+            more={
+              <>
+                <DropdownMenuItem asChild>
+                  <a href={`/api/exports/reports?${exportQuery("revenue")}`}>CSV doanh thu</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`/manage/reports/tax/print?${exportQuery("tax")}`}>Sổ hộ kinh doanh</a>
+                </DropdownMenuItem>
+              </>
+            }
+          />
         }
       />
 

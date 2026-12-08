@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -194,33 +196,29 @@ export default async function CustomerDetailPage({
         title={customer.name}
         description={`Khách hàng từ ${formatDate(customer.createdAt)} · ${customer.branchName}`}
         actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href={`/manage/orders?q=${encodeURIComponent(customer.phone)}`}>
-                <ReceiptText className="h-4 w-4" aria-hidden="true" />
-                Xem đơn hàng
-              </Link>
-            </Button>
-            {hasPermission(actor.permissions, "orders.manage") && (
-              <OrderCreateSheet branches={actor.branches} defaultBranchId={customer.branchId}
-                customers={[{ id: customer.id, name: customer.name, phone: customer.phone, branchId: customer.branchId }]}
-                initialCustomerId={customer.id} catalog={listCatalogOptions(getDb(), actor)}
-                assignees={orderAssigneeOptions(getDb(), actor)} />
-            )}
-            {["lichchup.sua","lichchup.xem","orders.view"].every(p=>actor.permissions.some(v=>v===p)) && customer.orders.some(o=>o.status!=="cancelled" && o.status!=="completed") && <BookingSheet
+          <PageActions
+            more={
+              <>
+                <DropdownMenuItem asChild>
+                  <Link href={`/manage/orders?q=${encodeURIComponent(customer.phone)}`}>Xem đơn hàng</Link>
+                </DropdownMenuItem>
+                {hasPermission(actor.permissions, "tasks.manage") ? (
+                  <DropdownMenuItem asChild>
+                    <Link href={`/manage/tasks?customerId=${customer.id}`}>Tạo task chăm sóc</Link>
+                  </DropdownMenuItem>
+                ) : null}
+              </>
+            }
+            secondary={
+              <>
+                {["lichchup.sua","lichchup.xem","orders.view"].every(p=>actor.permissions.some(v=>v===p)) && customer.orders.some(o=>o.status!=="cancelled" && o.status!=="completed") && <BookingSheet
                       canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
               branches={actor.branches.filter(b=>customer.orders.some(o=>o.branchId===b.id))} defaultBranchId={customer.orders.find(o=>o.status!=="cancelled" && o.status!=="completed")?.branchId??customer.branchId}
               defaultDate={new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date())}
               rooms={listRooms(getDb(),actor)} assignees={orderAssigneeOptions(getDb(),actor)}
               orders={customer.orders.filter(o=>isOrderStatus(o.status) && o.status!=="cancelled" && o.status!=="completed").map(o=>({id:o.id,code:o.code,customerName:customer.name,branchId:o.branchId,status:isOrderStatus(o.status)?o.status:"new"}))}/>}
-            {hasPermission(actor.permissions, "tasks.manage") ? (
-              <Button asChild variant="outline">
-                <Link href={`/manage/tasks?customerId=${customer.id}`}>
-                  Tạo task chăm sóc
-                </Link>
-              </Button>
-            ) : null}
-            {canManage ? (
+            
+                {canManage ? (
               <CustomerFormSheet
                 mode="edit"
                 customer={customer}
@@ -229,7 +227,21 @@ export default async function CustomerDetailPage({
                 defaultBranchId={customer.branchId}
               />
             ) : null}
-          </>
+          
+              </>
+            }
+            primary={
+              <>
+                {hasPermission(actor.permissions, "orders.manage") && (
+              <OrderCreateSheet branches={actor.branches} defaultBranchId={customer.branchId}
+                customers={[{ id: customer.id, name: customer.name, phone: customer.phone, branchId: customer.branchId }]}
+                initialCustomerId={customer.id} catalog={listCatalogOptions(getDb(), actor)}
+                assignees={orderAssigneeOptions(getDb(), actor)} />
+            )}
+            
+              </>
+            }
+          />
         }
       />
 

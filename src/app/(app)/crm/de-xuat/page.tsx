@@ -1,6 +1,6 @@
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
-import { CrmActionForm, CrmCopyLink } from "@/components/crm/form-controls";
+import { CrmActionForm, ProposalRowMenu } from "@/components/crm/form-controls";
 import { ProposalForm } from "@/components/crm/proposal-form";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -182,26 +182,18 @@ export default async function ProposalsPage({
               </div>
 
               <div className="space-y-2 border-t border-border pt-3">
-                <div className="flex flex-wrap items-start gap-2">
+                <div className="flex flex-wrap items-center gap-1">
                   {href && (
-                    <>
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={href} target="_blank" rel="noreferrer" prefetch={false}>
-                          Mở báo giá
-                        </Link>
-                      </Button>
-                      <CrmCopyLink href={href} />
-                      <CrmCopyLink
-                        href={href}
-                        greeting="Studio gửi bạn báo giá. Bạn có thể chọn gói và xác nhận tại đây:"
-                      />
-                    </>
-                  )}
-                  {proposal.orderId && hasPermission(actor.permissions, "orders.view") && (
                     <Button asChild variant="outline" size="sm">
-                      <Link href={`/manage/orders/${proposal.orderId}`}>Xem đơn hàng</Link>
+                      <Link href={href} target="_blank" rel="noreferrer" prefetch={false}>
+                        Mở báo giá
+                      </Link>
                     </Button>
                   )}
+                  <ProposalRowMenu
+                    href={href ?? null}
+                    orderHref={proposal.orderId && hasPermission(actor.permissions, "orders.view") ? `/manage/orders/${proposal.orderId}` : null}
+                  />
                 </div>
                 {href && canManage && (
                   <details className="text-sm">

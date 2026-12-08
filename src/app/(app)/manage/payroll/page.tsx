@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { PayrollRowActions } from "@/components/finance/payroll-row-actions";
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
@@ -225,13 +227,15 @@ export default async function PayrollPage({
         title="Bảng lương"
         description="Lương cơ bản + hoa hồng snapshot + thưởng/khấu trừ; duyệt và chi trả sẽ khóa kỳ."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/commissions">Hoa hồng</Link>
-            </Button>
-            <PayrollCsvExportButton period={period} rows={exportRows} />
-            {canManage ? <GeneratePayrollButton period={period} /> : null}
-          </div>
+          <PageActions
+            secondary={<PayrollCsvExportButton period={period} rows={exportRows} />}
+            primary={canManage ? <GeneratePayrollButton period={period} /> : null}
+            more={
+              <DropdownMenuItem asChild>
+                <Link href="/manage/finance/commissions">Hoa hồng</Link>
+              </DropdownMenuItem>
+            }
+          />
         }
       />
 

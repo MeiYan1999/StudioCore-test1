@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { TabPanels } from "@/components/shared/tab-panels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -112,26 +114,25 @@ export default async function AppointmentDetailPage({
                 <TriangleAlert className="h-5 w-5" aria-hidden="true" />
               </span>
             ) : null}
-            <Button asChild variant="outline">
-              <Link href={`/crm/hau-ky?booking=${encodeURIComponent(id)}`}>Hậu kỳ &amp; cổng khách</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/manage/calendar">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Về lịch
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <a
-                href={googleCalendarEventUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />
-                Thêm vào Google Calendar
-              </a>
-            </Button>
-            {canManage && appointment.status === "scheduled" ? (
+            <PageActions
+              more={
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link href={`/crm/hau-ky?booking=${encodeURIComponent(id)}`}>Hậu kỳ &amp; cổng khách</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/manage/calendar">Về lịch</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={googleCalendarEventUrl} target="_blank" rel="noopener noreferrer">
+                      Thêm vào Google Calendar
+                    </a>
+                  </DropdownMenuItem>
+                </>
+              }
+              primary={
+                <>
+                  {canManage && appointment.status === "scheduled" ? (
               <BookingSheet
                 canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                 appointment={appointment}
@@ -143,6 +144,9 @@ export default async function AppointmentDetailPage({
                 defaultDate={dateKey}
               />
             ) : null}
+                </>
+              }
+            />
           </>
         }
       />
