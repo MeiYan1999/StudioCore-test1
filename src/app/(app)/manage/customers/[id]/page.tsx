@@ -264,12 +264,12 @@ export default async function CustomerDetailPage({
 
       <section aria-label="Chỉ số khách hàng" className={KPI_STRIP_CLASS}>
         <Metric
-          label="Giá trị đơn lũy kế"
-          value={<Money value={customer.metrics.ltv} />}
-          hint={`${customer.metrics.orderCount} đơn không tính hủy`}
+          label="Số đơn"
+          value={customer.metrics.orderCount}
+          hint={`Đơn gần nhất: ${formatDate(customer.metrics.lastOrderAt)}`}
         />
         <Metric
-          label="Đã thu"
+          label="Tổng đã thu"
           value={<Money value={customer.metrics.totalPaid} />}
           hint="Tổng thanh toán ghi nhận"
         />
@@ -279,9 +279,9 @@ export default async function CustomerDetailPage({
           hint="Tổng còn lại của đơn chưa hủy"
         />
         <Metric
-          label="Giá trị trung bình"
-          value={<Money value={customer.metrics.averageOrderValue} />}
-          hint={`Đơn gần nhất: ${formatDate(customer.metrics.lastOrderAt)}`}
+          label="Liên hệ gần nhất"
+          value={<span className="text-[20px]"><DateTimeText value={customer.lastContactAt} /></span>}
+          hint="Lần ghi nhận tương tác cuối"
         />
       </section>
 

@@ -301,6 +301,13 @@ export default async function FinancePage({
             Giao dịch ({ledger.total})
           </h2>
           <DataTable
+            mobile={{
+              title: "description",
+              value: "amount",
+              status: "type",
+              meta: (row) =>
+                `${TRANSACTION_CATEGORY_LABELS[row.category] ?? row.category} · ${new Date(row.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`,
+            }}
             columns={transactionColumns}
             rows={ledger.items}
             getRowKey={(row) => row.id}
@@ -333,6 +340,11 @@ export default async function FinancePage({
             Khoản chi ({expenses.length})
           </h2>
           <DataTable
+            mobile={{
+              title: "description",
+              value: "amount",
+              meta: (row) => `${EXPENSE_CATEGORY_LABELS[row.category] ?? row.category}${row.vendor ? ` · ${row.vendor}` : ""}`,
+            }}
             columns={expenseColumns}
             rows={expenses}
             getRowKey={(row) => row.id}
