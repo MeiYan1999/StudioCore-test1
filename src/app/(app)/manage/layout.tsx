@@ -98,7 +98,11 @@ export default async function ManageLayout({
           { href: "/manage/documents", label: "Tài liệu", icon: "documents" as const },
         ]
       : []),
-    ...(can("staff.view") ? [{ href: "/manage/staff", label: "Nhân sự", icon: "staff" as const }] : []),
+    ...(can("staff.view")
+      ? [{ href: "/manage/staff", label: "Nhân sự", icon: "staff" as const, alsoActive: ["/manage/finance/commissions", "/manage/check-in"] }]
+      : hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"])
+        ? [{ href: "/manage/finance/commissions", label: "Hoa hồng", icon: "commissions" as const }]
+        : []),
   ]);
 
   const financeItems: NavItem[] = [];
@@ -108,9 +112,6 @@ export default async function ManageLayout({
       { href: "/manage/finance/invoices", label: "Hoá đơn", icon: "invoices" },
       { href: "/manage/finance/debts", label: "Công nợ", icon: "debts" },
     );
-  }
-  if (hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"])) {
-    financeItems.push({ href: "/manage/finance/commissions", label: "Hoa hồng", icon: "commissions" });
   }
   if (can("luong.xem")) financeItems.push({ href: "/manage/payroll", label: "Bảng lương", icon: "payroll" });
   if (can("reports.view") && can("taichinh.xem")) {

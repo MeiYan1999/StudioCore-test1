@@ -60,11 +60,16 @@ export function buildSections(actor: Actor, _businessMode?: string | null): Sect
       { label: "Bảo trì", href: "/manage/equipment/maintenance", show: can("thietbi.xem") },
       { label: "Đơn thuê", href: "/manage/equipment/rentals", show: can("thietbi.xem") },
     ]),
-    finish("staff", ["/manage/staff", "/manage/check-in"], [
+    finish("staff", ["/manage/staff", "/manage/check-in", "/manage/finance/commissions"], [
       { label: "Nhân sự", href: "/manage/staff", exact: ["/manage/staff"], show: can("staff.view") },
       { label: "Chấm công", href: "/manage/staff/attendance", show: can("staff.view") },
       { label: "Nghỉ phép", href: "/manage/staff/leave", show: can("staff.view") },
       { label: "Check-in", href: "/manage/check-in", show: can("staff.view") },
+      {
+        label: "Hoa hồng",
+        href: "/manage/finance/commissions",
+        show: canAny(["finance.view", "thuong.xem", "luong.caidat"]),
+      },
     ]),
     finish(
       "finance",
@@ -73,11 +78,6 @@ export function buildSections(actor: Actor, _businessMode?: string | null): Sect
         { label: "Sổ quỹ", href: "/crm/so-quy", exact: ["/crm/so-quy", "/manage/finance"], show: can("soquy.xem") },
         { label: "Hoá đơn", href: "/manage/finance/invoices", show: can("taichinh.xem") },
         { label: "Công nợ", href: "/manage/finance/debts", show: can("taichinh.xem") },
-        {
-          label: "Hoa hồng",
-          href: "/manage/finance/commissions",
-          show: canAny(["finance.view", "thuong.xem", "luong.caidat"]),
-        },
         { label: "Bảng lương", href: "/manage/payroll", show: can("luong.xem") },
       ],
     ),

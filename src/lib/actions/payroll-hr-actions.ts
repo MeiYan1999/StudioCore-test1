@@ -20,6 +20,7 @@ import {
   generatePayrolls,
   markCommissionPaid,
   saveCommissionRule,
+  saveStaffCommissionSetting,
   setPayrollStatus,
   updatePayroll,
 } from "@/lib/services/commission-payroll-service";
@@ -143,6 +144,26 @@ export async function updateStaffSalaryAction(
   }
   revalidatePath("/manage/staff");
   return { status: "success", message: "Đã cập nhật lương cơ bản." };
+}
+
+export async function saveStaffCommissionAction(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actor = await getActorContext();
+  if (!actor) return { status: "error", message: "Phiên đăng nhập đã hết hạn." };
+  try {
+    saveStaffCommissionSetting(getDb(), actor, getFormString(formData, "staffId"), {
+      mode: getFormString(formData, "mode"),
+      value: Number(getFormString(formData, "value")),
+      effectiveFrom: getFormString(formData, "effectiveFrom"),
+    });
+  } catch (error) {
+    return { status: "error", message: errorMessage(error) };
+  }
+  revalidatePath("/manage/staff");
+  revalidatePath("/manage/finance/commissions");
+  return { status: "success", message: "Đã lưu mức hoa hồng." };
 }
 
 export async function saveCommissionRuleAction(

@@ -72,4 +72,14 @@ describe("buildSections", () => {
       expect(JSON.stringify(buildSections({ permissions }, mode))).toBe(base);
     }
   });
+
+  it("puts Hoa hồng in the Nhân sự section, not in Tài chính", () => {
+    const permissions = [...DEFAULT_ROLE_PERMISSIONS.owner];
+    const sections = buildSections({ permissions }, "studio");
+    const staff = sections.find((section) => section.id === "staff");
+    const finance = sections.find((section) => section.id === "finance");
+    expect(staff?.tabs.map((tab) => tab.label)).toEqual(["Nhân sự", "Chấm công", "Nghỉ phép", "Check-in", "Hoa hồng"]);
+    expect(finance?.tabs.map((tab) => tab.href)).not.toContain("/manage/finance/commissions");
+    expect(staff?.prefixes).toContain("/manage/finance/commissions");
+  });
 });

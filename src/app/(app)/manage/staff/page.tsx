@@ -7,10 +7,11 @@ import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { StaffSalarySheet } from "@/components/hr/hr-controls";
-import { hasPermission } from "@/lib/auth/permissions";
+import { describeCommission } from "@/lib/ui/commission-format";
+import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
-import { listHrStaff, type HrStaffView } from "@/lib/services/commission-payroll-service";
+import { listCommissionRules, listHrStaff, listStaffCommissionSettings, type HrStaffView } from "@/lib/services/commission-payroll-service";
 import { ROLE_LABELS, type Role } from "@/lib/auth/roles";
 import { formatVnd } from "@/lib/utils";
 
@@ -25,6 +26,15 @@ export default async function StaffPage() {
   }
   const rows = listHrStaff(getDb(), actor);
   const canManage = hasPermission(actor.permissions, "staff.manage");
+  const canViewCommission = hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"]);
+  const canSaveCommission = hasAnyPermission(actor.permissions, ["finance.manage", "luong.caidat"]);
+  const personal = canViewCommission ? listStaffCommissionSettings(getDb(), actor) : new Map();
+  const roleRules = canViewCommission ? listCommissionRules(getDb(), actor).filter((rule) => rule.active) : [];
+  const ruleRoleFor = (role: string) => (role === "receptionist" ? "sale" : role);
+  const roleDefault = (role: string) => {
+    const rule = roleRules.find((item) => item.role === ruleRoleFor(role));
+    return rule ? describeCommission({ mode: rule.type === "percent" ? "percent" : "fixed", value: rule.value }) : null;
+  };
   const columns: DataTableColumn<HrStaffView>[] = [
     {
       key: "staff",
@@ -69,6 +79,20 @@ export default async function StaffPage() {
           <span className="text-xs text-muted-foreground">Không có quyền</span>
         ),
     },
+    ...(canViewCommission
+      ? [
+          {
+            key: "commission",
+            header: "Hoa hồng",
+            className: "text-right",
+            cell: (row: HrStaffView) => {
+              const setting = personal.get(row.id);
+              if (!setting) return <span className="text-sm text-muted-foreground">Theo vai trò</span>;
+              return <span className="text-sm tabular-nums">{describeCommission(setting)}</span>;
+            },
+          },
+        ]
+      : []),
     {
       key: "status",
       header: "Trạng thái",
@@ -88,6 +112,16 @@ export default async function StaffPage() {
             staffId={row.id}
             staffName={row.name}
             baseSalary={row.baseSalary}
+            commission={
+              canSaveCommission
+                ? {
+                    mode: personal.get(row.id)?.mode ?? "default",
+                    value: personal.get(row.id)?.value ?? 0,
+                    effectiveFrom: personal.get(row.id)?.effectiveFrom?.toISOString().slice(0, 10) ?? null,
+                    roleDefaultLabel: roleDefault(row.role),
+                  }
+                : null
+            }
           />
         ) : null,
     },

@@ -1591,6 +1591,7 @@ export const commissionRules = sqliteTable(
       .references(() => tenants.id),
     name: text("name").notNull(),
     role: text("role").notNull(),
+    staffId: text("staff_id").references(() => staff.id),
     type: text("type").notNull(),
     value: integer("value").notNull(),
     effectiveFrom: integer("effective_from", { mode: "timestamp_ms" }).notNull(),
@@ -1601,6 +1602,7 @@ export const commissionRules = sqliteTable(
   },
   (table) => [
     index("commission_rules_tenant_role_idx").on(table.tenantId, table.role),
+    index("commission_rules_tenant_staff_idx").on(table.tenantId, table.staffId),
     index("commission_rules_tenant_active_idx").on(table.tenantId, table.active),
   ],
 );
