@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/client";
 import { appointments, googleCalendarConnections, notifications } from "@/lib/db/schema";
 import { encryptSecret } from "@/lib/security/secret-crypto";
@@ -11,6 +11,10 @@ import {
 } from "@/lib/services/google-calendar-sync-service";
 import { getGoogleCalendarSnapshot } from "@/lib/services/google-calendar-service";
 import { createHash } from "node:crypto";
+import { permissionsForRole } from "@/lib/auth/permissions";
+import type { ActorContext } from "@/lib/auth/types";
+import { inboxBookings } from "@/lib/db/schema";
+import { updateBooking } from "@/lib/omnichannel/booking";
 import { createTestDb } from "../helpers/test-db";
 
 const config = {
@@ -295,5 +299,31 @@ describe("snapshot", () => {
     google.events.set("foreign", { id: "foreign", etag: '"2"', start: { dateTime: iso("2026-11-20T12:00:00") }, end: { dateTime: iso("2026-11-20T13:00:00") } });
     const snapshot = await getGoogleCalendarSnapshot(config, connection, "2026-11-19", "2026-11-22");
     expect(snapshot.count).toBe(1);
+  });
+});
+
+describe("đặt lịch từ Inbox", () => {
+  it("huỷ booking Inbox làm bộ đối soát xoá sự kiện Google ở lần đẩy kế tiếp", async () => {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    const eventId = row(SCHEDULED).googleEventId!;
+    expect(google.events.has(eventId)).toBe(true);
+    const order = db.select({ id: appointments.orderId }).from(appointments).where(eq(appointments.id, SCHEDULED)).get()!;
+    const serviceId = (db.all(sql`SELECT id FROM services WHERE tenant_id = ${TENANT} LIMIT 1`) as { id: string }[])[0]!.id;
+    db.insert(inboxBookings)
+      .values({ id: "booking-gcal", tenantId: TENANT, serviceId, orderId: order.id, appointmentId: SCHEDULED, status: "held", expiresAt: Date.now() + 3_600_000, source: "test", requestKey: "gcal-1" })
+      .run();
+    const branches = (db.all(sql`SELECT id, name FROM branches WHERE tenant_id = ${TENANT}`) as { id: string; name: string }[]);
+    const actor = {
+      sessionId: "s", tenantId: TENANT, tenantSlug: "demo", tenantName: "Demo", tenantPlan: "pro", staffId: "staff-sc-owner", staffName: "Owner", staffCode: "SC-OWNER", staffEmail: null,
+      role: "owner", permissions: [...permissionsForRole("owner")], branches, activeBranchId: null, readOnly: false, canChangePassword: true,
+    } as ActorContext;
+    const before = row(SCHEDULED).updatedAt.getTime();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    updateBooking(db, actor, "booking-gcal", { action: "cancel", key: "cancel-gcal-1", reference: "Khách huỷ" });
+    expect(row(SCHEDULED).status).toBe("cancelled");
+    expect(row(SCHEDULED).updatedAt.getTime()).toBeGreaterThan(before);
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    expect(google.events.has(eventId)).toBe(false);
+    expect(row(SCHEDULED).googleEventId).toBeNull();
   });
 });
