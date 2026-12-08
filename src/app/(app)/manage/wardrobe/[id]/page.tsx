@@ -1,3 +1,4 @@
+import { TabPanels } from "@/components/shared/tab-panels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, QrCode as QrIcon } from "lucide-react";
@@ -142,8 +143,10 @@ export default async function WardrobeDetailPage({
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[0.7fr_1.3fr]">
-        <div className="space-y-6">
+      <TabPanels
+        panels={[
+          { id: "info", label: "Thông tin", content: (
+<>
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -190,9 +193,6 @@ export default async function WardrobeDetailPage({
               ) : null}
             </CardContent>
           </Card>
-        </div>
-
-        <div className="space-y-6">
           {activeRental ? (
             <Card>
               <CardHeader className="flex-row items-start justify-between gap-3">
@@ -218,7 +218,9 @@ export default async function WardrobeDetailPage({
               </CardContent>
             </Card>
           ) : null}
-
+</>
+          ) },
+          { id: "history", label: "Lịch sử thuê/trả", content: (
           <Card>
             <CardHeader>
               <CardTitle>Lịch sử thuê/trả</CardTitle>
@@ -237,8 +239,9 @@ export default async function WardrobeDetailPage({
               />
             </CardContent>
           </Card>
-        </div>
-      </div>
+          ) },
+        ]}
+      />
     </div>
   );
 }

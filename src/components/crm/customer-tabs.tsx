@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabPanels } from "@/components/shared/tab-panels";
 
 export function CustomerTabs({
   overview,
@@ -12,15 +12,12 @@ export function CustomerTabs({
   interactions: React.ReactNode;
 }) {
   return (
-    <Tabs defaultValue="overview">
-      <TabsList>
-        <TabsTrigger value="overview">Tổng quan</TabsTrigger>
-        <TabsTrigger value="orders">Đơn hàng</TabsTrigger>
-        <TabsTrigger value="interactions">Tương tác</TabsTrigger>
-      </TabsList>
-      <TabsContent value="overview">{overview}</TabsContent>
-      <TabsContent value="orders">{orders}</TabsContent>
-      <TabsContent value="interactions">{interactions}</TabsContent>
-    </Tabs>
+    <TabPanels
+      panels={[
+        { id: "overview", label: "Tổng quan", content: overview },
+        { id: "orders", label: "Đơn hàng", content: orders },
+        { id: "interactions", label: "Tương tác", content: interactions },
+      ]}
+    />
   );
 }

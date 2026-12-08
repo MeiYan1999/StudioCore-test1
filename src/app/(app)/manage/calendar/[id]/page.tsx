@@ -1,3 +1,4 @@
+import { TabPanels } from "@/components/shared/tab-panels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, CalendarClock, DoorOpen, MapPin, UserRound } from "lucide-react";
@@ -179,8 +180,11 @@ export default async function AppointmentDetailPage({
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">
-        <div className="space-y-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <TabPanels
+          panels={[
+            { id: "info", label: "Thông tin", content: (
+<>
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div>
@@ -256,27 +260,10 @@ export default async function AppointmentDetailPage({
               ) : null}
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Thời gian thực tế</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
-              <div>
-                <p className="text-xs text-muted-foreground">Check-in</p>
-                <p className="mt-1 font-medium text-foreground">
-                  {appointment.checkInAt ? formatDateTime(appointment.checkInAt) : "Chưa check-in"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Check-out</p>
-                <p className="mt-1 font-medium text-foreground">
-                  {appointment.checkOutAt ? formatDateTime(appointment.checkOutAt) : "Chưa check-out"}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
+</>
+            ) },
+            { id: "crew", label: "Ê-kíp & thiết bị", content: (
+<>
           <Card>
             <CardHeader>
               <CardTitle>Thiết bị của buổi chụp</CardTitle>
@@ -352,7 +339,33 @@ export default async function AppointmentDetailPage({
               ) : null}
             </CardContent>
           </Card>
-        </div>
+</>
+            ) },
+            { id: "history", label: "Lịch sử", content: (
+<>
+          <Card>
+            <CardHeader>
+              <CardTitle>Thời gian thực tế</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
+              <div>
+                <p className="text-xs text-muted-foreground">Check-in</p>
+                <p className="mt-1 font-medium text-foreground">
+                  {appointment.checkInAt ? formatDateTime(appointment.checkInAt) : "Chưa check-in"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Check-out</p>
+                <p className="mt-1 font-medium text-foreground">
+                  {appointment.checkOutAt ? formatDateTime(appointment.checkOutAt) : "Chưa check-out"}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+</>
+            ) },
+          ]}
+        />
 
         <div className="space-y-6">
           <Card>
@@ -381,7 +394,6 @@ export default async function AppointmentDetailPage({
               </div>
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle>Thao tác</CardTitle>
@@ -421,7 +433,6 @@ export default async function AppointmentDetailPage({
               ) : null}
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle>Quy tắc lịch</CardTitle>
