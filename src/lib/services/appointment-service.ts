@@ -36,6 +36,7 @@ import {
   canViewCustomerPhone,
   getBranchScope,
   hasPermission,
+  permissionsForRole,
 } from "../auth/permissions";
 import {
   APPOINTMENT_STATUSES,
@@ -1400,4 +1401,158 @@ export function orderStatusLabel(status: OrderStatus): string {
 
 export function isAppointmentActive(status: AppointmentStatus): boolean {
   return APPOINTMENT_STATUSES.includes(status) && status !== "cancelled" && status !== "no_show";
+}
+
+function systemActorFor(db: AppDb, tenantId: string, branchId: string): ActorContext {
+  const tenantBranches = db
+    .select({ id: branches.id, name: branches.name })
+    .from(branches)
+    .where(eq(branches.tenantId, tenantId))
+    .all();
+  return {
+    sessionId: "system-google-calendar",
+    tenantId,
+    tenantSlug: "system",
+    tenantName: "System",
+    tenantPlan: "pro",
+    staffId: "system",
+    staffName: "Google Lịch",
+    staffCode: "SYSTEM",
+    staffEmail: null,
+    role: "owner",
+    permissions: [...permissionsForRole("owner")],
+    branches: tenantBranches,
+    activeBranchId: branchId,
+    readOnly: false,
+    canChangePassword: false,
+  } as ActorContext;
+}
+
+export type GoogleChangeResult = { ok: true } | { ok: false; conflict: string };
+
+/** System-level reschedule driven by an edit made in Google Calendar; same validation and conflict check as updateAppointment. */
+export function rescheduleAppointmentFromGoogle(
+  db: AppDb,
+  input: { tenantId: string; appointmentId: string; startAt: Date; endAt: Date },
+): GoogleChangeResult {
+  const current = db
+    .select()
+    .from(appointments)
+    .where(and(eq(appointments.id, input.appointmentId), eq(appointments.tenantId, input.tenantId)))
+    .get();
+  if (!current) return { ok: false, conflict: "Không tìm thấy lịch hẹn." };
+  if (current.status !== "scheduled") {
+    return { ok: false, conflict: "Lịch đã check-in hoặc hoàn tất nên không đổi giờ từ Google được." };
+  }
+  if (Number.isNaN(input.startAt.getTime()) || Number.isNaN(input.endAt.getTime()) || input.endAt <= input.startAt) {
+    return { ok: false, conflict: "Khung giờ hẹn không hợp lệ." };
+  }
+  const actor = systemActorFor(db, input.tenantId, current.branchId);
+  const branch = db
+    .select({ workingHours: branches.workingHours })
+    .from(branches)
+    .where(and(eq(branches.id, current.branchId), eq(branches.tenantId, input.tenantId)))
+    .get();
+  if (!branch || !isWithinWorkingHours(branch.workingHours, input.startAt, input.endAt)) {
+    return { ok: false, conflict: "Khung giờ nằm ngoài giờ làm việc của chi nhánh." };
+  }
+  try {
+    db.transaction(
+      (tx) => {
+        const txDb = tx as unknown as AppDb;
+        const saved = tx.select().from(appointments).where(eq(appointments.id, input.appointmentId)).get();
+        if (!saved || saved.status !== "scheduled") throw new BookingConflictError("Lịch không còn ở trạng thái đã lên lịch.");
+        const conflict = findConflict(txDb, {
+          actor,
+          branchId: saved.branchId,
+          roomId: saved.roomId,
+          photographerId: saved.photographerId,
+          makeupId: saved.makeupId,
+          editorId: saved.editorId,
+          startAt: input.startAt,
+          endAt: input.endAt,
+          bufferMinutes: saved.bufferMinutes,
+          excludeAppointmentId: saved.id,
+        });
+        if (conflict) throw new BookingConflictError(conflict);
+        tx.update(orders)
+          .set({ scheduledAt: input.startAt, updatedAt: new Date() })
+          .where(
+            and(
+              eq(orders.id, saved.orderId),
+              eq(orders.tenantId, input.tenantId),
+              or(isNull(orders.scheduledAt), eq(orders.scheduledAt, saved.startAt)),
+            ),
+          )
+          .run();
+        tx.update(appointments)
+          .set({ startAt: input.startAt, endAt: input.endAt, updatedAt: new Date() })
+          .where(and(eq(appointments.id, saved.id), eq(appointments.tenantId, input.tenantId)))
+          .run();
+        syncBookingCrewPayroll(tx, input.tenantId, saved.id);
+      },
+      { behavior: "immediate" },
+    );
+  } catch (error) {
+    if (error instanceof BookingConflictError) return { ok: false, conflict: error.message };
+    throw error;
+  }
+  writeAudit(db, {
+    tenantId: input.tenantId,
+    actorId: null,
+    action: "schedule.appointment.google_reschedule",
+    entity: "appointment",
+    entityId: input.appointmentId,
+    metadata: { startAt: input.startAt.toISOString(), endAt: input.endAt.toISOString() },
+  });
+  notifyAppointmentStaff(db, actor, {
+    appointmentId: input.appointmentId,
+    staffIds: [current.photographerId, current.makeupId, current.editorId],
+    title: "Lịch chụp đã thay đổi",
+    content: `Lịch chụp được đổi từ Google Lịch: ${formatDateTime(input.startAt)} – ${formatDateTime(input.endAt)}.`,
+  });
+  return { ok: true };
+}
+
+/** System-level cancel when the event was deleted in Google Calendar. Only scheduled appointments are cancelled. */
+export function cancelAppointmentFromGoogle(
+  db: AppDb,
+  input: { tenantId: string; appointmentId: string; reason: string },
+): { ok: true } | { ok: false; status: string } {
+  const current = db
+    .select()
+    .from(appointments)
+    .where(and(eq(appointments.id, input.appointmentId), eq(appointments.tenantId, input.tenantId)))
+    .get();
+  if (!current) return { ok: false, status: "missing" };
+  if (current.status !== "scheduled") return { ok: false, status: current.status };
+  const actor = systemActorFor(db, input.tenantId, current.branchId);
+  db.transaction(
+    (tx) => {
+      tx.update(appointments)
+        .set({ status: "cancelled", cancelReason: input.reason, updatedAt: new Date() })
+        .where(and(eq(appointments.id, input.appointmentId), eq(appointments.tenantId, input.tenantId)))
+        .run();
+      tx.run(sql`UPDATE inbox_bookings SET status='cancelled' WHERE tenant_id=${input.tenantId}
+        AND appointment_id=${input.appointmentId} AND status IN ('held','confirmed')`);
+      syncBookingCrewPayroll(tx, input.tenantId, input.appointmentId);
+    },
+    { behavior: "immediate" },
+  );
+  writeAudit(db, {
+    tenantId: input.tenantId,
+    actorId: null,
+    action: "schedule.appointment.google_cancel",
+    entity: "appointment",
+    entityId: input.appointmentId,
+    metadata: { reason: input.reason },
+  });
+  notifyAppointmentStaff(db, actor, {
+    appointmentId: input.appointmentId,
+    staffIds: [current.photographerId, current.makeupId, current.editorId],
+    title: "Lịch chụp đã hủy",
+    content: `Lịch chụp ${formatDateTime(current.startAt)} đã bị hủy. Lý do: ${input.reason}`,
+  });
+  notifyUnreturnedRentals(db, actor, { appointmentId: input.appointmentId, orderId: current.orderId });
+  return { ok: true };
 }
