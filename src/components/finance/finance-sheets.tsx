@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RotateCcw, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -87,6 +87,7 @@ export function TransactionSheet({
         <form action={formAction} className="space-y-4">
           {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
           <div className="grid gap-3 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Khoản thu chi</h3>
             <div>
               <Label htmlFor="tx-type">Loại</Label>
               <Select id="tx-type" name="type" defaultValue="income" className="mt-1.5">
@@ -130,6 +131,7 @@ export function TransactionSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Số tiền & thời điểm</h3>
             <div>
               <Label htmlFor="tx-amount">Số tiền (VND)</Label>
               <Input
@@ -152,6 +154,7 @@ export function TransactionSheet({
               />
             </div>
           </div>
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Diễn giải</h3>
           <div>
             <Label htmlFor="tx-description">Diễn giải</Label>
             <Textarea id="tx-description" name="description" rows={3} className="mt-1.5" />
@@ -208,6 +211,7 @@ export function ExpenseSheet({
         <form action={formAction} className="space-y-4">
           {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
           <div className="grid gap-3 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Khoản chi</h3>
             <div>
               <Label htmlFor="expense-branch">Chi nhánh</Label>
               <Select
@@ -233,6 +237,7 @@ export function ExpenseSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Số tiền & thời điểm</h3>
             <div>
               <Label htmlFor="expense-amount">Số tiền (VND)</Label>
               <Input
@@ -264,6 +269,7 @@ export function ExpenseSheet({
               <Input id="expense-occurred" name="occurredAt" type="datetime-local" className="mt-1.5" />
             </div>
           </div>
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Ghi chú</h3>
           <div>
             <Label htmlFor="expense-description">Diễn giải</Label>
             <Textarea id="expense-description" name="description" rows={3} className="mt-1.5" />
@@ -281,12 +287,20 @@ export function BudgetSheet({
   branches,
   defaultBranchId,
   period,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   branches: BranchOption[];
   defaultBranchId: string;
   period: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -302,12 +316,14 @@ export function BudgetSheet({
   );
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Plus className="h-4 w-4" aria-hidden />
-          Ngân sách
-        </Button>
-      </SheetTrigger>
+      {hideTrigger ? null : (
+        <SheetTrigger asChild>
+          <Button variant="outline" size="sm">
+            <Plus className="h-4 w-4" aria-hidden />
+            Ngân sách
+          </Button>
+        </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Thiết lập ngân sách</SheetTitle>
@@ -362,10 +378,18 @@ export function BudgetSheet({
 
 export function RefundSheet({
   orders,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   orders: OrderOption[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [requestId, setRequestId] = useState("");
   const [orderId, setOrderId] = useState(orders[0]?.id ?? "");
   const [sourceId, setSourceId] = useState("");
@@ -383,6 +407,9 @@ export function RefundSheet({
     },
     initialActionState,
   );
+  useEffect(() => {
+    if (open && !requestId) setRequestId(newRequestId());
+  }, [open, requestId]);
   const selected = orders.find((order) => order.id === orderId);
   const receipt = selected?.receipts.find(item => item.id === sourceId);
   const available = Math.min(selected?.paid ?? 0, receipt?.available ?? 0);
@@ -394,12 +421,14 @@ export function RefundSheet({
         setOpen(next);
       }}
     >
-      <SheetTrigger asChild>
-        <Button variant="outline" size="sm">
-          <RotateCcw className="h-4 w-4" aria-hidden />
-          Hoàn tiền
-        </Button>
-      </SheetTrigger>
+      {hideTrigger ? null : (
+        <SheetTrigger asChild>
+          <Button variant="outline" size="sm">
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            Hoàn tiền
+          </Button>
+        </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Hoàn tiền đơn hàng</SheetTitle>
@@ -410,6 +439,7 @@ export function RefundSheet({
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="requestId" value={requestId} />
           {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Khoản hoàn</h3>
           <div>
             <Label htmlFor="refund-order">Đơn hàng</Label>
             <Select
@@ -442,6 +472,7 @@ export function RefundSheet({
               ))}
             </Select>
           </div>
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Số tiền</h3>
           <div>
             <Label htmlFor="refund-amount">Số tiền hoàn</Label>
             <Input
@@ -470,6 +501,7 @@ export function RefundSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Lý do</h3>
             <div>
               <Label htmlFor="refund-reason">Lý do</Label>
               <Input id="refund-reason" name="reason" required className="mt-1.5" />

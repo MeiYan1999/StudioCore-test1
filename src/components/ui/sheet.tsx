@@ -25,6 +25,7 @@ function SheetContent({
           side === "right"
             ? "right-0 border-l data-[state=closed]:translate-x-full data-[state=open]:translate-x-0"
             : "left-0 border-r data-[state=closed]:-translate-x-full data-[state=open]:translate-x-0",
+          "[&_form>div:last-child:has(button[type=submit])]:sticky [&_form>div:last-child:has(button[type=submit])]:bottom-[-1.5rem] [&_form>div:last-child:has(button[type=submit])]:z-10 [&_form>div:last-child:has(button[type=submit])]:-mx-6 [&_form>div:last-child:has(button[type=submit])]:mt-4 [&_form>div:last-child:has(button[type=submit])]:border-t [&_form>div:last-child:has(button[type=submit])]:border-[var(--rule)] [&_form>div:last-child:has(button[type=submit])]:bg-surface [&_form>div:last-child:has(button[type=submit])]:px-6 [&_form>div:last-child:has(button[type=submit])]:py-3",
           className,
         )}
         {...props}

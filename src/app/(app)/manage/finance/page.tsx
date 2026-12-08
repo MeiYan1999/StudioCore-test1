@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FinanceHeaderActions } from "@/components/finance/finance-header-actions";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -239,25 +240,14 @@ export default async function FinancePage({
         title="Sổ quỹ"
         description="Thu chi thật từ payments, giao dịch thủ công và ngân sách theo chi nhánh."
         actions={
-          <>
-            {canManage ? (
-              <>
-                <TransactionSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
-                <ExpenseSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
-              </>
-            ) : null}
-            {canManageFinance ? (
-              <>
-                <BudgetSheet
-                  branches={actor.branches}
-                  defaultBranchId={defaultBranchId}
-                  period={period}
-                />
-                <RefundSheet orders={orderOptions} />
-                <Button asChild variant="outline" size="sm"><Link href="/manage/finance?unmatched=1">Thu SePay chưa khớp</Link></Button>
-              </>
-            ) : null}
-          </>
+          <FinanceHeaderActions
+            branches={actor.branches}
+            defaultBranchId={defaultBranchId}
+            period={period}
+            orders={orderOptions}
+            canManage={canManage}
+            canManageFinance={canManageFinance}
+          />
         }
       />
 

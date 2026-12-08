@@ -97,6 +97,7 @@ export function EquipmentSheet({
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Nhận diện</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-name">Tên thiết bị</Label>
               <Input
@@ -137,6 +138,7 @@ export function EquipmentSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Kho & tình trạng</h3>
             <div>
               <Label htmlFor="equipment-branch">Chi nhánh</Label>
               <Select
@@ -167,6 +169,7 @@ export function EquipmentSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Giá thuê & cọc</h3>
             <div>
               <Label htmlFor="equipment-daily-rate">Giá thuê / ngày (đ)</Label>
               <Input
@@ -217,6 +220,7 @@ export function EquipmentSheet({
                 message={state.fieldErrors?.purchasePrice}
               />
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Phụ kiện & ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-accessories">Phụ kiện đi kèm</Label>
               <Input

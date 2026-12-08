@@ -93,6 +93,7 @@ export function WardrobeItemSheet({
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Nhận diện</h3>
             <div>
               <Label htmlFor="wardrobe-sku">SKU</Label>
               <Input
@@ -125,6 +126,7 @@ export function WardrobeItemSheet({
               />
               <FieldError id="wardrobe-name-error" message={state.fieldErrors?.name} />
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Kho & tình trạng</h3>
             <div>
               <Label htmlFor="wardrobe-branch">Chi nhánh</Label>
               <Select
@@ -155,6 +157,7 @@ export function WardrobeItemSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Kích thước</h3>
             <div>
               <Label htmlFor="wardrobe-size">Size</Label>
               <Input
@@ -175,6 +178,7 @@ export function WardrobeItemSheet({
                 required
               />
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Giá thuê</h3>
             <div>
               <Label htmlFor="wardrobe-rental-price">Giá thuê (VND)</Label>
               <Input
@@ -199,6 +203,7 @@ export function WardrobeItemSheet({
                 className="mt-1.5"
               />
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Ảnh & ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="wardrobe-image">Ảnh (URL, không bắt buộc)</Label>
               <Input

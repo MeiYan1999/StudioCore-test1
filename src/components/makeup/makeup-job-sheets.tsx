@@ -592,7 +592,6 @@ export function MakeupJobCreateSheet({
               </dd>
             </div>
           </dl>
-
           <div>
             <Label htmlFor="makeup-notes">Ghi chú</Label>
             <textarea

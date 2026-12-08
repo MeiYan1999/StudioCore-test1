@@ -88,6 +88,7 @@ export function RentalSheet({
             <Alert tone="danger">{state.message}</Alert>
           ) : null}
 
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Đơn & hạn trả</h3>
           <div>
             <Label htmlFor="rental-order">Đơn hàng (không bắt buộc)</Label>
             <Select
@@ -131,6 +132,7 @@ export function RentalSheet({
               Cọc gợi ý: {formatVnd(item.depositPrice)}.
             </p>
           </div>
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Tình trạng xuất kho</h3>
           <div>
             <Label htmlFor="rental-condition-out">Tình trạng xuất kho</Label>
             <Select
@@ -210,6 +212,7 @@ export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
             <Alert tone="danger">{state.message}</Alert>
           ) : null}
 
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Nhận lại</h3>
           <div>
             <Label htmlFor="return-condition">Tình trạng nhận lại</Label>
             <Select
@@ -226,6 +229,7 @@ export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
             </Select>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Phí phát sinh</h3>
             <div>
               <Label htmlFor="return-cleaning-fee">Phí giặt (VND)</Label>
               <Input
