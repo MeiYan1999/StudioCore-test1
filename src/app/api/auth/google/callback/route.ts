@@ -1,8 +1,12 @@
-import { getGoogleCalendarConfig } from "@/lib/services/google-calendar-service";
+import { asc, eq } from "drizzle-orm";
+import { branches as branchesTable } from "@/lib/db/schema";
+import { getGoogleCalendarConfig, saveGoogleCalendarConnectionFromSignup } from "@/lib/services/google-calendar-service";
+import { queueGoogleCalendarSync } from "@/lib/services/google-calendar-sync-service";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   exchangeGoogleLoginCode,
+  googleLoginSharesCalendarClient,
   fetchGoogleUserProfile,
   findStaffByGoogleEmail,
   getGoogleLoginRedirectUri,
@@ -176,7 +180,31 @@ export async function GET(request: Request): Promise<Response> {
     metadata: { email: profile.email, role: row.staff.role, ip },
   });
 
-  const destination = registered ? (getGoogleCalendarConfig() ? "/api/calendar/google/connect?onboarding=1" : "/manage/settings/mode?welcome=1")
+  let calendarLinked = false;
+  if (registered && googleLoginSharesCalendarClient()) {
+    const firstBranch = db
+      .select({ id: branchesTable.id })
+      .from(branchesTable)
+      .where(eq(branchesTable.tenantId, row.tenant.id))
+      .orderBy(asc(branchesTable.createdAt))
+      .get();
+    if (firstBranch) {
+      calendarLinked = saveGoogleCalendarConnectionFromSignup(db, {
+        tenantId: row.tenant.id,
+        branchId: firstBranch.id,
+        refreshToken: tokens.refreshToken,
+        scopes: tokens.scopes,
+      });
+      if (calendarLinked) queueGoogleCalendarSync(row.tenant.id);
+    }
+  }
+
+  const destination = registered
+    ? calendarLinked
+      ? "/manage/settings/mode?welcome=1&googleCalendar=connected"
+      : getGoogleCalendarConfig()
+        ? "/api/calendar/google/connect?onboarding=1"
+        : "/manage/settings/mode?welcome=1"
     : row.staff.role === "platform_admin" ? "/platform" : "/manage/dashboard";
   const redirectResponse = NextResponse.redirect(resolvePublicUrl(destination, request));
 

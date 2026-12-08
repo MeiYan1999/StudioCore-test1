@@ -1,3 +1,4 @@
+import { getGoogleCalendarConfig } from "@/lib/services/google-calendar-service";
 import crypto from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
@@ -106,18 +107,20 @@ export async function verifyGoogleLoginStateToken(token: string): Promise<boolea
 export function buildGoogleLoginUrl(
   redirectUri: string,
   state: string,
-  options?: { includeDrive?: boolean },
+  options?: { includeDrive?: boolean; includeCalendar?: boolean },
 ): string {
   const config = getGoogleLoginConfig();
   if (!config.configured) {
     throw new ValidationError("Google OAuth chưa được cấu hình.");
   }
   const includeDrive = options?.includeDrive ?? false;
+  const includeCalendar = options?.includeCalendar ?? false;
   const scopes = [
     "openid",
     "email",
     "profile",
     ...(includeDrive ? ["https://www.googleapis.com/auth/drive.readonly"] : []),
+    ...(includeCalendar ? ["https://www.googleapis.com/auth/calendar.events"] : []),
   ];
 
   const params = new URLSearchParams({
@@ -125,7 +128,7 @@ export function buildGoogleLoginUrl(
     redirect_uri: redirectUri,
     response_type: "code",
     scope: scopes.join(" "),
-    ...(includeDrive
+    ...(includeDrive || includeCalendar
       ? {
           access_type: "offline",
           prompt: "consent select_account",
@@ -258,4 +261,11 @@ export function findStaffByGoogleEmail(db: AppDb, email: string) {
 
 export function isStudioOwnerOrManager(role: Role): boolean {
   return role === "owner" || role === "manager" || role === "platform_admin";
+}
+
+/** True when Google sign-in and the calendar integration use the same OAuth client. */
+export function googleLoginSharesCalendarClient(): boolean {
+  const login = getGoogleLoginConfig();
+  const calendar = getGoogleCalendarConfig();
+  return Boolean(login.configured && calendar && calendar.clientId === login.clientId);
 }

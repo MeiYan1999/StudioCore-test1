@@ -387,3 +387,30 @@ export function getGoogleCalendarSnapshot(config: Config, connection: Connection
   trimCache(snapshots, 128);
   return result;
 }
+
+/** Create the connection straight from a sign-up token (primary calendar). Returns false unless write access was granted. */
+export function saveGoogleCalendarConnectionFromSignup(
+  db: AppDb,
+  input: { tenantId: string; branchId: string; refreshToken: string | undefined; scopes: string | undefined },
+): boolean {
+  const granted = input.scopes?.split(" ") ?? [];
+  if (!input.refreshToken || !granted.includes(GOOGLE_CALENDAR_WRITE_SCOPE)) return false;
+  const values = {
+    tenantId: input.tenantId,
+    branchId: input.branchId,
+    calendarId: "primary",
+    refreshTokenEncrypted: encryptSecret(input.refreshToken),
+    canWrite: true,
+    syncToken: null,
+    channelId: null,
+    channelResourceId: null,
+    channelTokenHash: null,
+    channelExpiresAt: null,
+    lastError: null,
+  };
+  db.insert(googleCalendarConnections).values(values).onConflictDoUpdate({
+    target: googleCalendarConnections.tenantId,
+    set: values,
+  }).run();
+  return true;
+}

@@ -4,6 +4,7 @@ import {
   createGoogleLoginStateToken,
   getGoogleLoginConfig,
   getGoogleLoginRedirectUri,
+  googleLoginSharesCalendarClient,
   resolvePublicUrl,
 } from "@/lib/auth/google-auth-service";
 
@@ -23,7 +24,10 @@ export async function GET(request: Request): Promise<Response> {
 
   const redirectUri = getGoogleLoginRedirectUri(request);
   const state = await createGoogleLoginStateToken();
-  const authUrl = buildGoogleLoginUrl(redirectUri, state, { includeDrive });
+  const authUrl = buildGoogleLoginUrl(redirectUri, state, {
+    includeDrive,
+    includeCalendar: googleLoginSharesCalendarClient(),
+  });
 
   return NextResponse.redirect(authUrl);
 }
