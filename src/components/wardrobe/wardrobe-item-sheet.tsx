@@ -99,7 +99,7 @@ export function WardrobeItemSheet({
                 id="wardrobe-sku"
                 name="sku"
                 defaultValue={values?.sku ?? item?.sku ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="wardrobe-sku-error" message={state.fieldErrors?.sku} />
@@ -110,7 +110,7 @@ export function WardrobeItemSheet({
                 id="wardrobe-qr"
                 name="qrCode"
                 defaultValue={values?.qrCode ?? item?.qrCode ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
               />
               <FieldError id="wardrobe-qr-error" message={state.fieldErrors?.qrCode} />
             </div>

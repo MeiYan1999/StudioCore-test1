@@ -114,7 +114,7 @@ export function EquipmentSheet({
                 id="equipment-serial"
                 name="serialNumber"
                 defaultValue={values?.serialNumber ?? equipment?.serialNumber ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="equipment-serial-error" message={state.fieldErrors?.serialNumber} />

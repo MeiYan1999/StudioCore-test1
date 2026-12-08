@@ -97,7 +97,7 @@ function SummaryCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="rounded-lg border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-muted-foreground">{label}</p>
         <span className="text-primary">{icon}</span>
@@ -251,27 +251,9 @@ export default async function FinancePage({
     <div>
       <PageHeader
         title="Sổ quỹ"
-        description="Thu chi thật từ payments, giao dịch thủ công, hóa đơn, công nợ và ngân sách theo chi nhánh."
+        description="Thu chi thật từ payments, giao dịch thủ công và ngân sách theo chi nhánh."
         actions={
           <>
-            {canViewFinance ? <><Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/invoices">
-                <FileText className="h-4 w-4" aria-hidden />
-                Hóa đơn
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/debts">
-                <Scale className="h-4 w-4" aria-hidden />
-                Công nợ
-              </Link>
-            </Button></> : null}
-            {hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"]) ? <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/commissions">
-                <Percent className="h-4 w-4" aria-hidden />
-                Hoa hồng
-              </Link>
-            </Button> : null}
             {canManage ? (
               <>
                 <TransactionSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
@@ -324,7 +306,7 @@ export default async function FinancePage({
         /> : null}
       </section>
 
-      <form method="get" className="my-5 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="my-5 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <div>
             <Label htmlFor="finance-q">Tìm kiếm</Label>
@@ -425,7 +407,7 @@ export default async function FinancePage({
         </section>
 
         {budgets && debt ? <aside className="space-y-4">
-          <section className="rounded-xl border border-border bg-surface p-4">
+          <section className="rounded-lg border border-border bg-surface p-4">
             <h2 className="text-base font-semibold text-foreground">
               Ngân sách {period}
             </h2>
@@ -469,7 +451,7 @@ export default async function FinancePage({
             )}
           </section>
 
-          <section className="rounded-xl border border-border bg-surface p-4 text-sm">
+          <section className="rounded-lg border border-border bg-surface p-4 text-sm">
             <h2 className="text-base font-semibold text-foreground">Công nợ theo tuổi</h2>
             <dl className="mt-2 space-y-1.5">
               {Object.entries(debt.buckets).map(([bucket, amount]) => (

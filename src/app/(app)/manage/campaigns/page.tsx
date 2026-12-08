@@ -145,7 +145,7 @@ export default async function CampaignsPage({
       <Alert tone="warning" className="mb-4">
         {adapter.label}. {adapter.detail}
       </Alert>
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border bg-surface p-4">
         <div>
           <Label htmlFor="campaign-filter-status">Trạng thái</Label>
           <Select id="campaign-filter-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">

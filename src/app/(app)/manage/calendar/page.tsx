@@ -261,14 +261,6 @@ export default async function CalendarPage({
                 result: typeof params.googleCalendar === "string" ? params.googleCalendar : undefined,
               } : null}
             />
-            {canManage ? (
-              <Button asChild variant="outline">
-                <Link href="/manage/settings/rooms">
-                  <DoorOpen className="h-4 w-4" aria-hidden="true" />
-                  Phòng chụp
-                </Link>
-              </Button>
-            ) : null}
             {canCreateContract ? (
               <ContractCreateModal
                 {...contractModalProps}
@@ -308,7 +300,7 @@ export default async function CalendarPage({
         </p>
       ) : null}
 
-      <div className="mb-4 rounded-xl border border-border bg-surface p-4">
+      <div className="mb-4 rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label="Chế độ xem lịch">
             {VIEWS.map((item) => (
@@ -506,7 +498,7 @@ export default async function CalendarPage({
       ) : null}
 
       {data.view === "week" ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <div className="grid min-w-[980px] grid-cols-7 divide-x divide-border">
             {displayDays.map((day) => (
               <div key={day.dateKey} className="min-h-64 p-2 flex flex-col justify-between">
@@ -550,7 +542,7 @@ export default async function CalendarPage({
                             trigger={
                               <button
                                 type="button"
-                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-md bg-primary/10 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all shadow-2xs"
+                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-md bg-primary/10 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                                 <span>+ Thêm hợp đồng</span>
@@ -626,7 +618,7 @@ export default async function CalendarPage({
       ) : null}
 
       {data.view === "month" ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <div className="grid min-w-[900px] grid-cols-7 border-b border-border bg-surface-muted text-center text-xs font-medium text-muted-foreground">
             {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((label) => (
               <div key={label} className="py-2">

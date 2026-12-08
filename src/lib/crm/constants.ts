@@ -14,7 +14,7 @@ export const CUSTOMER_TIERS = [
 ] as const;
 
 export const CUSTOMER_STATUSES = [
-  { value: "lead", label: "Lead" },
+  { value: "lead", label: "Tiềm năng" },
   { value: "active", label: "Đang hoạt động" },
   { value: "inactive", label: "Tạm ngưng" },
   { value: "churned", label: "Đã rời bỏ" },

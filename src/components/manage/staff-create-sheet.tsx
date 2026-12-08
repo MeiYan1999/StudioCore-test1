@@ -116,7 +116,7 @@ export function StaffCreateSheet({
                 defaultValue={state.values?.code ?? ""}
                 aria-invalid={Boolean(state.fieldErrors?.code)}
                 aria-describedby={state.fieldErrors?.code ? "staff-code-error" : undefined}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="staff-code-error" message={state.fieldErrors?.code} />

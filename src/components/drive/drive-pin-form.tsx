@@ -37,8 +37,8 @@ export function DrivePinForm({ slug, title, studioName }: { slug: string; title:
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-surface p-8 shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg border border-border bg-surface p-8">
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Lock className="h-6 w-6" aria-hidden />
         </div>
         <div>

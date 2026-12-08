@@ -25,7 +25,7 @@ export function HouseholdLedger({ report, name, address, taxCode, location }: {r
   return <article className="space-y-4 text-sm"><div className="no-print space-y-2"><label>Chế độ kế toán hộ kinh doanh<Select value={form} onChange={e=>setForm(e.target.value)}>
     <option value="">Chọn theo nghĩa vụ thuế của hộ</option><option value="S1a-HKD">S1a-HKD · Không chịu thuế GTGT và không phải nộp thuế TNCN</option>
     <option value="S2a-HKD">S2a-HKD · Nộp thuế GTGT và TNCN theo tỷ lệ trên doanh thu</option></Select></label>
-    <p>Dữ liệu ban đầu lấy từ hóa đơn đã phát hành trong kỳ. Rà soát doanh thu ngoài hóa đơn, chứng từ điều chỉnh, địa điểm và người đại diện trước khi in. Chỉnh sửa ở màn hình này chỉ áp dụng cho lần in hiện tại.</p>
+    <p>Dữ liệu ban đầu lấy từ hoá đơn đã phát hành trong kỳ. Rà soát doanh thu ngoài hoá đơn, chứng từ điều chỉnh, địa điểm và người đại diện trước khi in. Chỉnh sửa ở màn hình này chỉ áp dụng cho lần in hiện tại.</p>
     <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/152-btc.pdf" target="_blank" rel="noreferrer" className="underline">Thông tư 152/2025/TT-BTC, Điều 4–6</a></div>
     {form && <><header className="grid grid-cols-2 gap-4"><div><label>Hộ, cá nhân kinh doanh <input className={inputStyle} value={holder} onChange={e=>setHolder(e.target.value)}/></label><br/>
     <label>Địa chỉ <input className={inputStyle} value={home} onChange={e=>setHome(e.target.value)}/></label><br/>

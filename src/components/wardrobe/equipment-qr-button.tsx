@@ -42,7 +42,7 @@ export function EquipmentQrButton({
             Dán lên thân thiết bị hoặc vali đựng để quét khi bàn giao / nhận trả.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-5 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface-muted/40 p-5 text-center">
           <QrCode value={qrValue} size={180} />
           <div className="space-y-0.5">
             <p className="text-sm font-semibold text-foreground">{name}</p>

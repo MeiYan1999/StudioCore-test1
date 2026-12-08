@@ -232,7 +232,7 @@ export default async function ProductionPage({
       />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>In ấn đang theo dõi</span>
             <Printer className="h-4 w-4 text-primary" aria-hidden />
@@ -240,26 +240,26 @@ export default async function ProductionPage({
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{printInProgress}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">/ {bookings.length} buổi chụp</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>RAW đã sao lưu 2 nơi</span>
-            <HardDrive className="h-4 w-4 text-emerald-600" aria-hidden />
+            <HardDrive className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{rawBackedUp}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {bookings.length - rawBackedUp} buổi cần kiểm tra sao lưu
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Thử váy sẵn sàng</span>
-            <Shirt className="h-4 w-4 text-amber-500" aria-hidden />
+            <Shirt className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{fittingReady}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đã hoàn tất chỉnh sửa</p>
         </div>
         {canSeeCommission && (
-          <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="rounded-lg border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Hoa hồng Sale đã cấu hình</span>
               <Percent className="h-4 w-4 text-primary" aria-hidden />
@@ -297,7 +297,7 @@ export default async function ProductionPage({
       </nav>
 
       {!bookings.length && (
-        <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
           Không có lịch chụp phù hợp trong chi nhánh đang chọn.
         </p>
       )}
@@ -309,7 +309,7 @@ export default async function ProductionPage({
           : null;
         const href = token ? `/khach/${token}` : null;
         return (
-          <article key={booking.id} className="space-y-4 rounded-xl border border-border bg-surface p-4">
+          <article key={booking.id} className="space-y-4 rounded-lg border border-border bg-surface p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">

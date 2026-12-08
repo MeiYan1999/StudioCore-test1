@@ -135,7 +135,7 @@ export function GoogleCalendarSyncDialog({
 
         <div className="space-y-4 py-2">
           {inbound ? (
-            <div className="space-y-3 rounded-xl border border-border p-4">
+            <div className="space-y-3 rounded-lg border border-border p-4">
               <div>
                 <h4 className="font-semibold text-foreground">Google Calendar → Lịch chụp</h4>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -197,7 +197,7 @@ export function GoogleCalendarSyncDialog({
               ) : null}
             </div>
           ) : null}
-          <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4 transition-colors hover:border-primary/40">
+          <div className="rounded-lg border-2 border-primary/20 bg-primary/5 p-4 transition-colors hover:border-primary/40">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h4 className="mt-1.5 font-semibold text-foreground">
@@ -224,8 +224,8 @@ export function GoogleCalendarSyncDialog({
           </div>
 
           {/* WebCal Subscription Link */}
-          <div className="rounded-xl border border-border bg-surface-muted/40 p-4">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="rounded-lg border border-border bg-surface-muted/40 p-4">
+            <h4 className="text-xs font-semiboldr text-muted-foreground">
               Hoặc sao chép link đăng ký (WebCal / iCal)
             </h4>
             <div className="mt-2 flex gap-2">
@@ -243,7 +243,7 @@ export function GoogleCalendarSyncDialog({
               >
                 {copied ? (
                   <>
-                    <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-[var(--pill-positive-fg)]" />
                     Đã chép
                   </>
                 ) : (

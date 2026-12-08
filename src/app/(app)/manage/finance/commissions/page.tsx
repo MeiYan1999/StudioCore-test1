@@ -158,21 +158,21 @@ export default async function CommissionsPage({
       {canViewEarnings ? (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-surface p-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-muted-foreground">Chờ duyệt</p>
               <p className="mt-1 text-lg font-semibold">{formatVnd(pending.reduce((s, r) => s + r.amount, 0))}</p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-muted-foreground">Đã duyệt</p>
               <p className="mt-1 text-lg font-semibold">{formatVnd(approved.reduce((s, r) => s + r.amount, 0))}</p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-muted-foreground">Đã trả</p>
               <p className="mt-1 text-lg font-semibold">{formatVnd(paid.reduce((s, r) => s + r.amount, 0))}</p>
             </div>
           </div>
 
-          <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
+          <form method="get" className="mb-4 rounded-lg border border-border bg-surface p-4">
             <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
               <div>
                 <Label htmlFor="commission-status">Trạng thái</Label>
@@ -193,7 +193,7 @@ export default async function CommissionsPage({
         </>
       ) : null}
 
-      <section className="mb-6 rounded-xl border border-border bg-surface p-4">
+      <section className="mb-6 rounded-lg border border-border bg-surface p-4">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <Percent className="h-4 w-4 text-primary" aria-hidden />
           Rule hiện có

@@ -203,7 +203,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       ) : null}
 
       {/* Card 1: Bật / tắt */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
         <h2 className="text-base font-semibold text-foreground">Bật / tắt</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Tắt hoặc tạm dừng sẽ dừng webhook và ẩn bản nháp đang chờ ngay lập tức.
@@ -221,7 +221,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             disabled={isTogglingEnabled}
             onClick={handleToggleEnabled}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-              enabled ? "bg-[#0284c7]" : "bg-slate-300 dark:bg-slate-700"
+              enabled ? "bg-primary" : "bg-[var(--control)]"
             }`}
           >
             <span
@@ -247,10 +247,10 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             type="button"
             onClick={handleTogglePause}
             disabled={isTogglingPause}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold gap-1.5 text-white shadow-xs transition-colors ${
+            className={`rounded-lg px-4 py-2 text-xs font-semibold gap-1.5 text-white shadow-xs transition-colors ${
               paused
-                ? "bg-emerald-600 hover:bg-emerald-700"
-                : "bg-[#dc2626] hover:bg-red-700"
+                ? "bg-[var(--positive)] hover:bg-primary/90"
+                : "bg-[var(--negative)] hover:bg-primary/90"
             }`}
           >
             {isTogglingPause ? (
@@ -266,7 +266,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 2: Chi nhánh */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
         <h2 className="text-base font-semibold text-foreground">Chi nhánh</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Chi nhánh tắt không nhận webhook và không hiện bản nháp. Mặc định tắt
@@ -288,7 +288,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
                 aria-checked={b.enabled}
                 onClick={() => handleToggleBranch(b.id, b.enabled)}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                  b.enabled ? "bg-[#0284c7]" : "bg-slate-300 dark:bg-slate-700"
+                  b.enabled ? "bg-primary" : "bg-[var(--control)]"
                 }`}
               >
                 <span
@@ -303,7 +303,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 3: Webhook */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
         <h2 className="text-base font-semibold text-foreground">Webhook</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm leading-relaxed">
           POST JSON khi có tin nhắn khách, sau khoảng 15 giây gom cụm. Chữ ký
@@ -321,7 +321,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             placeholder="https://bot.example.com/studiocore/drafts"
-            className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -336,14 +336,14 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
               value={hmacSecret}
               onChange={(e) => setHmacSecret(e.target.value)}
               placeholder="Nhập secret hoặc bấm Tạo secret..."
-              className="flex-1 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm font-mono text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="flex-1 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm font-mono text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
             />
             <Button
               type="button"
               variant="outline"
               onClick={handleGenerateSecret}
               disabled={isGeneratingSecret}
-              className="rounded-xl px-4 text-xs font-medium shrink-0"
+              className="rounded-lg px-4 text-xs font-medium shrink-0"
             >
               {isGeneratingSecret ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -359,7 +359,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             type="button"
             onClick={handleSaveWebhook}
             disabled={isSavingWebhook}
-            className="rounded-xl bg-[#0284c7] hover:bg-sky-700 text-white px-5 py-2 text-xs font-semibold shadow-xs"
+            className="rounded-lg bg-primary hover:bg-primary/90 text-white px-5 py-2 text-xs font-semibold shadow-xs"
           >
             {isSavingWebhook ? (
               <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -370,7 +370,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 4: Khóa agent */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
         <h2 className="text-base font-semibold text-foreground">Khóa agent</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm leading-relaxed">
           Khóa scmcp_ scope draft_writer. Chỉ ghi ai_reply_drafts và đọc kết quả /
@@ -384,17 +384,17 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
                 type="text"
                 readOnly
                 value={agentKey}
-                className="flex-1 min-w-[280px] rounded-xl border border-border bg-muted/20 px-3.5 py-2 text-xs font-mono text-foreground focus:outline-hidden"
+                className="flex-1 min-w-[280px] rounded-lg border border-border bg-muted/20 px-3.5 py-2 text-xs font-mono text-foreground focus:outline-hidden"
               />
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => copyToClipboard(agentKey)}
-                className="rounded-xl text-xs font-medium gap-1"
+                className="rounded-lg text-xs font-medium gap-1"
               >
                 {copiedKey ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-[var(--pill-positive-fg)]" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
@@ -406,7 +406,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
                 size="sm"
                 onClick={handleGenerateKey}
                 disabled={isGeneratingKey}
-                className="rounded-xl text-xs text-muted-foreground hover:text-foreground"
+                className="rounded-lg text-xs text-muted-foreground hover:text-foreground"
               >
                 {isGeneratingKey ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -420,7 +420,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
               variant="outline"
               onClick={handleGenerateKey}
               disabled={isGeneratingKey}
-              className="rounded-xl border-border px-4 py-2 text-xs font-medium hover:bg-muted"
+              className="rounded-lg border-border px-4 py-2 text-xs font-medium hover:bg-muted"
             >
               {isGeneratingKey ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />

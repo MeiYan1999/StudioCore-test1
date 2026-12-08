@@ -5,6 +5,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { ChevronRight, FileText, Printer, ReceiptText } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { TabPanels } from "@/components/shared/tab-panels";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -122,17 +123,6 @@ export default async function OrderDetailPage({
 
   return (
     <div>
-      {canManage && campaignOptions.length > 0 && <form action={setOrderCampaignAction} className="mb-3 flex items-center gap-2">
-        <input type="hidden" name="orderId" value={order.id} />
-        <label>Chiến dịch <select name="campaignId" defaultValue={order.campaignId ?? ""} className="rounded border bg-background p-2">
-          <option value="">Chưa gắn</option>{campaignOptions.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-        </select></label>
-        <Button type="submit" size="sm" variant="outline">Lưu nguồn đơn</Button>
-      </form>}
-      {review && <Card className="mb-3"><CardHeader><CardTitle>Yêu cầu đánh giá</CardTitle></CardHeader><CardContent>
-        <p>{review.channel === "manual" ? "Nhân viên liên hệ" : "Messenger"} · {({ pending: "Chờ gửi", sending: "Đang xử lý", sent: "Đã gửi", failed: "Lỗi", unknown: "Cần đối chiếu Messenger" } as Record<string, string>)[review.status]} · {formatDateTime(review.sentAt ?? review.dueAt)}</p>
-        <p>{review.content}</p>{review.channel==="manual" && review.status==="pending" && hasPermission(actor.permissions,"orders.manage") && <form action={confirmReviewForm}><input type="hidden" name="orderId" value={order.id}/><Button type="submit" variant="outline">Xác nhận đã liên hệ khách</Button></form>}{review.error && <p>{review.error}</p>}
-      </CardContent></Card>}
       <PageHeader
         title={order.code}
         description={`${order.customer.name} · ${order.branchName} · Tạo ${formatDateTime(order.createdAt)}`}
@@ -164,8 +154,25 @@ export default async function OrderDetailPage({
         <Alert tone="success" className="mb-4">Đã ghi nhận thanh toán.</Alert>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[1.45fr_0.55fr]">
-        <div className="space-y-6">
+      {canManage && campaignOptions.length > 0 && <form action={setOrderCampaignAction} className="mb-3 flex items-center gap-2">
+        <input type="hidden" name="orderId" value={order.id} />
+        <label>Chiến dịch <select name="campaignId" defaultValue={order.campaignId ?? ""} className="rounded border bg-background p-2">
+          <option value="">Chưa gắn</option>{campaignOptions.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </select></label>
+        <Button type="submit" size="sm" variant="outline">Lưu nguồn đơn</Button>
+      </form>}
+      {review && <Card className="mb-3"><CardHeader><CardTitle>Yêu cầu đánh giá</CardTitle></CardHeader><CardContent>
+        <p>{review.channel === "manual" ? "Nhân viên liên hệ" : "Messenger"} · {({ pending: "Chờ gửi", sending: "Đang xử lý", sent: "Đã gửi", failed: "Lỗi", unknown: "Cần đối chiếu Messenger" } as Record<string, string>)[review.status]} · {formatDateTime(review.sentAt ?? review.dueAt)}</p>
+        <p>{review.content}</p>{review.channel==="manual" && review.status==="pending" && hasPermission(actor.permissions,"orders.manage") && <form action={confirmReviewForm}><input type="hidden" name="orderId" value={order.id}/><Button type="submit" variant="outline">Xác nhận đã liên hệ khách</Button></form>}{review.error && <p>{review.error}</p>}
+      </CardContent></Card>}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <TabPanels
+          panels={[
+            {
+              id: "overview",
+              label: "Tổng quan",
+              content: (
+                <>
           <Card>
             <CardHeader>
               <CardTitle>Thông tin đơn hàng</CardTitle>
@@ -225,14 +232,13 @@ export default async function OrderDetailPage({
                 </div>
               ) : null}
               {order.cancelReason ? (
-                <div className="sm:col-span-2 rounded-lg bg-red-50 p-3 text-sm text-[var(--danger)] dark:bg-red-950/30">
+                <div className="sm:col-span-2 rounded-lg bg-[var(--pill-negative-bg)] p-3 text-sm text-[var(--danger)]">
                   <p className="font-medium">Lý do hủy</p>
                   <p className="mt-1">{order.cancelReason}</p>
                 </div>
               ) : null}
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle>Dịch vụ &amp; sản phẩm</CardTitle>
@@ -241,7 +247,7 @@ export default async function OrderDetailPage({
             <CardContent>
               <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-surface-muted text-xs uppercase tracking-wide text-muted-foreground">
+                  <thead className="bg-surface-muted text-xs text-muted-foreground">
                     <tr>
                       <th scope="col" className="px-3 py-2 text-left">Item</th>
                       <th scope="col" className="px-3 py-2 text-right">SL</th>
@@ -291,7 +297,10 @@ export default async function OrderDetailPage({
               </dl>
             </CardContent>
           </Card>
-
+                </>
+              ),
+            },
+            { id: "payments", label: "Thanh toán", content: (
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div>
@@ -322,7 +331,7 @@ export default async function OrderDetailPage({
 
               <div className="mt-4 overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-surface-muted text-xs uppercase tracking-wide text-muted-foreground">
+                  <thead className="bg-surface-muted text-xs text-muted-foreground">
                     <tr>
                       <th scope="col" className="px-3 py-2 text-left">Thời điểm</th>
                       <th scope="col" className="px-3 py-2 text-left">Phương thức</th>
@@ -357,119 +366,12 @@ export default async function OrderDetailPage({
               </div>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Timeline trạng thái</CardTitle>
-              <CardDescription>Ai đổi, khi nào và ghi chú.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ol className="relative space-y-4 border-l border-border pl-5">
-                {order.history.map((entry) => (
-                  <li key={entry.id} className="relative">
-                    <span className="absolute -left-[1.42rem] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone={ORDER_STATUS_META[entry.toStatus].tone}>
-                        {ORDER_STATUS_META[entry.toStatus].label}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {formatDateTime(entry.createdAt)}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {entry.changedByName ?? "Hệ thống"}
-                      </span>
-                    </div>
-                    {entry.note ? (
-                      <p className="mt-1 text-sm text-foreground">{entry.note}</p>
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Trạng thái</CardTitle>
-              <CardDescription>Cập nhật trạng thái sản xuất có kiểm tra transition.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
-                {order.remaining > 0 ? <Badge tone="warning">Còn công nợ</Badge> : null}
-                {order.scheduleOverdue ? <Badge tone="danger">Lịch đã qua</Badge> : null}
-                {order.upcoming ? <Badge tone="warning">Sắp tới</Badge> : null}
-              </div>
-              {canManage ? (
-                <>
-                  <OrderStatusForm
-                    orderId={order.id}
-                    nextStatuses={normalTransitions}
-                  />
-                  {canCancel ? <CancelOrderDialog orderId={order.id} /> : null}
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Bạn chỉ có quyền xem trạng thái đơn hàng.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Khách hàng</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <Link
-                href={`/manage/customers/${order.customer.id}`}
-                className="font-medium text-foreground hover:text-primary"
-              >
-                {order.customer.name}
-              </Link>
-              <p className="tabular-nums text-muted-foreground">{order.customer.phone}</p>
-              <p className="text-muted-foreground">{order.customer.email ?? "Chưa có email"}</p>
-              <p className="text-muted-foreground">{order.customer.address ?? "Chưa có địa chỉ"}</p>
-              <Button asChild variant="outline" size="sm" className="mt-2">
-                <Link href={`/manage/customers/${order.customer.id}`}>
-                  Mở hồ sơ khách
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Hợp đồng &amp; phiếu thu</CardTitle>
-              <CardDescription>In bằng trình duyệt; xác nhận hợp đồng nội bộ.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <p className="text-muted-foreground">
-                {order.contractConfirmedAt
-                  ? `Đã xác nhận nội bộ bởi ${order.contractConfirmedBy ?? "nhân sự"} lúc ${formatDateTime(order.contractConfirmedAt)}.`
-                  : "Hợp đồng chưa được xác nhận nội bộ."}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {canPrintContract ? <Button asChild variant="outline" size="sm">
-                  <Link href={`/manage/orders/${order.id}/contract`}>
-                    <Printer className="h-4 w-4" aria-hidden="true" />
-                    In hợp đồng
-                  </Link>
-                </Button> : null}
-                {canPrintReceipt ? <Button asChild variant="outline" size="sm">
-                  <Link href={`/manage/orders/${order.id}/receipt`}>In phiếu thu</Link>
-                </Button> : null}
-              </div>
-            </CardContent>
-          </Card>
-
+            ) },
+            { id: "links", label: "Lịch & liên kết", content: (
           <Card>
             <CardHeader>
               <CardTitle>Liên kết vận hành</CardTitle>
-              <CardDescription>Album, task, hóa đơn và giao dịch của đơn.</CardDescription>
+              <CardDescription>Album, task, hoá đơn và giao dịch của đơn.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div>
@@ -519,9 +421,9 @@ export default async function OrderDetailPage({
               </div>
               {hasPermission(actor.permissions, "taichinh.xem") ? (
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground">Hóa đơn / giao dịch</p>
+                  <p className="text-xs font-medium text-muted-foreground">Hoá đơn / giao dịch</p>
                   {linkedInvoices.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">Chưa có hóa đơn.</p>
+                    <p className="text-xs text-muted-foreground">Chưa có hoá đơn.</p>
                   ) : (
                     <ul className="mt-1 space-y-1">
                       {linkedInvoices.map((invoice) => (
@@ -544,6 +446,117 @@ export default async function OrderDetailPage({
                   </Link>
                 </div>
               ) : null}
+            </CardContent>
+          </Card>
+            ) },
+            { id: "contract", label: "Hợp đồng & in ấn", content: (
+          <Card>
+            <CardHeader>
+              <CardTitle>Hợp đồng &amp; phiếu thu</CardTitle>
+              <CardDescription>In bằng trình duyệt; xác nhận hợp đồng nội bộ.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <p className="text-muted-foreground">
+                {order.contractConfirmedAt
+                  ? `Đã xác nhận nội bộ bởi ${order.contractConfirmedBy ?? "nhân sự"} lúc ${formatDateTime(order.contractConfirmedAt)}.`
+                  : "Hợp đồng chưa được xác nhận nội bộ."}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {canPrintContract ? <Button asChild variant="outline" size="sm">
+                  <Link href={`/manage/orders/${order.id}/contract`}>
+                    <Printer className="h-4 w-4" aria-hidden="true" />
+                    In hợp đồng
+                  </Link>
+                </Button> : null}
+                {canPrintReceipt ? <Button asChild variant="outline" size="sm">
+                  <Link href={`/manage/orders/${order.id}/receipt`}>In phiếu thu</Link>
+                </Button> : null}
+              </div>
+            </CardContent>
+          </Card>
+            ) },
+            { id: "history", label: "Lịch sử", content: (
+          <Card>
+            <CardHeader>
+              <CardTitle>Timeline trạng thái</CardTitle>
+              <CardDescription>Ai đổi, khi nào và ghi chú.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ol className="relative space-y-4 border-l border-border pl-5">
+                {order.history.map((entry) => (
+                  <li key={entry.id} className="relative">
+                    <span className="absolute -left-[1.42rem] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone={ORDER_STATUS_META[entry.toStatus].tone}>
+                        {ORDER_STATUS_META[entry.toStatus].label}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground">
+                        {formatDateTime(entry.createdAt)}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {entry.changedByName ?? "Hệ thống"}
+                      </span>
+                    </div>
+                    {entry.note ? (
+                      <p className="mt-1 text-sm text-foreground">{entry.note}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+            ) },
+          ]}
+        />
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Trạng thái</CardTitle>
+              <CardDescription>Cập nhật trạng thái sản xuất có kiểm tra transition.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                {order.remaining > 0 ? <Badge tone="warning">Còn công nợ</Badge> : null}
+                {order.scheduleOverdue ? <Badge tone="danger">Lịch đã qua</Badge> : null}
+                {order.upcoming ? <Badge tone="warning">Sắp tới</Badge> : null}
+              </div>
+              {canManage ? (
+                <>
+                  <OrderStatusForm
+                    orderId={order.id}
+                    nextStatuses={normalTransitions}
+                  />
+                  {canCancel ? <CancelOrderDialog orderId={order.id} /> : null}
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Bạn chỉ có quyền xem trạng thái đơn hàng.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Khách hàng</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <Link
+                href={`/manage/customers/${order.customer.id}`}
+                className="font-medium text-foreground hover:text-primary"
+              >
+                {order.customer.name}
+              </Link>
+              <p className="tabular-nums text-muted-foreground">{order.customer.phone}</p>
+              <p className="text-muted-foreground">{order.customer.email ?? "Chưa có email"}</p>
+              <p className="text-muted-foreground">{order.customer.address ?? "Chưa có địa chỉ"}</p>
+              <Button asChild variant="outline" size="sm" className="mt-2">
+                <Link href={`/manage/customers/${order.customer.id}`}>
+                  Mở hồ sơ khách
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

@@ -30,7 +30,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Hóa đơn" };
+export const metadata = { title: "Hoá đơn" };
 
 export default async function InvoicesPage({
   searchParams,
@@ -39,7 +39,7 @@ export default async function InvoicesPage({
 }) {
   const actor = await requireActor();
   if (!hasPermission(actor.permissions, "taichinh.xem")) {
-    return <ForbiddenState description="Vai trò của bạn không có quyền xem hóa đơn." />;
+    return <ForbiddenState description="Vai trò của bạn không có quyền xem hoá đơn." />;
   }
   const params = await searchParams;
   const db = getDb();
@@ -50,7 +50,7 @@ export default async function InvoicesPage({
   const columns: DataTableColumn<InvoiceView>[] = [
     {
       key: "no",
-      header: "Hóa đơn",
+      header: "Hoá đơn",
       cell: (row) => (
         <div>
           <Link
@@ -154,8 +154,8 @@ export default async function InvoicesPage({
   return (
     <div>
       <PageHeader
-        title="Hóa đơn"
-        description="Hóa đơn dịch vụ có VAT, trạng thái phát hành/đã thu/hủy và bản in chuẩn tiếng Việt."
+        title="Hoá đơn"
+        description="Hoá đơn dịch vụ có VAT, trạng thái phát hành/đã thu/hủy và bản in chuẩn tiếng Việt."
         actions={
           <>
             <Button asChild variant="outline" size="sm">
@@ -169,7 +169,7 @@ export default async function InvoicesPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-4 md:items-end">
           <div>
             <Label htmlFor="invoice-q">Tìm kiếm</Label>
@@ -177,7 +177,7 @@ export default async function InvoicesPage({
               id="invoice-q"
               name="q"
               defaultValue={params.q ?? ""}
-              placeholder="Số hóa đơn, đơn, khách..."
+              placeholder="Số hoá đơn, đơn, khách..."
               className="mt-1.5"
             />
           </div>
@@ -211,12 +211,12 @@ export default async function InvoicesPage({
         columns={columns}
         rows={invoices}
         getRowKey={(row) => row.id}
-        caption="Danh sách hóa đơn"
+        caption="Danh sách hoá đơn"
         empty={
           <EmptyState
             icon={<FileText className="h-6 w-6" aria-hidden />}
-            title="Chưa có hóa đơn"
-            description="Tạo hóa đơn từ một đơn hàng đã có để in hoặc đối soát VAT."
+            title="Chưa có hoá đơn"
+            description="Tạo hoá đơn từ một đơn hàng đã có để in hoặc đối soát VAT."
           />
         }
       />

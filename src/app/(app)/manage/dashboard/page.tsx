@@ -52,30 +52,23 @@ function MetricCard({
   label,
   value,
   hint,
-  icon,
 }: {
   label: string;
   value: string | number;
   hint: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
   return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-4 pt-5">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">
-            {value}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-        </div>
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-          {icon}
-        </span>
-      </CardContent>
-    </Card>
+    <div className="bg-surface px-5 py-4">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1.5 text-[26px] font-medium leading-8 tabular-nums text-foreground">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+    </div>
   );
 }
+
+const KPI_STRIP =
+  "grid gap-px overflow-hidden rounded-lg border border-border bg-[var(--rule)] sm:grid-cols-2 xl:grid-cols-4";
 
 function ChartBar({ value, max }: { value: number; max: number }) {
   const width = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
@@ -317,7 +310,7 @@ export default async function DashboardPage({
 
       <section
         aria-label="Chỉ số vận hành"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className={KPI_STRIP}
       >
         <MetricCard
           label="Khách hàng"
@@ -350,7 +343,7 @@ export default async function DashboardPage({
       {canFinance ? (
         <section
           aria-label="Chỉ số tài chính"
-          className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className={`mt-3 ${KPI_STRIP}`}
         >
           <MetricCard
             label="Doanh thu hôm nay"

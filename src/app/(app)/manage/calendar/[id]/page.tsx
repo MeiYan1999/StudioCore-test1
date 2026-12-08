@@ -249,7 +249,7 @@ export default async function AppointmentDetailPage({
                 </div>
               ) : null}
               {appointment.cancelReason ? (
-                <div className="sm:col-span-2 rounded-lg bg-red-50 p-3 text-sm text-[var(--danger)] dark:bg-red-950/30">
+                <div className="sm:col-span-2 rounded-lg bg-[var(--pill-negative-bg)] p-3 text-sm text-[var(--danger)]">
                   <p className="font-medium">Lý do hủy</p>
                   <p className="mt-1">{appointment.cancelReason}</p>
                 </div>

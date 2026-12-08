@@ -105,7 +105,7 @@ export default async function PaymentSandboxPage() {
         <PaymentSandboxPanel orders={orders} webhookEnabled={webhook.enabled} />
       )}
 
-      <section className="mt-5 rounded-xl border border-border bg-surface p-4 text-sm text-muted-foreground">
+      <section className="mt-5 rounded-lg border border-border bg-surface p-4 text-sm text-muted-foreground">
         <h2 className="text-base font-semibold text-foreground">Thông tin tài khoản nhận tiền</h2>
         <dl className="mt-2 grid gap-2 sm:grid-cols-2">
           <div>

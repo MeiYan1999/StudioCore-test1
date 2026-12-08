@@ -180,7 +180,7 @@ export function StudioPhotoGallery({
             {shown.map((photo) => (
               <article
                 key={photo.id}
-                className="overflow-hidden rounded-xl border border-border bg-surface"
+                className="overflow-hidden rounded-lg border border-border bg-surface"
               >
                 <div className="relative aspect-[3/2] bg-surface-muted">
                   <button
@@ -210,12 +210,12 @@ export function StudioPhotoGallery({
                       </span>
                     ) : null}
                     {photo.favorite ? (
-                      <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="rounded bg-[var(--negative)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                         ♥
                       </span>
                     ) : null}
                     {photo.status === "missing" ? (
-                      <span className="rounded bg-red-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="rounded bg-[var(--negative)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                         Missing
                       </span>
                     ) : null}
@@ -257,7 +257,7 @@ export function StudioPhotoGallery({
           aria-modal="true"
           aria-label={`Ảnh ${currentPhoto.code}`}
         >
-          <div className="mx-auto flex w-full max-w-6xl flex-col overflow-y-auto rounded-xl bg-surface">
+          <div className="mx-auto flex w-full max-w-6xl flex-col overflow-y-auto rounded-lg bg-surface">
             <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="font-mono text-sm font-semibold">

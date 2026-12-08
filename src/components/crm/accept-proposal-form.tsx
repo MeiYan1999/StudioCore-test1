@@ -28,7 +28,7 @@ export function AcceptProposalForm({ token, packages, addons, depositPercent, te
       <fieldset className="space-y-3">
         <legend className="mb-2 text-lg font-semibold">Chọn gói dịch vụ</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          {packages.map((item) => <label key={item.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface p-4 has-checked:border-primary">
+          {packages.map((item) => <label key={item.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-surface p-4 has-checked:border-primary">
             <input className="mt-1.5" type="radio" name="packageId" value={item.id} checked={item.id === packageId} onChange={() => setPackageId(item.id)} required />
             <span className="grid min-w-0 gap-1">
               <strong className="break-words">{item.name}</strong>
@@ -40,7 +40,7 @@ export function AcceptProposalForm({ token, packages, addons, depositPercent, te
       </fieldset>
       {addons.length > 0 && <fieldset className="space-y-2">
         <legend className="mb-2 text-lg font-semibold">Dịch vụ thêm</legend>
-        {addons.map((item) => <label key={item.id} className="flex cursor-pointer gap-3 rounded-xl border border-border bg-surface p-3">
+        {addons.map((item) => <label key={item.id} className="flex cursor-pointer gap-3 rounded-lg border border-border bg-surface p-3">
           <input type="checkbox" name="addonIds" value={item.id} checked={addonIds.includes(item.id)}
             onChange={(e) => setAddonIds(e.target.checked ? [...addonIds, item.id] : addonIds.filter((id) => id !== item.id))} />
           <span className="grid min-w-0 gap-1">
@@ -49,7 +49,7 @@ export function AcceptProposalForm({ token, packages, addons, depositPercent, te
           </span>
         </label>)}
       </fieldset>}
-      <section className="space-y-4 rounded-xl border border-border bg-surface p-4 sm:p-6">
+      <section className="space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6">
         <div className="grid gap-3 rounded-lg bg-surface-muted p-4 sm:grid-cols-2" aria-live="polite">
           <p>Tổng báo giá <strong className="block">{formatVnd(total)}</strong></p>
           <p>Đặt cọc ({depositPercent}%) <strong className="block">{formatVnd(quoteDeposit(total, depositPercent))}</strong></p>

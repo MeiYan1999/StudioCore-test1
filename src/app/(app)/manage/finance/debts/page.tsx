@@ -131,14 +131,14 @@ export default async function DebtsPage({
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Object.entries(data.buckets).map(([bucket, amount]) => (
-          <div key={bucket} className="rounded-xl border border-border bg-surface p-3">
+          <div key={bucket} className="rounded-lg border border-border bg-surface p-3">
             <p className="text-xs text-muted-foreground">{bucket} ngày</p>
             <p className="mt-1 text-lg font-semibold tabular-nums">{formatVnd(amount)}</p>
           </div>
         ))}
       </div>
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-[1.5fr_0.8fr_auto] md:items-end">
           <div>
             <Label htmlFor="debt-q">Tìm kiếm</Label>

@@ -101,11 +101,11 @@ export default async function EquipmentRentalCalendarPage({
       </ul>
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-border bg-surface p-6 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-border bg-surface p-6 text-sm text-muted-foreground">
           Chưa có thiết bị. Thêm thiết bị trong Kho thiết bị để xem lịch thuê.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <table className="w-full min-w-[900px] border-collapse text-sm">
             <caption className="sr-only">Lịch thuê thiết bị trong 14 ngày</caption>
             <thead>

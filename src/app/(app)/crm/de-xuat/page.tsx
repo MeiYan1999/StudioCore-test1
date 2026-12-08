@@ -71,7 +71,7 @@ export default async function ProposalsPage({
       )}
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Tổng đề xuất</span>
             <FileText className="h-4 w-4 text-primary" aria-hidden />
@@ -79,25 +79,25 @@ export default async function ProposalsPage({
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{proposals.length}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Trong chi nhánh đang chọn</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Chờ khách xác nhận</span>
-            <Clock className="h-4 w-4 text-amber-500" aria-hidden />
+            <Clock className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{pendingCount}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đang mở liên kết báo giá</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Khách đã xác nhận</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
+            <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
             {acceptedProposals.length}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đã chuyển thành đơn hàng</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Giá trị đã chốt</span>
             <Wallet className="h-4 w-4 text-primary" aria-hidden />
@@ -110,7 +110,7 @@ export default async function ProposalsPage({
       </section>
 
       {canManage && branches.length > 0 && (
-        <details className="rounded-xl border border-border bg-surface p-4">
+        <details className="rounded-lg border border-border bg-surface p-4">
           <summary className="cursor-pointer font-semibold">+ Tạo đề xuất báo giá mới</summary>
           <div className="mt-4">
             <ProposalForm
@@ -139,7 +139,7 @@ export default async function ProposalsPage({
       </nav>
 
       {visibleProposals.length === 0 && (
-        <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
           Chưa có đề xuất báo giá phù hợp ở chi nhánh này.
         </p>
       )}
@@ -154,7 +154,7 @@ export default async function ProposalsPage({
           return (
             <article
               key={proposal.id}
-              className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+              className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">

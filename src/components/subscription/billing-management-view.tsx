@@ -95,53 +95,53 @@ export function BillingManagementView({
         <div className="flex items-center gap-3">
           <Link
             href="/manage/settings"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-muted-foreground transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Cài đặt
           </Link>
-          <div className="h-4 w-px bg-slate-300 dark:bg-slate-700" />
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <div className="h-4 w-px bg-[var(--control)]" />
+          <h1 className="text-xl font-bold tracking-tight text-muted-foreground">
             Quản lý gói cước &amp; Dịch vụ
           </h1>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
+        <div className="rounded-lg border border-border bg-[var(--pill-negative-bg)] p-4 text-sm text-[var(--pill-negative-fg)]">
           {errorMsg}
         </div>
       )}
 
       {/* Card 1: Gói cước hiện tại của Studio */}
-      <div className="rounded-2xl border border-blue-200/80 bg-gradient-to-r from-blue-50/60 via-indigo-50/40 to-white p-6 shadow-xs dark:border-blue-900/50 dark:from-blue-950/30 dark:via-slate-900 dark:to-slate-900">
+      <div className="rounded-lg border border-border to-white p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <span className="text-xs font-semiboldr text-[var(--pill-info-fg)]">
               Gói dịch vụ đang kích hoạt
             </span>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100">
+              <h2 className="text-2xl font-black text-muted-foreground">
                 {currentPlanData.planName}
               </h2>
               <Badge tone={currentPlanData.isLapsed || daysRemaining === 0 || currentPlanData.isTrial ? "warning" : "success"}>
                 {currentPlanData.isLapsed ? "Hết hạn · Chỉ xem" : daysRemaining === 0 ? "Đã hết hạn" : currentPlanData.isTrial ? "Dùng thử" : "Đang hoạt động"}
               </Badge>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
               Studio: <strong>{currentPlanData.tenant.name}</strong>
             </p>
           </div>
 
-          <div className="rounded-xl bg-white/80 dark:bg-slate-800/80 p-3.5 border border-slate-200/70 dark:border-slate-700/70 text-right min-w-44">
-            <span className="text-xs text-slate-500">Thời hạn sử dụng</span>
-            <p className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+          <div className="rounded-lg bg-white/80 p-3.5 border border-border text-right min-w-44">
+            <span className="text-xs text-muted-foreground">Thời hạn sử dụng</span>
+            <p className="text-sm font-bold text-muted-foreground mt-0.5">
               {currentPlanData.tenant.planExpiresAt
                 ? currentPlanData.tenant.planExpiresAt.toLocaleDateString("vi-VN", { timeZone: VIETNAM_TIME_ZONE })
                 : "Không giới hạn"}
             </p>
             {daysRemaining !== null && daysRemaining > 0 && (
-              <span className="inline-block mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+              <span className="inline-block mt-1 text-xs font-medium text-[var(--pill-warning-fg)]">
                 (Còn {daysRemaining} ngày)
               </span>
             )}
@@ -153,17 +153,17 @@ export function BillingManagementView({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="text-lg font-bold text-muted-foreground">
               Bảng giá nâng cấp & gia hạn
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Gói mới áp dụng ngay khi thanh toán. Thời hạn trả phí còn lại được cộng dồn;
               thời gian dùng thử không chuyển sang gói trả phí. Dữ liệu hiện có không bị xóa.
             </p>
           </div>
 
           {/* Billing Cycle Switcher */}
-          <div className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-800">
+          <div className="inline-flex rounded-full border border-border bg-[var(--pill-neutral-bg)] p-1">
             <button
               type="button"
               aria-pressed={billingCycle === "monthly"}
@@ -171,8 +171,8 @@ export function BillingManagementView({
               onClick={() => setBillingCycle("monthly")}
               className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                 billingCycle === "monthly"
-                  ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
+                  ? "bg-white text-[var(--pill-info-fg)] shadow-xs"
+                  : "text-muted-foreground hover:text-muted-foreground"
               }`}
             >
               Theo tháng
@@ -184,12 +184,12 @@ export function BillingManagementView({
               onClick={() => setBillingCycle("yearly")}
               className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all flex items-center gap-1 ${
                 billingCycle === "yearly"
-                  ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400"
+                  ? "bg-white text-[var(--pill-info-fg)] shadow-xs"
+                  : "text-muted-foreground hover:text-muted-foreground"
               }`}
             >
               Theo năm
-              <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] text-emerald-700 font-bold">
+              <span className="rounded-full bg-[var(--pill-positive-bg)] px-1.5 py-0.2 text-[10px] text-[var(--pill-positive-fg)] font-bold">
                 -2 tháng
               </span>
             </button>
@@ -204,19 +204,19 @@ export function BillingManagementView({
             return (
               <div
                 key={key}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs dark:bg-slate-900 ${highlighted ? "border-2 border-blue-600" : "border-slate-200/90 dark:border-slate-800"}`}
+                className={`flex flex-col justify-between rounded-lg border bg-white p-5 shadow-xs ${highlighted ? "border-2 border-border" : "border-border"}`}
               >
                 <div className="space-y-3">
                   <h4 className="text-base font-bold">{plan.name}</h4>
-                  <p className="min-h-8 text-xs text-slate-500">{plan.description}</p>
+                  <p className="min-h-8 text-xs text-muted-foreground">{plan.description}</p>
                   <p>
                     <strong className="text-2xl font-black">{formatVnd(plan[billingCycle])}</strong>
-                    <span className="ml-1 text-xs text-slate-500">/{billingCycle === "yearly" ? "năm" : "tháng"}</span>
+                    <span className="ml-1 text-xs text-muted-foreground">/{billingCycle === "yearly" ? "năm" : "tháng"}</span>
                   </p>
-                  <ul className="space-y-2 pt-2 text-xs text-slate-600 dark:text-slate-300">
+                  <ul className="space-y-2 pt-2 text-xs text-muted-foreground">
                     {planFeatures(key).map((item) => (
                       <li key={item} className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                        <Check className="h-4 w-4 shrink-0 text-[var(--pill-positive-fg)]" />
                         {item}
                       </li>
                     ))}
@@ -241,23 +241,23 @@ export function BillingManagementView({
       </div>
 
       {/* Card 3: Lịch sử nạp / thanh toán gói */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <History className="h-4 w-4 text-slate-500" />
+      <div className="rounded-lg border border-border bg-white p-5 shadow-xs">
+        <h3 className="text-base font-bold text-muted-foreground flex items-center gap-2">
+          <History className="h-4 w-4 text-muted-foreground" />
           Lịch sử giao dịch gói cước
         </h3>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-muted-foreground mt-0.5">
           Nhật ký các lần thanh toán và gia hạn dịch vụ của studio.
         </p>
 
         {subscriptionHistory.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400">
+          <div className="py-8 text-center text-xs text-muted-foreground">
             Chưa có giao dịch thanh toán gói cước nào.
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 text-slate-500 dark:border-slate-800">
+              <thead className="border-b border-border text-muted-foreground">
                 <tr>
                   <th className="py-2.5 pr-4 font-semibold">Mã chuyển khoản</th>
                   <th className="py-2.5 pr-4 font-semibold">Gói cước</th>
@@ -267,22 +267,22 @@ export function BillingManagementView({
                   <th className="py-2.5 font-semibold">Thời gian</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border dark:divide-border">
                 {subscriptionHistory.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850">
-                    <td className="py-3 pr-4 font-mono font-bold text-blue-600 dark:text-blue-400">
+                  <tr key={sub.id} className="hover:bg-[var(--active)]">
+                    <td className="py-3 pr-4 font-mono font-bold text-[var(--pill-info-fg)]">
                       {sub.transferCode ?? sub.code}
                       {sub.transactionRef && <div className="font-normal text-muted-foreground">Tham chiếu: {sub.transactionRef}</div>}
                     </td>
-                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200 uppercase">
+                    <td className="py-3 pr-4 font-semibold text-muted-foreground">
                       {planName(sub.plan)}
                     </td>
-                    <td className="py-3 pr-4 text-slate-500">
+                    <td className="py-3 pr-4 text-muted-foreground">
                       {sub.gateway === "manual_admin"
                         ? "Thủ công"
                         : sub.billingCycle === "yearly" ? "1 năm" : "1 tháng"}
                     </td>
-                    <td className="py-3 pr-4 font-bold text-slate-900 dark:text-slate-100">
+                    <td className="py-3 pr-4 font-bold text-muted-foreground">
                       {formatVnd(sub.receivedAmount ?? sub.amount)}
                     </td>
                     <td className="py-3 pr-4">
@@ -290,7 +290,7 @@ export function BillingManagementView({
                         {sub.status === "completed" ? "Đã kích hoạt" : sub.status === "review_required" ? "Chờ đối soát" : sub.expiresAt.getTime() <= nowMs ? "Mã hết hạn" : "Đang chờ"}
                       </Badge>
                     </td>
-                    <td className="py-3 text-slate-500">
+                    <td className="py-3 text-muted-foreground">
                       <DateTimeText value={sub.paidAt ?? sub.createdAt} />
                     </td>
                   </tr>

@@ -236,38 +236,38 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
   const getFeatureIcon = (icon: AiHubFeatureConfig["icon"]) => {
     switch (icon) {
       case "bot":
-        return <Tv className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />;
+        return <Tv className="h-5 w-5 text-[var(--pill-info-fg)]" />;
       case "messenger":
-        return <MessageSquare className="h-5 w-5 text-sky-600 dark:text-sky-400" />;
+        return <MessageSquare className="h-5 w-5 text-[var(--pill-info-fg)]" />;
       case "ads":
-        return <TrendingUp className="h-5 w-5 text-amber-600 dark:text-amber-400" />;
+        return <TrendingUp className="h-5 w-5 text-[var(--pill-warning-fg)]" />;
       case "social":
-        return <Sparkles className="h-5 w-5 text-pink-600 dark:text-pink-400" />;
+        return <Sparkles className="h-5 w-5 text-[var(--pill-info-fg)]" />;
       case "photo":
-        return <Palette className="h-5 w-5 text-rose-600 dark:text-rose-400" />;
+        return <Palette className="h-5 w-5 text-[var(--pill-negative-fg)]" />;
       case "learning":
-        return <BrainCircuit className="h-5 w-5 text-teal-600 dark:text-teal-400" />;
+        return <BrainCircuit className="h-5 w-5 text-[var(--pill-positive-fg)]" />;
       default:
-        return <Bot className="h-5 w-5 text-blue-600 dark:text-blue-400" />;
+        return <Bot className="h-5 w-5 text-[var(--pill-info-fg)]" />;
     }
   };
 
   const getFeatureIconBg = (icon: AiHubFeatureConfig["icon"]) => {
     switch (icon) {
       case "bot":
-        return "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-100 dark:border-indigo-900/50";
+        return "bg-[var(--pill-info-bg)] border-border";
       case "messenger":
-        return "bg-sky-50 dark:bg-sky-950/40 border-sky-100 dark:border-sky-900/50";
+        return "bg-[var(--pill-info-bg)] border-border";
       case "ads":
-        return "bg-amber-50 dark:bg-amber-950/40 border-amber-100 dark:border-amber-900/50";
+        return "bg-[var(--pill-warning-bg)] border-border";
       case "social":
-        return "bg-pink-50 dark:bg-pink-950/40 border-pink-100 dark:border-pink-900/50";
+        return "bg-[var(--pill-info-bg)] border-border";
       case "photo":
-        return "bg-rose-50 dark:bg-rose-950/40 border-rose-100 dark:border-rose-900/50";
+        return "bg-[var(--pill-negative-bg)] border-border";
       case "learning":
-        return "bg-teal-50 dark:bg-teal-950/40 border-teal-100 dark:border-teal-900/50";
+        return "bg-[var(--pill-positive-bg)] border-border";
       default:
-        return "bg-blue-50 dark:bg-blue-950/40 border-blue-100 dark:border-blue-900/50";
+        return "bg-[var(--pill-info-bg)] border-border";
     }
   };
 
@@ -278,16 +278,16 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
         <div className="flex items-center gap-3">
           <Link
             href="/manage/settings"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-muted-foreground transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Quay lại
           </Link>
-          <div className="h-4 w-px bg-slate-300 dark:bg-slate-700" />
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <div className="h-4 w-px bg-[var(--control)]" />
+          <h1 className="text-xl font-bold tracking-tight text-muted-foreground">
             Trung tâm AI
           </h1>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
+          <span className="rounded-full bg-[var(--pill-neutral-bg)] px-2 py-0.5 text-xs font-medium text-muted-foreground border border-border">
             v2 - Hub
           </span>
         </div>
@@ -297,8 +297,8 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
             role={feedbackTone === "error" ? "alert" : "status"}
             className={
               feedbackTone === "error"
-                ? "rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800 animate-in fade-in"
-                : "rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800 animate-in fade-in"
+                ? "rounded-lg bg-[var(--pill-negative-bg)] px-3 py-1.5 text-xs font-medium text-[var(--pill-negative-fg)] border border-border animate-in fade-in"
+                : "rounded-lg bg-[var(--pill-positive-bg)] px-3 py-1.5 text-xs font-medium text-[var(--pill-positive-fg)] border border-border animate-in fade-in"
             }
           >
             {feedbackMessage}
@@ -309,27 +309,27 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
       {/* Top 4 Metrics Row */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {/* Metric 1: Số API Key */}
-        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-lg border border-border bg-white p-4">
+          <p className="text-xs font-semiboldr text-muted-foreground">
             SỐ API KEY
           </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold tracking-tight text-muted-foreground">
             {data.metrics.activeKeys}/{data.metrics.totalKeys}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             {data.metrics.activeKeys} hoạt động
           </p>
         </div>
 
         {/* Metric 2: Tính năng đang bật */}
-        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-lg border border-border bg-white p-4">
+          <p className="text-xs font-semiboldr text-muted-foreground">
             TÍNH NĂNG ĐANG BẬT
           </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold tracking-tight text-muted-foreground">
             {data.metrics.activeFeatures}/{data.metrics.totalFeatures}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             {data.metrics.activeFeatures === data.metrics.totalFeatures
               ? "Tất cả đang bật"
               : `${data.metrics.totalFeatures - data.metrics.activeFeatures} tính năng tắt`}
@@ -337,48 +337,48 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
         </div>
 
         {/* Metric 3: Chi phí tháng này */}
-        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-lg border border-border bg-white p-4">
+          <p className="text-xs font-semiboldr text-muted-foreground">
             CHI PHÍ THÁNG NÀY
           </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold tracking-tight text-muted-foreground">
             ${data.metrics.costThisMonthUsd.toFixed(4)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             ~ {data.metrics.costThisMonthVnd.toLocaleString("vi-VN")}đ
           </p>
         </div>
 
         {/* Metric 4: Tổng định mức */}
-        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-lg border border-border bg-white p-4">
+          <p className="text-xs font-semiboldr text-muted-foreground">
             TỔNG ĐỊNH MỨC
           </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="mt-2 text-2xl font-bold tracking-tight text-muted-foreground">
             ${data.metrics.totalBudgetUsd.toFixed(2)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             Đã dùng {data.metrics.budgetPercent.toFixed(1)}%
           </p>
         </div>
       </div>
 
       {/* Tabs navigation */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800">
+      <div className="flex border-b border-border">
         <div className="flex space-x-1 sm:space-x-2">
           <button
             type="button"
             onClick={() => setActiveTab("keys")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === "keys"
-                ? "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-400"
-                : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "border-border text-[var(--pill-info-fg)]"
+                : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
             <KeyRound className="h-4 w-4" />
             API Keys
             {data.metrics.totalKeys > 0 && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+              <span className="rounded-full bg-[var(--pill-neutral-bg)] px-2 py-0.5 text-xs text-muted-foreground">
                 {data.metrics.totalKeys}
               </span>
             )}
@@ -389,13 +389,13 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
             onClick={() => setActiveTab("features")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === "features"
-                ? "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-400"
-                : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "border-border text-[var(--pill-info-fg)]"
+                : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
             <Sliders className="h-4 w-4" />
             Tính năng
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+            <span className="rounded-full bg-[var(--pill-info-bg)] px-2 py-0.5 text-xs text-[var(--pill-info-fg)]">
               {data.metrics.activeFeatures}/{data.metrics.totalFeatures}
             </span>
           </button>
@@ -405,8 +405,8 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
             onClick={() => setActiveTab("reports")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === "reports"
-                ? "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-400"
-                : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "border-border text-[var(--pill-info-fg)]"
+                : "border-transparent text-muted-foreground hover:text-muted-foreground"
             }`}
           >
             <TrendingUp className="h-4 w-4" />
@@ -418,19 +418,19 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
       {/* TAB 1: API KEYS */}
       {activeTab === "keys" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-white p-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base font-semibold text-muted-foreground">
                 Pool API Key tập trung & Tự động Fallback
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Các key được xoay vòng dùng chung. Khi một key gặp lỗi 429 hoặc cạn quota, hệ thống sẽ tự động chuyển sang key dự phòng tiếp theo.
               </p>
             </div>
             <Button
               type="button"
               onClick={() => setShowAddKeyModal(true)}
-              className="bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="bg-primary text-white hover:bg-primary/90"
             >
               <Plus className="h-4 w-4 mr-1.5" />
               Thêm API Key
@@ -438,14 +438,14 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
           </div>
 
           {data.apiKeys.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900/50">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+            <div className="rounded-lg border border-dashed border-border bg-white p-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)]">
                 <KeyRound className="h-6 w-6" />
               </div>
-              <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="mt-3 text-sm font-semibold text-muted-foreground">
                 Chưa có API Key nào trong Pool
               </h3>
-              <p className="mx-auto mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+              <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
                 Thêm API Key từ OpenAI, Google Gemini hoặc Anthropic Claude để các tính năng AI bắt đầu hoạt động với cơ chế tự động fallback.
               </p>
               <Button
@@ -463,15 +463,15 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
               {data.apiKeys.map((key) => (
                 <div
                   key={key.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-white p-4"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-semibold text-xs uppercase">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)] font-semibold text-xs">
                       {key.provider.slice(0, 3)}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                        <span className="font-semibold text-sm text-muted-foreground">
                           {key.name}
                         </span>
                         <Badge
@@ -489,20 +489,20 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                               ? "Tạm dừng"
                               : "Lỗi quota"}
                         </Badge>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-muted-foreground">
                           Ưu tiên #{key.priority}
                         </span>
                       </div>
-                      <div className="mt-1 flex items-center gap-2 text-xs text-slate-500 font-mono">
+                      <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground font-mono">
                         <span>{key.keyMasked}</span>
                         <button
                           type="button"
                           onClick={() => copyToClipboard(key.keyMasked, key.id)}
-                          className="hover:text-blue-600"
+                          className="hover:text-[var(--pill-info-fg)]"
                           title="Copy"
                         >
                           {copiedKeyId === key.id ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            <Check className="h-3.5 w-3.5 text-[var(--pill-positive-fg)]" />
                           ) : (
                             <Copy className="h-3.5 w-3.5" />
                           )}
@@ -537,7 +537,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                       size="sm"
                       onClick={() => handleDeleteKey(key.id, key.name)}
                       disabled={isPending}
-                      className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      className="text-[var(--pill-negative-fg)] hover:text-[var(--pill-negative-fg)] hover:bg-primary/90"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -550,16 +550,16 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
           {/* Modal / Dialog thêm API Key */}
           {showAddKeyModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <div className="w-full max-w-md rounded-lg border border-border bg-white p-6">
+                <h3 className="text-lg font-bold text-muted-foreground">
                   Thêm API Key mới vào Pool
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Key được mã hóa bảo mật chuẩn AES-GCM và lưu an toàn.
                 </p>
 
                 {addKeyError && (
-                  <div className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700 border border-rose-200">
+                  <div className="mt-3 rounded-lg bg-[var(--pill-negative-bg)] p-3 text-xs text-[var(--pill-negative-fg)] border border-border">
                     {addKeyError}
                   </div>
                 )}
@@ -571,7 +571,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                       id="key-provider"
                       name="provider"
                       defaultValue="openai"
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                      className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                     >
                       <option value="openai">OpenAI (GPT-4o, GPT-4o Mini)</option>
                       <option value="gemini">Google Gemini (Gemini 1.5/2.5)</option>
@@ -628,7 +628,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                     <Button
                       type="submit"
                       disabled={isPending}
-                      className="bg-blue-600 text-white hover:bg-blue-700"
+                      className="bg-primary text-white hover:bg-primary/90"
                     >
                       {isPending ? "Đang lưu..." : "Lưu API Key"}
                     </Button>
@@ -646,27 +646,27 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
           {data.features.map((feature) => (
             <div
               key={feature.id}
-              className={`rounded-2xl border transition-all ${
+              className={`rounded-lg border transition-all ${
                 feature.enabled
-                  ? "border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-                  : "border-slate-200/50 bg-slate-50/60 opacity-75 dark:border-slate-800/60 dark:bg-slate-900/40"
+                  ? "border-border bg-white"
+                  : "border-border bg-[var(--pill-neutral-bg)] opacity-75"
               } p-4 sm:p-5`}
             >
               {/* Feature Card Top Row: Icon + Title + Switch */}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3.5">
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${getFeatureIconBg(
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${getFeatureIconBg(
                       feature.icon,
                     )}`}
                   >
                     {getFeatureIcon(feature.icon)}
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-base font-semibold text-muted-foreground">
                       {feature.name}
                     </h3>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+                    <p className="mt-0.5 text-xs text-muted-foreground max-w-2xl leading-relaxed">
                       {feature.description}
                     </p>
                   </div>
@@ -681,7 +681,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                       onChange={() => handleToggleFeature(feature.id, feature.enabled)}
                       className="peer sr-only"
                     />
-                    <div className="peer h-6 w-11 rounded-full bg-slate-200 after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-hidden dark:bg-slate-700 dark:after:border-slate-600"></div>
+                    <div className="peer h-6 w-11 rounded-full bg-[var(--pill-neutral-bg)] after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-border after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-hidden dark:after:border-border"></div>
                   </label>
                 </div>
               </div>
@@ -690,7 +690,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:gap-4">
                 {/* 1. Mô hình AI */}
                 <div className="sm:col-span-5">
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">
                     Mô hình AI
                   </label>
                   <select
@@ -699,7 +699,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                     onChange={(e) =>
                       handleUpdateFeatureField(feature.id, "model", e.target.value)
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 disabled:opacity-60"
+                    className="w-full rounded-lg border border-border bg-white px-3 py-1.5 text-sm text-muted-foreground  focus:outline-hidden disabled:opacity-60"
                   >
                     {feature.modelOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -711,7 +711,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
 
                 {/* 2. Định mức USD/tháng */}
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">
                     Định mức USD/tháng
                   </label>
                   <Input
@@ -734,7 +734,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
 
                 {/* 3. Cảnh báo khi đạt % */}
                 <div className="sm:col-span-3">
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">
                     Cảnh báo khi đạt %
                   </label>
                   <Input
@@ -757,20 +757,20 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
               </div>
 
               {/* Feature Card Bottom Row: Usage tokens & Budget status & Reset */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800/80">
-                <span className="text-slate-500 dark:text-slate-400">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+                <span className="text-muted-foreground">
                   Đã dùng tháng này:{" "}
-                  <strong className="text-slate-700 dark:text-slate-300">
+                  <strong className="text-muted-foreground">
                     {feature.tokensUsed} token
                   </strong>{" "}
                   •{" "}
-                  <strong className="text-slate-700 dark:text-slate-300">
+                  <strong className="text-muted-foreground">
                     {feature.callsCount} lượt gọi
                   </strong>
                 </span>
 
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-slate-600 dark:text-slate-400">
+                  <span className="font-mono text-muted-foreground">
                     ${feature.usedUsd.toFixed(4)} / ${feature.budgetUsd} (
                     {(feature.budgetUsd > 0
                       ? (feature.usedUsd / feature.budgetUsd) * 100
@@ -781,7 +781,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                   <button
                     type="button"
                     onClick={() => handleResetStats(feature.id, feature.name)}
-                    className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                    className="inline-flex items-center gap-1 font-medium text-[var(--pill-info-fg)] hover:text-[var(--pill-info-fg)]"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Reset số liệu
@@ -797,45 +797,45 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
       {activeTab === "reports" && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <span className="text-xs font-semibold text-slate-500">TỔNG REQUEST AI</span>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="rounded-lg border border-border bg-white p-4">
+              <span className="text-xs font-semibold text-muted-foreground">TỔNG REQUEST AI</span>
+              <p className="mt-1 text-2xl font-bold text-muted-foreground">
                 {data.features.reduce((s, f) => s + f.callsCount, 0)} lượt
               </p>
-              <p className="mt-1 text-xs text-slate-500">Trong chu kỳ tháng hiện tại</p>
+              <p className="mt-1 text-xs text-muted-foreground">Trong chu kỳ tháng hiện tại</p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <span className="text-xs font-semibold text-slate-500">TỔNG TOKEN TIÊU THỤ</span>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="rounded-lg border border-border bg-white p-4">
+              <span className="text-xs font-semibold text-muted-foreground">TỔNG TOKEN TIÊU THỤ</span>
+              <p className="mt-1 text-2xl font-bold text-muted-foreground">
                 {data.features.reduce((s, f) => s + f.tokensUsed, 0).toLocaleString("vi-VN")}
               </p>
-              <p className="mt-1 text-xs text-slate-500">Bao gồm input & output tokens</p>
+              <p className="mt-1 text-xs text-muted-foreground">Bao gồm input & output tokens</p>
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <span className="text-xs font-semibold text-slate-500">TỈ LỆ THÀNH CÔNG</span>
-              <p className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-lg border border-border bg-white p-4">
+              <span className="text-xs font-semibold text-muted-foreground">TỈ LỆ THÀNH CÔNG</span>
+              <p className="mt-1 text-2xl font-bold text-[var(--pill-positive-fg)]">
                 100.0%
               </p>
-              <p className="mt-1 text-xs text-slate-500">Tự động fallback thành công</p>
+              <p className="mt-1 text-xs text-muted-foreground">Tự động fallback thành công</p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="rounded-lg border border-border bg-white p-5">
+            <h3 className="text-base font-semibold text-muted-foreground">
               Nhật ký gọi AI & Jobs gần đây
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Toàn bộ các tác vụ phân tích album, soạn thảo và xử lý ảnh tự động.
             </p>
 
             {recentJobs.length === 0 ? (
-              <div className="mt-6 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+              <div className="mt-6 py-8 text-center text-xs text-muted-foreground">
                 Chưa có job gọi AI nào trong hệ thống. Khi các tác vụ xử lý ảnh hoặc chat AI chạy, log chi tiết sẽ hiển thị ở đây.
               </div>
             ) : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+                  <thead className="border-b border-border text-muted-foreground">
                     <tr>
                       <th className="py-2 pr-4 font-semibold">Mã Job</th>
                       <th className="py-2 pr-4 font-semibold">Tác vụ</th>
@@ -845,19 +845,19 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                       <th className="py-2 font-semibold">Thời gian</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border dark:divide-border">
                     {recentJobs.map((job) => (
-                      <tr key={job.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850">
-                        <td className="py-2.5 pr-4 font-mono text-slate-600 dark:text-slate-400">
+                      <tr key={job.id} className="hover:bg-[var(--active)]">
+                        <td className="py-2.5 pr-4 font-mono text-muted-foreground">
                           {job.id.slice(0, 8)}
                         </td>
-                        <td className="py-2.5 pr-4 font-medium text-slate-800 dark:text-slate-200">
+                        <td className="py-2.5 pr-4 font-medium text-muted-foreground">
                           {job.type}
                         </td>
-                        <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-400">
+                        <td className="py-2.5 pr-4 text-muted-foreground">
                           {job.provider}
                         </td>
-                        <td className="py-2.5 pr-4 font-mono text-slate-700 dark:text-slate-300">
+                        <td className="py-2.5 pr-4 font-mono text-muted-foreground">
                           {formatVnd(job.estimatedCost)}
                         </td>
                         <td className="py-2.5 pr-4">
@@ -873,7 +873,7 @@ export function AiHubView({ initialData, recentJobs = [] }: AiHubViewProps) {
                             {job.status}
                           </Badge>
                         </td>
-                        <td className="py-2.5 text-slate-500">
+                        <td className="py-2.5 text-muted-foreground">
                           <DateTimeText value={job.createdAt} />
                         </td>
                       </tr>

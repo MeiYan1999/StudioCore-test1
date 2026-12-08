@@ -48,7 +48,7 @@ export function StudioSettingsForm({ settings }: { settings: Settings }) {
       {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
       {state.status === "success" ? <Alert tone="success">{state.message}</Alert> : null}
 
-      <section className="rounded-xl border border-border bg-surface p-4">
+      <section className="rounded-lg border border-border bg-surface p-4">
         <h2 className="text-base font-semibold">Thông tin studio</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div>
@@ -104,7 +104,7 @@ export function StudioSettingsForm({ settings }: { settings: Settings }) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-4">
+      <section className="rounded-lg border border-border bg-surface p-4">
         <h2 className="text-base font-semibold">Tài khoản ngân hàng / VietQR</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div>
@@ -129,7 +129,7 @@ export function StudioSettingsForm({ settings }: { settings: Settings }) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-4">
+      <section className="rounded-lg border border-border bg-surface p-4">
         <h2 className="text-base font-semibold">Giờ làm việc</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <div>
@@ -150,7 +150,7 @@ export function StudioSettingsForm({ settings }: { settings: Settings }) {
         </p>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-4">
+      <section className="rounded-lg border border-border bg-surface p-4">
         <h2 className="text-base font-semibold">Mẫu thông báo</h2>
         <div className="mt-3 space-y-3">
           <div>

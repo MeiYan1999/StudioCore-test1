@@ -550,7 +550,7 @@ export function TaskBoard({
           {TASK_STATUSES.map((status) => {
             const items = tasks.filter((task) => task.status === status);
             return (
-              <section key={status} className="rounded-xl border border-border bg-surface p-2">
+              <section key={status} className="rounded-lg border border-border bg-surface p-2">
                 <header className="flex items-center justify-between px-1 py-1">
                   <h3 className="text-sm font-semibold">
                     {TASK_STATUS_META[status].label}

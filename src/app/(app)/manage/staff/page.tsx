@@ -101,18 +101,6 @@ export default async function StaffPage() {
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href="/manage/staff/attendance">
-                <LogIn className="h-4 w-4" aria-hidden />
-                Chấm công
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/staff/leave">
-                <CalendarClock className="h-4 w-4" aria-hidden />
-                Nghỉ phép
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
               <Link href="/manage/payroll">
                 <Users className="h-4 w-4" aria-hidden />
                 Bảng lương

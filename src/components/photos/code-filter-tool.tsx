@@ -1284,12 +1284,12 @@ export function CodeFilterTool({
         <div className="flex items-center gap-3">
           <Link
             href="/manage/photos"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             title="Quay lại danh sách album"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)]">
             <FolderArchive className="h-5 w-5" />
           </div>
           <div>
@@ -1307,14 +1307,14 @@ export function CodeFilterTool({
           variant="outline"
           size="sm"
           onClick={() => setIsNotesModalOpen(true)}
-          className="rounded-xl border-border bg-surface hover:bg-muted text-xs sm:text-sm font-medium shadow-2xs gap-2 self-start sm:self-auto"
+          className="rounded-lg border-border bg-surface hover:bg-muted text-xs sm:text-sm font-medium gap-2 self-start sm:self-auto"
         >
-          <FileText className="h-4 w-4 text-amber-500" />
+          <FileText className="h-4 w-4 text-[var(--pill-warning-fg)]" />
           <span>Ghi chú khách chọn</span>
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200/70 bg-blue-50/60 px-3 py-2 dark:border-blue-900/50 dark:bg-blue-950/20">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-[var(--pill-info-bg)] px-3 py-2">
         <p className="text-xs text-muted-foreground">
           Gói miễn phí: 0/5 album đã dùng · hồi lượt 01/12/2026
         </p>
@@ -1330,10 +1330,10 @@ export function CodeFilterTool({
       </div>
 
       <div className="grid grid-cols-1 gap-5 items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-2xs space-y-4">
+        <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
                 1
               </span>
               <h2 className="text-sm font-bold text-foreground md:text-base">
@@ -1357,7 +1357,7 @@ export function CodeFilterTool({
                 aria-expanded={isDropdownOpen}
                 aria-controls="album-filter-options"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex w-full items-center justify-between rounded-xl border border-border/90 bg-background px-3.5 py-2.5 text-left text-xs transition-colors hover:border-blue-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+                className="flex w-full items-center justify-between rounded-lg border border-border/90 bg-background px-3.5 py-2.5 text-left text-xs transition-colors  focus:outline-hidden focus:ring-2 "
               >
                 <div className="flex items-center gap-2 truncate text-muted-foreground">
                   <Search className="h-3.5 w-3.5 shrink-0" />
@@ -1373,7 +1373,7 @@ export function CodeFilterTool({
               </button>
 
               {isDropdownOpen && (
-                <div id="album-filter-options" className="absolute top-full left-0 right-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-xl">
+                <div id="album-filter-options" className="absolute top-full left-0 right-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-surface p-1.5">
                   <div className="p-1 pb-1.5">
                     <Input
                       type="text"
@@ -1396,7 +1396,7 @@ export function CodeFilterTool({
                           type="button"
                           onClick={() => void handleSelectAlbum(album)}
                           className={`flex w-full items-center justify-between px-3 py-2 text-left rounded-lg transition-colors hover:bg-muted ${
-                            selectedAlbumId === album.id ? "bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" : ""
+                            selectedAlbumId === album.id ? "bg-[var(--pill-info-bg)] font-semibold text-[var(--pill-info-fg)]" : ""
                           }`}
                         >
                           <div className="truncate">
@@ -1407,7 +1407,7 @@ export function CodeFilterTool({
                             </p>
                           </div>
                           {selectedAlbumId === album.id && (
-                            <Check className="h-3.5 w-3.5 text-blue-600 shrink-0 ml-2" />
+                            <Check className="h-3.5 w-3.5 text-[var(--pill-info-fg)] shrink-0 ml-2" />
                           )}
                         </button>
                       ))
@@ -1428,7 +1428,7 @@ export function CodeFilterTool({
               onChange={(e) => setText(e.target.value)}
               rows={8}
               placeholder="Dán mã từ Zalo, Excel… hoặc chọn album ở trên"
-              className="w-full resize-y rounded-xl border border-border/80 bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+              className="w-full resize-y rounded-lg border border-border/80 bg-background p-3.5 font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground  focus:outline-hidden focus:ring-2 "
             />
           </div>
 
@@ -1437,7 +1437,7 @@ export function CodeFilterTool({
             <span>Mã sẽ được tự động nhận diện và đối chiếu với ảnh gốc.</span>
           </p>
 
-          <details className="group rounded-xl border border-border/80">
+          <details className="group rounded-lg border border-border/80">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold text-foreground">
               <span>
                 Tùy chọn mã ảnh · {mode === "numeric" ? "Chỉ lấy số" : "Chữ và số"}
@@ -1447,14 +1447,14 @@ export function CodeFilterTool({
             <div className="space-y-3 border-t border-border/70 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-foreground">Nhận diện mã</span>
-                <div className="inline-flex rounded-xl border border-border/60 bg-muted/60 p-0.5">
+                <div className="inline-flex rounded-lg border border-border/60 bg-muted/60 p-0.5">
                   <button
                     type="button"
                     aria-pressed={mode === "alphanumeric"}
                     onClick={() => setMode("alphanumeric")}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       mode === "alphanumeric"
-                        ? "bg-blue-600 text-white shadow-2xs"
+                        ? "bg-primary text-white"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -1466,7 +1466,7 @@ export function CodeFilterTool({
                     onClick={() => setMode("numeric")}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       mode === "numeric"
-                        ? "bg-blue-600 text-white shadow-2xs"
+                        ? "bg-primary text-white"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -1480,7 +1480,7 @@ export function CodeFilterTool({
                   <button
                     type="button"
                     onClick={() => void handleCopyNewline()}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors  hover:bg-muted"
                   >
                     <Copy className="h-3 w-3 text-muted-foreground" />
                     <span>Xuống dòng</span>
@@ -1488,7 +1488,7 @@ export function CodeFilterTool({
                   <button
                     type="button"
                     onClick={() => void handleCopyComma()}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors  hover:bg-muted"
                   >
                     <Copy className="h-3 w-3 text-muted-foreground" />
                     <span>Dấu phẩy</span>
@@ -1496,7 +1496,7 @@ export function CodeFilterTool({
                   <button
                     type="button"
                     onClick={() => void handleCopySpace()}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors  hover:bg-muted"
                   >
                     <Copy className="h-3 w-3 text-muted-foreground" />
                     <span>Dấu cách</span>
@@ -1504,7 +1504,7 @@ export function CodeFilterTool({
                   <button
                     type="button"
                     onClick={() => void handleCopyWithExtension()}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-blue-400 hover:bg-muted"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition-colors  hover:bg-muted"
                   >
                     <Copy className="h-3 w-3 text-muted-foreground" />
                     <span>Có đuôi file</span>
@@ -1515,10 +1515,10 @@ export function CodeFilterTool({
           </details>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-2xs space-y-4 flex flex-col justify-between">
+        <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-border/50 pb-3">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
                 2
               </span>
               <h2 className="text-sm font-bold text-foreground md:text-base">
@@ -1538,15 +1538,15 @@ export function CodeFilterTool({
             />
 
             <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
-              <div className="flex flex-col justify-between space-y-3 rounded-xl border border-border bg-background p-3.5 shadow-2xs">
+              <div className="flex flex-col justify-between space-y-3 rounded-lg border border-border bg-background p-3.5">
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
                     <span className="flex items-center gap-1.5">
-                      <FolderOpen className="h-4 w-4 text-blue-600" />
+                      <FolderOpen className="h-4 w-4 text-[var(--pill-info-fg)]" />
                       Ảnh gốc
                     </span>
                     {inputFolderName && (
-                      <span className="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] text-blue-600 dark:bg-blue-950">
+                      <span className="shrink-0 rounded bg-[var(--pill-info-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--pill-info-fg)]">
                         {scannedFiles.length} file
                       </span>
                     )}
@@ -1561,13 +1561,13 @@ export function CodeFilterTool({
                   type="button"
                   size="sm"
                   onClick={() => void chooseInputDirectory()}
-                  className="w-full rounded-lg bg-blue-600 text-xs font-semibold text-white shadow-2xs hover:bg-blue-700"
+                  className="w-full rounded-lg bg-primary text-xs font-semibold text-white hover:bg-primary/90"
                 >
                   {inputFolderName ? "Đổi thư mục ảnh gốc" : "Chọn thư mục ảnh gốc"}
                 </Button>
               </div>
 
-              <div className="flex flex-col justify-between space-y-3 rounded-xl border border-border bg-background p-3.5 shadow-2xs">
+              <div className="flex flex-col justify-between space-y-3 rounded-lg border border-border bg-background p-3.5">
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
                     <span className="flex items-center gap-1.5">
@@ -1575,11 +1575,11 @@ export function CodeFilterTool({
                       Nơi lưu ảnh lọc
                     </span>
                     {outputFolderName ? (
-                      <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] text-emerald-600 dark:bg-emerald-950">
+                      <span className="shrink-0 rounded bg-[var(--pill-positive-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--pill-positive-fg)]">
                         Đích riêng
                       </span>
                     ) : (
-                      <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] text-amber-600 dark:bg-amber-950">
+                      <span className="shrink-0 rounded bg-[var(--pill-warning-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--pill-warning-fg)]">
                         Thư mục con
                       </span>
                     )}
@@ -1623,7 +1623,7 @@ export function CodeFilterTool({
                     type="checkbox"
                     checked={createSubfolder}
                     onChange={(e) => setCreateSubfolder(e.target.checked)}
-                    className="h-3.5 w-3.5 shrink-0 rounded border-border text-blue-600 focus:ring-blue-500"
+                    className="h-3.5 w-3.5 shrink-0 rounded border-border text-[var(--pill-info-fg)] "
                   />
                   <span>Tự động gom vào thư mục con:</span>
                   <Input
@@ -1640,7 +1640,7 @@ export function CodeFilterTool({
 
             <div className="border-t border-border pt-4">
               <div className="mb-4 flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
                   3
                 </span>
                 <h2 className="text-sm font-bold text-foreground md:text-base">
@@ -1663,9 +1663,9 @@ export function CodeFilterTool({
                       type="button"
                       aria-pressed={filterAction === "copy"}
                       onClick={() => setFilterAction("copy")}
-                      className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                      className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
                         filterAction === "copy"
-                          ? "bg-blue-600 text-white shadow-2xs"
+                          ? "bg-primary text-white"
                           : "border border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
@@ -1676,9 +1676,9 @@ export function CodeFilterTool({
                       type="button"
                       aria-pressed={filterAction === "move"}
                       onClick={() => setFilterAction("move")}
-                      className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                      className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
                         filterAction === "move"
-                          ? "bg-amber-600 text-white shadow-2xs"
+                          ? "bg-[var(--warning)] text-white"
                           : "border border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
@@ -1697,9 +1697,9 @@ export function CodeFilterTool({
                       type="button"
                       aria-pressed={fileType === "all"}
                       onClick={() => setFileType("all")}
-                      className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors ${
                         fileType === "all"
-                          ? "bg-blue-600 text-white shadow-2xs"
+                          ? "bg-primary text-white"
                           : "border border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
@@ -1709,9 +1709,9 @@ export function CodeFilterTool({
                       type="button"
                       aria-pressed={fileType === "raw"}
                       onClick={() => setFileType("raw")}
-                      className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors ${
                         fileType === "raw"
-                          ? "bg-blue-600 text-white shadow-2xs"
+                          ? "bg-primary text-white"
                           : "border border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
@@ -1721,9 +1721,9 @@ export function CodeFilterTool({
                       type="button"
                       aria-pressed={fileType === "standard"}
                       onClick={() => setFileType("standard")}
-                      className={`rounded-xl px-2 py-2 text-xs font-semibold transition-colors ${
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors ${
                         fileType === "standard"
-                          ? "bg-blue-600 text-white shadow-2xs"
+                          ? "bg-primary text-white"
                           : "border border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
@@ -1745,7 +1745,7 @@ export function CodeFilterTool({
               <div className="space-y-2">
                 <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 transition-all duration-300"
+                    className="h-full bg-primary transition-all duration-300"
                     style={{
                       width: `${
                         progress.matched > 0
@@ -1765,7 +1765,7 @@ export function CodeFilterTool({
                   type="button"
                   variant="outline"
                   onClick={handleCancelFiltering}
-                  className="w-full text-xs font-semibold text-red-600 hover:bg-red-50"
+                  className="w-full text-xs font-semibold text-[var(--pill-negative-fg)] hover:bg-[var(--active)]"
                 >
                   Dừng lọc ảnh
                 </Button>
@@ -1775,10 +1775,10 @@ export function CodeFilterTool({
                 type="button"
                 onClick={() => void handleStartFiltering()}
                 disabled={parsed.valid.length === 0}
-                className={`w-full rounded-xl py-3.5 md:py-4 text-sm md:text-base font-bold text-white shadow-md disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 gap-2 cursor-pointer transition-all ${
+                className={`w-full rounded-lg py-3.5 md:py-4 text-sm md:text-base font-bold text-white disabled:bg-[var(--pill-neutral-bg)] disabled:text-muted-foreground dark:disabled:bg-[var(--control)] dark:disabled:text-muted-foreground gap-2 cursor-pointer transition-all ${
                   filterAction === "move"
-                    ? "bg-amber-600 hover:bg-amber-700"
-                    : "bg-blue-600 hover:bg-blue-700"
+                    ? "bg-[var(--warning)] hover:bg-primary/90"
+                    : "bg-primary hover:bg-primary/90"
                 }`}
               >
                 {filterAction === "move" ? (
@@ -1799,10 +1799,10 @@ export function CodeFilterTool({
 
       {/* Results View when filtering finishes */}
       {filterDone && rows.length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-2xs space-y-4">
+        <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              <CheckCircle2 className="h-5 w-5 text-[var(--pill-positive-fg)]" />
               <h3 className="text-base font-bold text-foreground">
                 Kết quả lọc ảnh ({progress.copied} / {parsed.valid.length} file)
               </h3>
@@ -1824,7 +1824,7 @@ export function CodeFilterTool({
                   variant="outline"
                   size="sm"
                   onClick={() => void handleCopyMissing()}
-                  className="text-xs font-medium gap-1.5 rounded-lg text-amber-600 hover:bg-amber-50"
+                  className="text-xs font-medium gap-1.5 rounded-lg text-[var(--pill-warning-fg)] hover:bg-[var(--active)]"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   <span>Sao chép {progress.missing} mã ảnh thiếu</span>
@@ -1834,13 +1834,13 @@ export function CodeFilterTool({
           </div>
 
           {/* Banner vị trí lưu ảnh & Nút mở trực tiếp */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-emerald-500/25 bg-emerald-50/70 dark:bg-emerald-950/20 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-[var(--pill-positive-bg)] text-xs">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-lg bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-[var(--pill-positive-bg)] text-[var(--pill-positive-fg)] flex items-center justify-center shrink-0">
                 <FolderCheck className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-semibold text-emerald-950 dark:text-emerald-200 truncate">
+                <p className="font-semibold text-[var(--pill-positive-fg)] truncate">
                   Đã lưu {progress.copied} ảnh vào thư mục:{" "}
                   <span className="font-mono underline font-bold">
                     {inputFolderName ? `${inputFolderName} > ` : ""}{lastTargetFolderName || subfolderName || "Ảnh Khách Chọn"}
@@ -1856,7 +1856,7 @@ export function CodeFilterTool({
                 type="button"
                 size="sm"
                 onClick={() => void handleOpenOutputFolder()}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs gap-1.5 shrink-0 shadow-2xs cursor-pointer"
+                className="rounded-lg bg-[var(--positive)] hover:bg-primary/90 text-white font-semibold text-xs gap-1.5 shrink-0 cursor-pointer"
               >
                 <FolderOpen className="h-3.5 w-3.5" />
                 <span>Mở Thư Mục Ảnh</span>
@@ -1864,14 +1864,14 @@ export function CodeFilterTool({
             )}
           </div>
 
-          <div className="max-h-60 overflow-y-auto rounded-xl border border-border divide-y divide-border text-xs">
+          <div className="max-h-60 overflow-y-auto rounded-lg border border-border divide-y divide-border text-xs">
             {rows.map((row, idx) => (
               <div key={idx} className="flex flex-wrap items-center justify-between gap-2 p-2.5 hover:bg-muted/30">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="break-all font-mono font-semibold">{row.inputCode}</span>
                   {row.filename && <span className="min-w-0 break-all text-muted-foreground">→ {row.filename}</span>}
                   {row.message && (
-                    <span className="text-[11px] text-amber-600 dark:text-amber-400">
+                    <span className="text-[11px] text-[var(--pill-warning-fg)]">
                       ({row.message})
                     </span>
                   )}
@@ -1898,7 +1898,7 @@ export function CodeFilterTool({
         <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <FileText className="h-5 w-5 text-amber-500" />
+              <FileText className="h-5 w-5 text-[var(--pill-warning-fg)]" />
               <span>Ghi Chú & Mã Ảnh Khách Chọn</span>
             </DialogTitle>
             <DialogDescription>
@@ -1975,7 +1975,7 @@ export function CodeFilterTool({
               currentSelectedCodes.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-3 rounded-xl border border-border/70 p-3 bg-muted/15"
+                  className="flex items-start gap-3 rounded-lg border border-border/70 p-3 bg-muted/15"
                 >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface border border-border text-muted-foreground overflow-hidden">
                     {item.thumbnailKey ? (
@@ -2009,7 +2009,7 @@ export function CodeFilterTool({
                       </span>
                     </div>
                     {item.note && item.note.trim() ? (
-                      <div className="mt-1.5 rounded-lg bg-amber-500/10 p-2 text-xs text-amber-900 dark:text-amber-200 border border-amber-500/20">
+                      <div className="mt-1.5 rounded-lg bg-[var(--pill-warning-bg)] p-2 text-xs text-[var(--pill-warning-fg)] border border-border">
                         <span className="font-semibold">Ghi chú sửa:</span> {item.note.trim()}
                       </div>
                     ) : (
@@ -2040,7 +2040,7 @@ export function CodeFilterTool({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <Sparkles className="h-5 w-5 text-blue-600" />
+              <Sparkles className="h-5 w-5 text-[var(--pill-info-fg)]" />
               <span>Nâng Cấp StudioCore Pro</span>
             </DialogTitle>
             <DialogDescription>
@@ -2050,19 +2050,19 @@ export function CodeFilterTool({
 
           <div className="space-y-3 py-2 text-xs text-foreground">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)] shrink-0" />
               <span>Lọc không giới hạn lượt album mỗi tháng.</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)] shrink-0" />
               <span>Hỗ trợ mọi định dạng file RAW (CR2, CR3, ARW, NEF, RAF, DNG).</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)] shrink-0" />
               <span>Tốc độ quét đa luồng siêu tốc trực tiếp trên máy tính.</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)] shrink-0" />
               <span>Đồng bộ 2 chiều với StudioCore Drive và hợp đồng khách hàng.</span>
             </div>
           </div>
@@ -2077,7 +2077,7 @@ export function CodeFilterTool({
             </Button>
             <Button
               type="button"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-white"
               onClick={() => {
                 setIsUpgradeModalOpen(false);
                 toast.success("Vui lòng liên hệ Hotline 0976 181 859 để kích hoạt gói Pro!");

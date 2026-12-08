@@ -105,7 +105,7 @@ export default async function ActivityLogPage({
           ) : null
         }
       />
-      <form method="get" className="mb-4 grid gap-3 rounded-xl border border-border bg-surface p-4 md:grid-cols-3 xl:grid-cols-6 xl:items-end">
+      <form method="get" className="mb-4 grid gap-3 rounded-lg border border-border bg-surface p-4 md:grid-cols-3 xl:grid-cols-6 xl:items-end">
         <div>
           <Label htmlFor="audit-q">Tìm kiếm</Label>
           <Input id="audit-q" name="q" defaultValue={params.q ?? ""} className="mt-1.5" />

@@ -126,7 +126,7 @@ export default async function RentalsPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
           <div>
             <Label htmlFor="rental-filter-q">Tìm / quét QR</Label>

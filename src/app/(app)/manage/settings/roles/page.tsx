@@ -151,7 +151,7 @@ export default async function RolesPage({
                     <input type="hidden" name="role" value={role.role} />
                     {STUDIO_PERMISSION_GROUPS.map((group) => (
                       <fieldset key={group.label}>
-                        <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <legend className="text-xs font-semibold text-muted-foreground">
                           {group.label} ({group.items.length})
                         </legend>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -184,14 +184,14 @@ export default async function RolesPage({
                       </fieldset>
                     ))}
 
-                    <details className="rounded-xl border border-border bg-surface-muted/30 p-3">
-                      <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <details className="rounded-lg border border-border bg-surface-muted/30 p-3">
+                      <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
                         Quyền mở rộng StudioCore ({LEGACY_PERMISSION_GROUPS.reduce((s, g) => s + g.items.length, 0)})
                       </summary>
                       <div className="mt-3 space-y-4">
                         {LEGACY_PERMISSION_GROUPS.map((group) => (
                           <fieldset key={group.label}>
-                            <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            <legend className="text-xs font-semibold text-muted-foreground">
                               {group.label}
                             </legend>
                             <div className="mt-2 grid gap-2 sm:grid-cols-2">

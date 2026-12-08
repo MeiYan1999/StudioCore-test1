@@ -113,7 +113,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm">
+    <div className="w-full rounded-lg border border-border bg-surface p-6">
       {/* Card Header */}
       <div className="flex items-center gap-2.5 mb-4">
         <GoogleDriveBrandIcon className="h-6 w-6 shrink-0" />
@@ -136,16 +136,16 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
       {info.connected ? (
         <div className="space-y-4">
           {/* Box 1: Status box (green) */}
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-[var(--pill-positive-bg)] p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--pill-positive-bg)] text-[var(--pill-positive-fg)]">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
+                <p className="text-sm font-semibold text-[var(--pill-positive-fg)]">
                   Đã kết nối
                 </p>
-                <p className="text-xs text-emerald-700/80 dark:text-emerald-300/80">
+                <p className="text-xs text-[var(--pill-positive-fg)]">
                   Cập nhật: {formatVNDateTime(info.refreshedAt)}
                 </p>
               </div>
@@ -164,8 +164,8 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
           ) : null}
 
           {/* Box 2: Token expiration box (slate) */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/90 p-3.5 dark:border-border dark:bg-muted/30">
-            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 sm:text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-[var(--pill-neutral-bg)] p-3.5 dark:border-border dark:bg-muted/30">
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
               Token hết hạn lúc: {formatVNDateTime(info.expiresAt)}
             </p>
             <Button
@@ -174,7 +174,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
               size="sm"
               onClick={handleRefreshToken}
               disabled={isRefreshing}
-              className="h-8 rounded-lg bg-white px-3 text-xs font-medium text-foreground shadow-xs hover:bg-slate-50 dark:bg-surface dark:hover:bg-muted"
+              className="h-8 rounded-lg bg-white px-3 text-xs font-medium text-foreground shadow-xs hover:bg-[var(--active)] dark:bg-surface dark:hover:bg-muted"
             >
               {isRefreshing ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -193,9 +193,9 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
                 {info.storageUsageText} / {info.storageLimitText}
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/60">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--pill-neutral-bg)]">
               <div
-                className="h-full rounded-full bg-slate-500 transition-all duration-500 dark:bg-slate-400"
+                className="h-full rounded-full bg-[var(--control)] transition-all duration-500"
                 style={{
                   width: `${Math.min(100, Math.max(0.2, info.percentNumber))}%`,
                 }}
@@ -207,9 +207,9 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
           </div>
 
           {/* Box 4: Folder info in Drive */}
-          <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5">
+          <div className="rounded-lg border border-border/80 bg-muted/20 p-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-950/40 dark:text-red-400">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--pill-negative-bg)] text-[var(--pill-negative-fg)]">
                 <Folder className="h-4 w-4 fill-current" />
               </div>
               <div className="min-w-0 flex-1">
@@ -241,7 +241,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
             <Button
               asChild
               variant="outline"
-              className="w-full rounded-full border-slate-300 py-2.5 text-sm font-medium hover:bg-slate-50 dark:border-border dark:hover:bg-muted"
+              className="w-full rounded-full border-border py-2.5 text-sm font-medium hover:bg-[var(--active)] dark:border-border dark:hover:bg-muted"
             >
               <a href="/api/integrations/google/connect">
                 <GoogleGIcon className="mr-2 h-4 w-4" />
@@ -269,7 +269,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
             <form action={disconnectGoogleAction}>
               <button
                 type="submit"
-                className="text-xs text-muted-foreground hover:text-red-600 hover:underline transition-colors"
+                className="text-xs text-muted-foreground hover:text-[var(--pill-negative-fg)] hover:underline transition-colors"
               >
                 Ngắt kết nối Google Drive
               </button>
@@ -279,7 +279,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
       ) : (
         /* When NOT connected */
         <div className="space-y-4">
-          <div className="rounded-xl border border-dashed border-border bg-muted/20 p-5 text-center">
+          <div className="rounded-lg border border-dashed border-border bg-muted/20 p-5 text-center">
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted">
               <GoogleDriveBrandIcon className="h-6 w-6" />
             </div>
@@ -292,7 +292,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-border/80 bg-muted/10 p-3.5 space-y-2 text-xs text-muted-foreground">
+          <div className="rounded-lg border border-border/80 bg-muted/10 p-3.5 space-y-2 text-xs text-muted-foreground">
             <p className="font-medium text-foreground">
               Khi bạn kết nối Google Drive:
             </p>
@@ -332,7 +332,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
                   <GoogleGIcon className="mr-2 h-4 w-4" />
                   Kết nối Google Drive
                 </Button>
-                <p className="text-center text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-center text-xs text-[var(--pill-warning-fg)]">
                   Chưa cấu hình GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET trong biến
                   môi trường máy chủ.
                 </p>

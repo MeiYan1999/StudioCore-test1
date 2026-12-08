@@ -206,7 +206,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   share: "PhotoShare",
   drive: "StudioCore Drive",
   finance: "Sổ quỹ",
-  invoices: "Hóa đơn",
+  invoices: "Hoá đơn",
   debts: "Công nợ",
   commissions: "Hoa hồng",
   payroll: "Bảng lương",
@@ -636,7 +636,7 @@ export function AppShell({
             </div>
           </header>
 
-          <div className="flex-1 bg-surface lg:mb-[var(--sheet-inset)] lg:mr-[var(--sheet-inset)] lg:rounded-[var(--radius-sheet)] lg:border lg:border-border">
+          <div className="min-w-0 flex-1 bg-surface lg:mb-[var(--sheet-inset)] lg:mr-[var(--sheet-inset)] lg:rounded-[var(--radius-sheet)] lg:border lg:border-border">
             {actor.planLapsed ? (
               <div className="rounded-t-[inherit] bg-[var(--pill-warning-bg)] px-4 py-2 text-sm text-[var(--pill-warning-fg)] lg:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -671,7 +671,7 @@ export function AppShell({
                 </div>
               </div>
             ) : null}
-            <main id="main-content" className="mx-auto w-full max-w-[1600px] p-4 sm:p-6">
+            <main id="main-content" className="mx-auto w-full min-w-0 max-w-[1600px] p-4 sm:p-6">
               {children}
             </main>
           </div>

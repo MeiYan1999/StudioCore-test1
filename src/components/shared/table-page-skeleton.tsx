@@ -11,8 +11,8 @@ export function TablePageSkeleton({ rows = 8 }: { rows?: number }) {
         </div>
         <Skeleton className="h-10 w-36" />
       </div>
-      <Skeleton className="mb-5 h-28 rounded-xl" />
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
+      <Skeleton className="mb-5 h-28 rounded-lg" />
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="flex gap-4 border-b border-border bg-surface-muted px-4 py-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-4 flex-1" />
@@ -48,17 +48,17 @@ export function DetailPageSkeleton() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-28 rounded-xl" />
+          <Skeleton key={index} className="h-28 rounded-lg" />
         ))}
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.45fr_0.55fr]">
         <div className="space-y-6">
-          <Skeleton className="h-64 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-64 rounded-lg" />
+          <Skeleton className="h-80 rounded-lg" />
         </div>
         <div className="space-y-6">
-          <Skeleton className="h-48 rounded-xl" />
-          <Skeleton className="h-48 rounded-xl" />
+          <Skeleton className="h-48 rounded-lg" />
+          <Skeleton className="h-48 rounded-lg" />
         </div>
       </div>
     </div>

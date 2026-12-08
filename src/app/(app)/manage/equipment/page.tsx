@@ -120,7 +120,7 @@ export default async function EquipmentPage({
 
       {/* 4 KPI Cards */}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Tổng thiết bị</span>
             <Camera className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -130,28 +130,28 @@ export default async function EquipmentPage({
             {activeCategories.length} nhóm danh mục
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Sẵn sàng cho thuê</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--pill-positive-fg)]">
             {availableCount}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Có thể xuất kho ngay</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Đang sử dụng / cho thuê</span>
-            <Clock className="h-4 w-4 text-sky-600" aria-hidden="true" />
+            <Clock className="h-4 w-4 text-[var(--pill-info-fg)]" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{inUseCount}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đang ngoài kho</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Đang bảo trì</span>
-            <Wrench className="h-4 w-4 text-amber-500" aria-hidden="true" />
+            <Wrench className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{maintenanceCount}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -161,7 +161,7 @@ export default async function EquipmentPage({
       </section>
 
       {/* Aggregate ROI Progress Banner */}
-      <section className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-surface-muted text-primary">
@@ -192,7 +192,7 @@ export default async function EquipmentPage({
         <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-muted">
           <div
             className={`h-full rounded-full transition-all ${
-              (overallRoi ?? 0) >= 100 ? "bg-emerald-500" : "bg-primary"
+              (overallRoi ?? 0) >= 100 ? "bg-[var(--positive)]" : "bg-primary"
             }`}
             style={{ width: `${Math.min(100, Math.max(0, overallRoi ?? 0))}%` }}
           />
@@ -221,7 +221,7 @@ export default async function EquipmentPage({
       )}
 
       {/* Search & Status Filter */}
-      <form method="get" className="rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="rounded-lg border border-border bg-surface p-4">
         {activeCategory ? <input type="hidden" name="category" value={activeCategory} /> : null}
         <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
           <div>
@@ -278,7 +278,7 @@ export default async function EquipmentPage({
             return (
               <article
                 key={row.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-4"
+                className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-4"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -353,7 +353,7 @@ export default async function EquipmentPage({
                         <span
                           className={`font-semibold tabular-nums ${
                             isBrokenEven
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-[var(--pill-positive-fg)]"
                               : "text-foreground"
                           }`}
                         >
@@ -363,7 +363,7 @@ export default async function EquipmentPage({
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
                         <div
                           className={`h-full rounded-full ${
-                            isBrokenEven ? "bg-emerald-500" : "bg-primary"
+                            isBrokenEven ? "bg-[var(--positive)]" : "bg-primary"
                           }`}
                           style={{ width: `${Math.min(100, Math.max(0, itemRoi ?? 0))}%` }}
                         />

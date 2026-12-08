@@ -22,7 +22,7 @@ function Items({ label, detailLabel, items, setItems, min, max }: {
   max: number;
 }) {
   return (
-    <fieldset className="space-y-3 rounded-xl border border-border p-4">
+    <fieldset className="space-y-3 rounded-lg border border-border p-4">
       <legend className="px-1 font-semibold">{label}</legend>
       {items.map((item, idx) => {
         const change = (values: Partial<DraftItem>) => setItems(items.map((row) => row.id === item.id ? { ...row, ...values } : row));

@@ -99,7 +99,7 @@ export function VoucherSheet({
                 id="voucher-code"
                 name="code"
                 defaultValue={values?.code ?? voucher?.code ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="voucher-code-error" message={state.fieldErrors?.code} />

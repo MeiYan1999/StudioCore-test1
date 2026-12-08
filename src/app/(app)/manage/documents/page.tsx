@@ -124,7 +124,7 @@ export default async function DocumentsPage({
           ) : null
         }
       />
-      <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-4 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
           <div>
             <Label htmlFor="doc-filter-q">Tìm kiếm</Label>

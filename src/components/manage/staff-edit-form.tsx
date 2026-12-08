@@ -102,7 +102,7 @@ export function StaffEditForm({
               defaultValue={code}
               aria-invalid={Boolean(state.fieldErrors?.code)}
               aria-describedby={state.fieldErrors?.code ? "edit-code-error" : undefined}
-              className="mt-1.5 uppercase"
+              className="mt-1.5"
               required
             />
             <FieldError id="edit-code-error" message={state.fieldErrors?.code} />

@@ -123,7 +123,7 @@ export default async function AttendancePage({
           </>
         }
       />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border bg-surface p-4">
         <div>
           <Label htmlFor="attendance-from">Từ ngày</Label>
           <Input id="attendance-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />

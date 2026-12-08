@@ -186,7 +186,7 @@ export function WebsiteLeadForm({
           maxLength={24}
           autoComplete="off"
           placeholder="VD: MUACUOI10"
-          className="h-10 w-full rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-3 text-sm uppercase text-[var(--website-fg)] placeholder:normal-case placeholder:text-[var(--website-muted)]"
+          className="h-10 w-full rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-3 text-sm text-[var(--website-fg)] placeholder:normal-case placeholder:text-[var(--website-muted)]"
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">

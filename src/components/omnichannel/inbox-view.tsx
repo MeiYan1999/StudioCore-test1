@@ -24,13 +24,13 @@ import type { Data, Thread } from "./workspace";
 
 const LABELS = ["Khách mới", "Đang tư vấn", "Chờ cọc", "Đã chốt"] as const;
 const LABEL_STYLE: Record<string, string> = {
-  "Khách mới": "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
+  "Khách mới": "bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)]",
   "Đang tư vấn":
-    "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+    "bg-[var(--pill-warning-bg)] text-[var(--pill-warning-fg)]",
   "Chờ cọc":
-    "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200",
+    "bg-[var(--pill-warning-bg)] text-[var(--pill-warning-fg)]",
   "Đã chốt":
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+    "bg-[var(--pill-positive-bg)] text-[var(--pill-positive-fg)]",
 };
 const STATUS: Record<string, string> = {
   unanswered: "Chưa trả lời",
@@ -45,12 +45,12 @@ const BOOKING_STATUS: Record<string, string> = {
   cancelled: "Đã hủy",
 };
 const AVATAR_COLORS = [
-  "bg-blue-500",
-  "bg-emerald-500",
-  "bg-amber-500",
-  "bg-rose-500",
-  "bg-cyan-600",
-  "bg-orange-500",
+  "bg-primary",
+  "bg-[var(--positive)]",
+  "bg-[var(--warning)]",
+  "bg-[var(--negative)]",
+  "bg-primary",
+  "bg-[var(--warning)]",
 ];
 const field =
   "w-full rounded-lg border border-[var(--input-border)] bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]";
@@ -136,7 +136,7 @@ function ConnectPanel({
       "",
   );
   return (
-    <div className="mb-4 rounded-xl border border-border bg-surface p-5">
+    <div className="mb-4 rounded-lg border border-border bg-surface p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -377,7 +377,7 @@ export function InboxView({
       {(error || oauthError) && (
         <p
           role="alert"
-          className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[var(--danger)] dark:border-red-900 dark:bg-red-950/40"
+          className="mb-3 rounded-lg border border-border bg-[var(--pill-negative-bg)] px-3 py-2 text-[var(--danger)]"
         >
           {error || oauthError}
         </p>
@@ -387,7 +387,7 @@ export function InboxView({
         data.pages.some((p) => p.status !== "connected")) && (
         <ConnectPanel data={data} busy={busy} act={act} />
       )}
-      <div className="grid h-[calc(100dvh-190px)] min-h-[520px] overflow-hidden rounded-xl border border-border bg-surface lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+      <div className="grid h-[calc(100dvh-190px)] min-h-[520px] overflow-hidden rounded-lg border border-border bg-surface lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_340px]">
         <aside
           className={cn(
             "min-h-0 min-w-0 flex-col border-border lg:flex lg:border-r",
@@ -615,7 +615,7 @@ export function InboxView({
                       )}
                       <article
                         className={cn(
-                          "max-w-[78%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2",
+                          "max-w-[78%] whitespace-pre-wrap break-words rounded-lg px-3.5 py-2",
                           out
                             ? "self-end rounded-br-md bg-primary text-primary-foreground"
                             : "self-start rounded-bl-md border border-border bg-surface",
@@ -700,7 +700,7 @@ export function InboxView({
                 }}
               >
                 {data.detail?.blocked && (
-                  <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                  <p className="mb-2 rounded-lg bg-[var(--pill-warning-bg)] px-3 py-2 text-xs text-[var(--pill-warning-fg)]">
                     {data.detail.blocked}
                   </p>
                 )}
@@ -870,7 +870,7 @@ export function InboxView({
 
               {selected.label && (
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
                     Nhãn
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -934,7 +934,7 @@ export function InboxView({
               </div>
 
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
                   Đặt lịch & chốt đơn
                 </h3>
                 <div className="flex gap-2">
@@ -995,7 +995,7 @@ export function InboxView({
 
               {!!data.detail?.bookings.length && (
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
                     Lịch & đơn từ Inbox
                   </h3>
                   <div className="space-y-2">
@@ -1203,7 +1203,7 @@ export function InboxView({
 
               {!!data.detail?.history.length && (
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
                     Lịch sử đơn của khách
                   </h3>
                   <ul className="space-y-1">
@@ -1225,13 +1225,13 @@ export function InboxView({
               )}
 
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
                   Ghi chú nội bộ
                 </h3>
                 {data.detail?.notes.map((n) => (
                   <p
                     key={n.id}
-                    className="mb-1.5 rounded-lg bg-amber-50 px-3 py-2 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"
+                    className="mb-1.5 rounded-lg bg-[var(--pill-warning-bg)] px-3 py-2 text-[var(--pill-warning-fg)]"
                   >
                     {n.content}
                     <span className="block text-[11px] opacity-70">

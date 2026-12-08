@@ -63,7 +63,7 @@ export default async function StudioSettingsPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         <StudioSettingsForm settings={settings} />
         <aside className="space-y-4">
-          <section className="rounded-xl border border-border bg-surface p-4 text-sm">
+          <section className="rounded-lg border border-border bg-surface p-4 text-sm">
             <h2 className="text-base font-semibold">Danh mục liên quan</h2>
             <ul className="mt-2 space-y-2">
               <li>
@@ -95,7 +95,7 @@ export default async function StudioSettingsPage() {
           </section>
           <Link
             href="/manage/settings/mode"
-            className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 hover:border-primary/50"
+            className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4 hover:border-primary/50"
           >
             <Settings2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
             <span>
@@ -105,10 +105,10 @@ export default async function StudioSettingsPage() {
               </span>
             </span>
           </Link>
-          <section className="rounded-xl border border-border bg-surface p-4 text-xs text-muted-foreground">
+          <section className="rounded-lg border border-border bg-surface p-4 text-xs text-muted-foreground">
             <h2 className="text-base font-semibold text-foreground">Thanh toán VietQR</h2>
             <p className="mt-2">
-              Vui lòng cấu hình đúng số tài khoản ngân hàng và mã BIN ngân hàng của studio để mã VietQR trên hợp đồng và hóa đơn thanh toán chuẩn xác.
+              Vui lòng cấu hình đúng số tài khoản ngân hàng và mã BIN ngân hàng của studio để mã VietQR trên hợp đồng và hoá đơn thanh toán chuẩn xác.
             </p>
           </section>
         </aside>

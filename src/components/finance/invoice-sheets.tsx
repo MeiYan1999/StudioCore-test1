@@ -43,7 +43,7 @@ export function InvoiceCreateSheet({ orders }: { orders: OrderOption[] }) {
     async (previousState: typeof initialActionState, formData: FormData) => {
       const result = await createInvoiceAction(previousState, formData);
       if (result.status === "success") {
-        toast.success(result.message ?? "Đã tạo hóa đơn.");
+        toast.success(result.message ?? "Đã tạo hoá đơn.");
         setOpen(false);
         router.refresh();
       }
@@ -61,14 +61,14 @@ export function InvoiceCreateSheet({ orders }: { orders: OrderOption[] }) {
       <SheetTrigger asChild>
         <Button size="sm">
           <FilePlus2 className="h-4 w-4" aria-hidden />
-          Tạo hóa đơn
+          Tạo hoá đơn
         </Button>
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Tạo hóa đơn</SheetTitle>
+          <SheetTitle>Tạo hoá đơn</SheetTitle>
           <SheetDescription>
-            Hóa đơn demo có VAT; không thay thế hóa đơn điện tử của cơ quan thuế.
+            Hoá đơn demo có VAT; không thay thế hoá đơn điện tử của cơ quan thuế.
           </SheetDescription>
         </SheetHeader>
         <form action={formAction} className="space-y-4">
@@ -124,7 +124,7 @@ export function InvoiceCreateSheet({ orders }: { orders: OrderOption[] }) {
             <Input id="invoice-notes" name="notes" className="mt-1.5" />
           </div>
           <div className="flex justify-end">
-            <SubmitButton pendingLabel="Đang tạo...">Phát hành hóa đơn</SubmitButton>
+            <SubmitButton pendingLabel="Đang tạo...">Phát hành hoá đơn</SubmitButton>
           </div>
         </form>
       </SheetContent>
@@ -144,10 +144,10 @@ export function InvoiceStatusActions({
     async (previousState: typeof initialActionState, formData: FormData) => {
       const result = await updateInvoiceStatusAction(previousState, formData);
       if (result.status === "success") {
-        toast.success(result.message ?? "Đã cập nhật hóa đơn.");
+        toast.success(result.message ?? "Đã cập nhật hoá đơn.");
         router.refresh();
       } else if (result.status === "error") {
-        toast.error(result.message ?? "Không cập nhật được hóa đơn.");
+        toast.error(result.message ?? "Không cập nhật được hoá đơn.");
       }
       return result;
     },

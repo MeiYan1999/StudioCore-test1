@@ -43,7 +43,7 @@ export function CustomerInteractionForm({ customerId }: { customerId: string }) 
     <form
       ref={formRef}
       action={formAction}
-      className="space-y-4 rounded-xl border border-border bg-surface-muted/50 p-4"
+      className="space-y-4 rounded-lg border border-border bg-surface-muted/50 p-4"
       noValidate
     >
       <input type="hidden" name="customerId" value={customerId} />

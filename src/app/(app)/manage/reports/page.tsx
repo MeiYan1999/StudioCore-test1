@@ -44,7 +44,7 @@ function Summary({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="rounded-lg border border-border bg-surface p-4">
       <div className="flex items-start justify-between">
         <p className="text-sm text-muted-foreground">{label}</p>
         <span className="text-primary">{icon}</span>
@@ -125,7 +125,7 @@ export default async function ReportsPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-5 rounded-lg border border-border bg-surface p-4">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:items-end">
           <div>
             <Label htmlFor="report-from">Từ ngày</Label>
@@ -183,7 +183,7 @@ export default async function ReportsPage({
       </section>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Doanh thu theo tháng</h2>
           <p className="text-xs text-muted-foreground">6 tháng gần nhất; bảng bên dưới là dữ liệu thay thế biểu đồ.</p>
           <div className="mt-3 space-y-2">
@@ -204,7 +204,7 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Theo chi nhánh</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
@@ -228,7 +228,7 @@ export default async function ReportsPage({
           </table>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Top dịch vụ (giá trị đơn)</h2>
           <div className="mt-2 space-y-2">
             {revenue.byService.slice(0, 6).map((row) => (
@@ -246,7 +246,7 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Hiệu suất photographer</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
@@ -278,7 +278,7 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Tỷ lệ lấp đầy phòng</h2>
           <p className="text-xs text-muted-foreground">Giả định 10 giờ/ngày/phòng.</p>
           <div className="mt-2 space-y-2">
@@ -297,7 +297,7 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">KPI sale / chăm sóc</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
@@ -328,7 +328,7 @@ export default async function ReportsPage({
           </p>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Công nợ &amp; Thuế (HKD)</h2>
           <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
             {Object.entries(debts.buckets).map(([bucket, amount]) => (

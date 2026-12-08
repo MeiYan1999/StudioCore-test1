@@ -242,7 +242,7 @@ export default async function PayrollPage({
 
       {/* 4 KPI Cards */}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Tổng thực nhận ({period})</span>
             <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -252,30 +252,30 @@ export default async function PayrollPage({
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Sau thưởng và khấu trừ</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Tổng lương cơ bản</span>
-            <Banknote className="h-4 w-4 text-sky-600" aria-hidden="true" />
+            <Banknote className="h-4 w-4 text-[var(--pill-info-fg)]" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
             <Money value={totalBase} />
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">{totalWorkDays} ngày công ghi nhận</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Hoa hồng &amp; thưởng</span>
-            <Award className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <Award className="h-4 w-4 text-[var(--pill-positive-fg)]" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
             <Money value={totalCommissionAndBonus} />
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Theo đơn đã duyệt trong kỳ</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Nhân sự trong kỳ</span>
-            <Users className="h-4 w-4 text-amber-500" aria-hidden="true" />
+            <Users className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
             {paidCount}/{rows.length}
@@ -286,7 +286,7 @@ export default async function PayrollPage({
 
       <form
         method="get"
-        className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface p-4"
+        className="flex flex-wrap items-end gap-2 rounded-lg border border-border bg-surface p-4"
       >
         <div>
           <Label htmlFor="payroll-period">Kỳ lương</Label>
