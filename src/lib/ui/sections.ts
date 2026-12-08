@@ -1,5 +1,4 @@
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
-import { BUSINESS_MODE_NAV_RULES, normalizeBusinessMode } from "@/lib/business-modes";
 
 export type SectionTab = {
   label: string;
@@ -22,23 +21,21 @@ type Actor = { permissions: readonly string[] };
 type GatedTab = SectionTab & { show: boolean };
 
 /**
- * Tabs shown under the page title. A tab is included only under the same
- * permission / business-mode conditions that the sidebar used for the same page.
+ * Tabs shown under the page title. A tab is gated only by the permission the
+ * target page itself requires; business mode only affects the sidebar.
  */
-export function buildSections(actor: Actor, businessMode: string | null | undefined): SectionDef[] {
+export function buildSections(actor: Actor, _businessMode?: string | null): SectionDef[] {
   const can = (permission: string) => hasPermission(actor.permissions as never, permission as never);
   const canAny = (permissions: string[]) => hasAnyPermission(actor.permissions as never, permissions as never);
-  const hidden = BUSINESS_MODE_NAV_RULES[normalizeBusinessMode(businessMode)].hiddenHrefs;
-  const mode = normalizeBusinessMode(businessMode);
   const finish = (id: string, prefixes: string[], tabs: GatedTab[], exactPaths?: string[]): SectionDef | null => {
-    const visible = tabs.filter((tab) => tab.show && !hidden.has(tab.href)).map(({ show: _show, ...tab }) => tab);
+    const visible = tabs.filter((tab) => tab.show).map(({ show: _show, ...tab }) => tab);
     return visible.length > 0 ? { id, prefixes, exactPaths, tabs: visible } : null;
   };
 
   const sections = [
     finish("schedule", ["/manage/calendar", "/manage/settings/rooms"], [
       { label: "Lịch", href: "/manage/calendar", show: can("lichchup.xem") },
-      { label: "Phòng chụp", href: "/manage/settings/rooms", show: can("lichchup.sua") },
+      { label: "Phòng chụp", href: "/manage/settings/rooms", show: can("lichchup.xem") },
     ]),
     finish("campaigns", ["/manage/campaigns"], [
       { label: "Chiến dịch", href: "/manage/campaigns", exact: ["/manage/campaigns"], show: can("khachhang.xem") },
@@ -53,7 +50,7 @@ export function buildSections(actor: Actor, businessMode: string | null | undefi
       {
         label: "Phiếu thuê",
         href: "/manage/wardrobe/rentals",
-        show: can("thietbi.xem") && mode === "rental" && can("lichchup.xem"),
+        show: can("lichchup.xem"),
       },
     ]),
     finish("equipment", ["/manage/equipment"], [
@@ -61,7 +58,7 @@ export function buildSections(actor: Actor, businessMode: string | null | undefi
       { label: "Bộ kit", href: "/manage/equipment/kits", show: can("thietbi.xem") },
       { label: "Lịch thuê", href: "/manage/equipment/calendar", show: can("thietbi.xem") },
       { label: "Bảo trì", href: "/manage/equipment/maintenance", show: can("thietbi.xem") },
-      { label: "Đơn thuê", href: "/manage/equipment/rentals", show: can("thietbi.xem") && (mode === "rental" || mode === "studio_rental") },
+      { label: "Đơn thuê", href: "/manage/equipment/rentals", show: can("thietbi.xem") },
     ]),
     finish("staff", ["/manage/staff", "/manage/check-in"], [
       { label: "Nhân sự", href: "/manage/staff", exact: ["/manage/staff"], show: can("staff.view") },
@@ -104,6 +101,7 @@ export function buildSettingsGroups(actor: Actor): SettingsGroup[] {
       links: [
         ...(can("caidat.sua") ? [{ label: "Thông tin studio", href: "/manage/settings/studio", description: "Tên, địa chỉ, giờ làm việc, logo và thông tin hiển thị." }] : []),
         ...(manage ? [{ label: "Chi nhánh", href: "/manage/settings/branches", description: "Danh sách chi nhánh và thông tin từng nơi." }] : []),
+        ...(can("lichchup.xem") ? [{ label: "Phòng chụp", href: "/manage/settings/rooms", description: "Phòng và studio dùng để xếp lịch chụp." }] : []),
         ...(manage ? [{ label: "Chế độ kinh doanh", href: "/manage/settings/mode", description: "Chọn mô hình hoạt động để rút gọn menu cho phù hợp." }] : []),
       ],
     },

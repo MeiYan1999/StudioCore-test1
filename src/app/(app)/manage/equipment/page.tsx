@@ -108,9 +108,6 @@ export default async function EquipmentPage({
         description="Máy ảnh, ống kính, đèn và phụ kiện theo chi nhánh; theo dõi doanh thu cho thuê, khấu hao và tem QR."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <Link href="/manage/equipment/rentals">Đơn thuê</Link>
-            </Button>
             {canManage ? <EquipmentSheet branches={actor.branches} /> : null}
           </div>
         }

@@ -119,9 +119,6 @@ export default async function WardrobePage({
         description="Quản lý SKU, mã QR, tình trạng và lịch sử thuê/trả."
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link href="/manage/wardrobe/rentals">Phiếu thuê</Link>
-            </Button>
             {canManage ? <WardrobeItemSheet branches={actor.branches} /> : null}
           </>
         }
