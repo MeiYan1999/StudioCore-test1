@@ -51,8 +51,14 @@ export function GeneratePayrollButton({ period }: { period: string }) {
 }
 
 export function PayrollEditSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   payroll,
 }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   payroll: {
     id: string;
     staffName: string;
@@ -64,7 +70,9 @@ export function PayrollEditSheet({
     net: number;
   };
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -80,11 +88,13 @@ export function PayrollEditSheet({
   );
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button variant="ghost" size="sm">
           Sửa
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Sửa bảng lương — {payroll.staffName}</SheetTitle>

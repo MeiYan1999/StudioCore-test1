@@ -1,3 +1,4 @@
+import { PayrollRowActions } from "@/components/finance/payroll-row-actions";
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
 import { Lock, Wallet } from "lucide-react";
@@ -199,28 +200,21 @@ export default async function PayrollPage({
       header: "",
       className: "text-right",
       cell: (row) => (
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          <CopyPayslipZaloButton row={exportRowById.get(row.id)!} />
-          {canManage ? (
-            <>
-              {row.status === "draft" ? (
-                <PayrollEditSheet
-                  payroll={{
-                    id: row.id,
-                    staffName: row.staffName,
-                    period: row.period,
-                    baseSalary: row.baseSalary,
-                    commissionAmount: row.commissionAmount,
-                    bonus: row.bonus,
-                    deduction: row.deduction,
-                    net: row.net,
-                  }}
-                />
-              ) : null}
-              <PayrollStatusAction payrollId={row.id} status={row.status} />
-            </>
-          ) : null}
-        </div>
+        <PayrollRowActions
+          payroll={{
+            id: row.id,
+            staffName: row.staffName,
+            period: row.period,
+            baseSalary: row.baseSalary,
+            commissionAmount: row.commissionAmount,
+            bonus: row.bonus,
+            deduction: row.deduction,
+            net: row.net,
+          }}
+          status={row.status}
+          exportRow={exportRowById.get(row.id)!}
+          canManage={canManage}
+        />
       ),
     },
   ];

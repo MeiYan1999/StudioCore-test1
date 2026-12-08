@@ -8,6 +8,7 @@ import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
+import { WardrobeRowActions } from "@/components/wardrobe/wardrobe-row-actions";
 import { WardrobeItemSheet } from "@/components/wardrobe/wardrobe-item-sheet";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
@@ -100,12 +101,7 @@ export default async function WardrobePage({
       header: "",
       className: "text-right",
       cell: (row) => (
-        <div className="flex justify-end gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/manage/wardrobe/${row.id}`}>Mở</Link>
-          </Button>
-          {canManage ? <WardrobeItemSheet item={row} branches={actor.branches} /> : null}
-        </div>
+        <WardrobeRowActions item={row} branches={actor.branches} canManage={canManage} />
       ),
     },
   ];

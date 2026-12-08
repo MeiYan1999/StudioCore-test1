@@ -348,8 +348,22 @@ export function MaintenanceCreateSheet({
   );
 }
 
-export function RentalFilesSheet({ rentalId, code }: { rentalId: string; code: string }) {
-  const [open, setOpen] = useState(false);
+export function RentalFilesSheet({
+  rentalId,
+  code,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  rentalId: string;
+  code: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [files, setFiles] = useState<RentalFile[] | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -405,11 +419,13 @@ export function RentalFilesSheet({ rentalId, code }: { rentalId: string; code: s
 
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button size="sm" variant="outline">
           Hồ sơ
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Hồ sơ giao nhận · {code}</SheetTitle>

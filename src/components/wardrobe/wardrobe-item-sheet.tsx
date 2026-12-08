@@ -38,14 +38,22 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function WardrobeItemSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   item,
   branches,
 }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   item?: WardrobeItemView & { notes?: string | null };
   branches: { id: string; name: string }[];
 }) {
   const isEdit = Boolean(item);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -67,6 +75,7 @@ export function WardrobeItemSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button variant={isEdit ? "outline" : "primary"} size={isEdit ? "sm" : "default"}>
           {isEdit ? (
@@ -79,6 +88,7 @@ export function WardrobeItemSheet({
           )}
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>{isEdit ? "Sửa trang phục" : "Thêm trang phục"}</SheetTitle>

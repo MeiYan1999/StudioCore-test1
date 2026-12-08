@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useActionState, useState, useTransition } from "react";
+import { RowMenu } from "@/components/shared/row-menu";
 import { useRouter } from "next/navigation";
 import { FilePlus2 } from "lucide-react";
 import { toast } from "sonner";
@@ -135,11 +137,14 @@ export function InvoiceCreateSheet({ orders }: { orders: OrderOption[] }) {
 export function InvoiceStatusActions({
   invoiceId,
   status,
+  printHref,
 }: {
   invoiceId: string;
   status: string;
+  printHref: string;
 }) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
       const result = await updateInvoiceStatusAction(previousState, formData);
@@ -153,27 +158,30 @@ export function InvoiceStatusActions({
     },
     initialActionState,
   );
-  if (status === "cancelled") {
-    return null;
-  }
+  const setStatus = (next: "paid" | "cancelled") => {
+    const formData = new FormData();
+    formData.set("invoiceId", invoiceId);
+    formData.set("status", next);
+    startTransition(() => formAction(formData));
+  };
+  const cancellable = status !== "cancelled";
   return (
-    <div className="flex flex-wrap justify-end gap-1">
+    <div className="flex items-center justify-end gap-1">
       {status === "issued" ? (
-        <form action={formAction}>
-          <input type="hidden" name="invoiceId" value={invoiceId} />
-          <input type="hidden" name="status" value="paid" />
-          <SubmitButton variant="outline" size="sm" pendingLabel="...">
-            Đánh dấu đã thu
-          </SubmitButton>
-        </form>
-      ) : null}
-      <form action={formAction}>
-        <input type="hidden" name="invoiceId" value={invoiceId} />
-        <input type="hidden" name="status" value="cancelled" />
-        <SubmitButton variant="ghost" size="sm" pendingLabel="...">
-          Hủy
-        </SubmitButton>
-      </form>
+        <Button variant="outline" size="sm" disabled={pending} onClick={() => setStatus("paid")}>
+          Đánh dấu đã thu
+        </Button>
+      ) : (
+        <Button asChild variant="outline" size="sm">
+          <Link href={printHref}>In</Link>
+        </Button>
+      )}
+      <RowMenu
+        items={[
+          ...(status === "issued" ? [{ label: "In hoá đơn", href: printHref }] : []),
+          ...(cancellable ? [{ label: "Hủy hoá đơn", destructive: true, disabled: pending, onSelect: () => setStatus("cancelled") }] : []),
+        ]}
+      />
     </div>
   );
 }

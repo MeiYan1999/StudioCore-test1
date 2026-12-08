@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { RowMenu } from "@/components/shared/row-menu";
 import { useRouter } from "next/navigation";
 import { PackageCheck, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -173,8 +174,16 @@ export function RentalSheet({
   );
 }
 
-export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
-  const [open, setOpen] = useState(false);
+export function ReturnRentalSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false, rental }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean; rental: RentalView }) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -193,12 +202,14 @@ export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button size="sm" variant="outline">
           <Undo2 className="h-4 w-4" aria-hidden="true" />
           Nhận lại
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Nhận lại trang phục</SheetTitle>
@@ -297,10 +308,17 @@ export function ReservationForm({ appointmentId, items, dueAt }: { appointmentId
 
 export function ReservationControls({ id }: { id: string }) {
   const [state, action] = useActionState(resolveReservationAction, initialActionState);
-  return <form action={action} className="flex flex-wrap gap-2">
+  const [, startTransition] = useTransition();
+  const release = () => {
+    const formData = new FormData();
+    formData.set("id", id);
+    formData.set("action", "release");
+    startTransition(() => action(formData));
+  };
+  return <form action={action} className="flex flex-wrap items-center gap-1">
     <input type="hidden" name="id" value={id} />
     <Button type="submit" size="sm" name="action" value="checkout">Giao đồ</Button>
-    <Button type="submit" size="sm" variant="outline" name="action" value="release">Nhả giữ</Button>
+    <RowMenu items={[{ label: "Nhả giữ", onSelect: release }]} />
     {state.message && <span role="status">{state.message}</span>}
   </form>;
 }

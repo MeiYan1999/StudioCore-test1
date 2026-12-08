@@ -1,5 +1,6 @@
 "use client";
 
+import { RowMenu } from "@/components/shared/row-menu";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -441,9 +442,21 @@ export function EquipmentRentalCreateSheet({
   );
 }
 
-function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
+function ReturnSheet({
+  rental,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  rental: EquipmentRentalView;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [damaged, setDamaged] = useState<string[]>([]);
   const [extraFee, setExtraFee] = useState("0");
   const [notes, setNotes] = useState(rental.notes ?? "");
@@ -472,9 +485,11 @@ function ReturnSheet({ rental }: { rental: EquipmentRentalView }) {
 
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button size="sm">Nhận lại</Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Nhận lại thiết bị · {rental.code}</SheetTitle>
@@ -572,35 +587,43 @@ export function EquipmentRentalRowActions({ rental }: { rental: EquipmentRentalV
     });
   }
 
+  const [filesOpen, setFilesOpen] = useState(false);
+  const [returnOpen, setReturnOpen] = useState(false);
+  const files = (
+    <RentalFilesSheet rentalId={rental.id} code={rental.code} open={filesOpen} onOpenChange={setFilesOpen} hideTrigger />
+  );
   if (rental.status === "reserved") {
     return (
-      <div className="flex justify-end gap-2">
-        <RentalFilesSheet rentalId={rental.id} code={rental.code} />
+      <div className="flex items-center justify-end gap-1">
         <Button size="sm" disabled={pending} onClick={() => run(checkOutEquipmentRentalAction)}>
           Giao thiết bị
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={pending}
-          onClick={() => run(cancelEquipmentRentalAction)}
-        >
-          Hủy đơn
-        </Button>
+        <RowMenu
+          items={[
+            { label: "Hồ sơ & tệp", onSelect: () => setFilesOpen(true) },
+            { label: "Hủy đơn", destructive: true, disabled: pending, onSelect: () => run(cancelEquipmentRentalAction) },
+          ]}
+        />
+        {files}
       </div>
     );
   }
   if (rental.status === "checked_out") {
     return (
-      <div className="flex justify-end gap-2">
-        <RentalFilesSheet rentalId={rental.id} code={rental.code} />
-        <ReturnSheet rental={rental} />
+      <div className="flex items-center justify-end gap-1">
+        <Button size="sm" onClick={() => setReturnOpen(true)}>
+          Nhận lại
+        </Button>
+        <RowMenu items={[{ label: "Hồ sơ & tệp", onSelect: () => setFilesOpen(true) }]} />
+        <ReturnSheet rental={rental} open={returnOpen} onOpenChange={setReturnOpen} hideTrigger />
+        {files}
       </div>
     );
   }
   return (
     <div className="flex justify-end">
-      <RentalFilesSheet rentalId={rental.id} code={rental.code} />
+      <RowMenu items={[{ label: "Hồ sơ & tệp", onSelect: () => setFilesOpen(true) }]} />
+      {files}
     </div>
   );
 }

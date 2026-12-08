@@ -134,17 +134,13 @@ export default async function InvoicesPage({
       header: "",
       className: "text-right",
       cell: (row) => (
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/manage/reports/invoices/${row.id}/print`}>
-              <Printer className="h-3.5 w-3.5" aria-hidden />
-              In
-            </Link>
+        canManage ? (
+          <InvoiceStatusActions invoiceId={row.id} status={row.status} printHref={`/manage/reports/invoices/${row.id}/print`} />
+        ) : (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/manage/reports/invoices/${row.id}/print`}>In</Link>
           </Button>
-          {canManage ? (
-            <InvoiceStatusActions invoiceId={row.id} status={row.status} />
-          ) : null}
-        </div>
+        )
       ),
     },
   ];
