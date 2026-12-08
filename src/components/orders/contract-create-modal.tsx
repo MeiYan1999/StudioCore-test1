@@ -436,9 +436,9 @@ export function ContractCreateModal({
               {/* SECTION 1: THÔNG TIN HỢP ĐỒNG & KHÁCH HÀNG */}
               <section className="rounded-lg border border-border/80 bg-surface-muted/30 p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-                  <span className="flex items-center gap-2 text-xs font-boldr text-primary">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     <span className="h-2 w-2 rounded-full bg-primary" />
-                    1. THÔNG TIN HỢP ĐỒNG &amp; KHÁCH HÀNG
+                    1. Khách hàng &amp; hợp đồng
                   </span>
                 </div>
 
@@ -672,9 +672,9 @@ export function ContractCreateModal({
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                       <div className="flex items-center gap-2">
                         <CalendarDays className="h-4 w-4 text-[var(--pill-info-fg)]" />
-                        <span className="text-xs font-boldr text-[var(--pill-info-fg)]">
-                          2. KẾ HOẠCH &amp; LỊCH CHỤP CHO KHÁCH (BUỔI{" "}
-                          {session.sessionNumber} THEO GÓI)
+                        <span className="text-sm font-semibold text-foreground">
+                          2. Dịch vụ &amp; lịch chụp (buổi{" "}
+                          {session.sessionNumber} theo gói)
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -907,7 +907,7 @@ export function ContractCreateModal({
                 <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                   <span className="flex items-center gap-2 text-xs font-boldr text-[var(--pill-positive-fg)]">
                     <span className="h-2 w-2 rounded-full bg-[var(--positive)]" />
-                    3. GHI CHÚ HỢP ĐỒNG &amp; THU CỌC ĐỢT 1
+                    3. Thanh toán &amp; ghi chú
                   </span>
                 </div>
 
@@ -983,7 +983,7 @@ export function ContractCreateModal({
               </section>
 
               {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="sticky bottom-0 z-20 -mx-6 -mb-6 flex items-center justify-end gap-3 border-t border-border bg-surface px-6 py-3">
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
