@@ -31,6 +31,12 @@ export default async function RegisterPage() {
         </p>
       </div>
       <div className="rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <a
+          href="/api/auth/google/login?intent=register"
+          className="mb-4 flex h-10 w-full items-center justify-center rounded-lg border border-border bg-surface text-sm font-medium text-foreground hover:bg-[var(--raised)]"
+        >
+          Đăng ký bằng Google
+        </a>
         <RegisterForm />
       </div>
       <p className="mt-4 text-center text-xs text-muted-foreground">

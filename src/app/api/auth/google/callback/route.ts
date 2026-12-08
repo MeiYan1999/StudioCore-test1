@@ -12,7 +12,7 @@ import {
   getGoogleLoginRedirectUri,
   isStudioOwnerOrManager,
   resolvePublicUrl,
-  verifyGoogleLoginStateToken,
+  readGoogleLoginState,
 } from "@/lib/auth/google-auth-service";
 import { registerTenant } from "@/lib/services/onboarding-service";
 import { SESSION_COOKIE } from "@/lib/auth/session";
@@ -42,8 +42,8 @@ export async function GET(request: Request): Promise<Response> {
     );
   }
 
-  const validState = await verifyGoogleLoginStateToken(state);
-  if (!validState) {
+  const loginState = await readGoogleLoginState(state);
+  if (!loginState) {
     return NextResponse.redirect(
       resolvePublicUrl("/login?error=invalid_state", request),
     );
@@ -181,7 +181,7 @@ export async function GET(request: Request): Promise<Response> {
   });
 
   let calendarLinked = false;
-  if (registered && googleLoginSharesCalendarClient()) {
+  if (registered && loginState.intent === "register" && googleLoginSharesCalendarClient()) {
     const firstBranch = db
       .select({ id: branchesTable.id })
       .from(branchesTable)

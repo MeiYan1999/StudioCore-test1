@@ -84,10 +84,14 @@ function getStateSecret(): Uint8Array {
   return new TextEncoder().encode(getEnv().AUTH_SECRET);
 }
 
-export async function createGoogleLoginStateToken(nonce?: string): Promise<string> {
+export async function createGoogleLoginStateToken(
+  nonce?: string,
+  options?: { intent?: "register" },
+): Promise<string> {
   return new SignJWT({
     purpose: "google_login",
     nonce: nonce ?? crypto.randomUUID(),
+    ...(options?.intent ? { intent: options.intent } : {}),
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -96,11 +100,16 @@ export async function createGoogleLoginStateToken(nonce?: string): Promise<strin
 }
 
 export async function verifyGoogleLoginStateToken(token: string): Promise<boolean> {
+  return (await readGoogleLoginState(token)) !== null;
+}
+
+export async function readGoogleLoginState(token: string): Promise<{ intent: "register" | null } | null> {
   try {
     const { payload } = await jwtVerify(token, getStateSecret());
-    return payload.purpose === "google_login";
+    if (payload.purpose !== "google_login") return null;
+    return { intent: payload.intent === "register" ? "register" : null };
   } catch {
-    return false;
+    return null;
   }
 }
 

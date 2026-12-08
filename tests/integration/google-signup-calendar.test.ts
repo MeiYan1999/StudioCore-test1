@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { AppDb } from "@/lib/db/client";
 import { getDb } from "@/lib/db/client";
 import { googleCalendarConnections, staff } from "@/lib/db/schema";
-import { buildGoogleLoginUrl, exchangeGoogleLoginCode } from "@/lib/auth/google-auth-service";
+import { buildGoogleLoginUrl, createGoogleLoginStateToken, exchangeGoogleLoginCode, readGoogleLoginState } from "@/lib/auth/google-auth-service";
 import { getGoogleCalendarConfig } from "@/lib/services/google-calendar-service";
 import { queueGoogleCalendarSync } from "@/lib/services/google-calendar-sync-service";
 import { GET as callback } from "@/app/api/auth/google/callback/route";
@@ -18,7 +18,7 @@ vi.mock("@/lib/services/google-calendar-service", async (importOriginal) => ({
 }));
 vi.mock("@/lib/auth/google-auth-service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/auth/google-auth-service")>()),
-  verifyGoogleLoginStateToken: vi.fn(async () => true),
+  readGoogleLoginState: vi.fn(async () => ({ intent: "register" as const })),
   exchangeGoogleLoginCode: vi.fn(),
   fetchGoogleUserProfile: vi.fn(async () => ({ sub: "sub-1", email: "new.owner@example.test", email_verified: true, name: "Chủ Mới" })),
   getGoogleLoginRedirectUri: vi.fn(() => "https://studio.example.com/api/auth/google/callback"),
@@ -79,12 +79,32 @@ describe("đăng ký Google và Google Lịch", () => {
     expect(db.select().from(googleCalendarConnections).all()).toHaveLength(0);
   });
 
+  it("đăng ký từ trang đăng nhập (không có intent): không tạo kết nối từ token, dùng chuyển hướng nối tiếp", async () => {
+    vi.mocked(getGoogleCalendarConfig).mockReturnValue(calendarConfig("login-client"));
+    vi.mocked(readGoogleLoginState).mockResolvedValueOnce({ intent: null });
+    tokens(WRITE);
+    const response = await run();
+    expect(response.headers.get("location")).toContain("/api/calendar/google/connect?onboarding=1");
+    expect(db.select().from(googleCalendarConnections).all()).toHaveLength(0);
+  });
+
   it("khác client: không tạo kết nối từ token, dùng chuyển hướng nối tiếp", async () => {
     vi.mocked(getGoogleCalendarConfig).mockReturnValue(calendarConfig("calendar-client"));
     tokens(WRITE);
     const response = await run();
     expect(response.headers.get("location")).toContain("/api/calendar/google/connect?onboarding=1");
     expect(db.select().from(googleCalendarConnections).all()).toHaveLength(0);
+  });
+
+  it("intent đăng ký được mang trong state đã ký", async () => {
+    const actual = await vi.importActual<typeof import("@/lib/auth/google-auth-service")>("@/lib/auth/google-auth-service");
+    vi.stubEnv("AUTH_SECRET", "x".repeat(40));
+    const withIntent = await actual.createGoogleLoginStateToken(undefined, { intent: "register" });
+    const without = await actual.createGoogleLoginStateToken();
+    expect(await actual.readGoogleLoginState(withIntent)).toEqual({ intent: "register" });
+    expect(await actual.readGoogleLoginState(without)).toEqual({ intent: null });
+    expect(await actual.readGoogleLoginState("garbage")).toBeNull();
+    void createGoogleLoginStateToken;
   });
 
   it("URL đăng nhập chỉ thêm scope lịch khi được yêu cầu", () => {

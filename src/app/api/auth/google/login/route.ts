@@ -23,10 +23,11 @@ export async function GET(request: Request): Promise<Response> {
   const includeDrive = url.searchParams.get("drive") === "true";
 
   const redirectUri = getGoogleLoginRedirectUri(request);
-  const state = await createGoogleLoginStateToken();
+  const intent = url.searchParams.get("intent") === "register" ? "register" : undefined;
+  const state = await createGoogleLoginStateToken(undefined, { intent });
   const authUrl = buildGoogleLoginUrl(redirectUri, state, {
     includeDrive,
-    includeCalendar: googleLoginSharesCalendarClient(),
+    includeCalendar: intent === "register" && googleLoginSharesCalendarClient(),
   });
 
   return NextResponse.redirect(authUrl);
