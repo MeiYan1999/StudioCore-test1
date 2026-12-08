@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RotateCcw, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -407,9 +407,11 @@ export function RefundSheet({
     },
     initialActionState,
   );
-  useEffect(() => {
-    if (open && !requestId) setRequestId(newRequestId());
-  }, [open, requestId]);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setRequestId(newRequestId());
+  }
   const selected = orders.find((order) => order.id === orderId);
   const receipt = selected?.receipts.find(item => item.id === sourceId);
   const available = Math.min(selected?.paid ?? 0, receipt?.available ?? 0);
