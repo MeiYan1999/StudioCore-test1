@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -33,9 +34,9 @@ export function DataTable<T>({
   }
 
   return (
-    <Table>
+    <Table className="max-md:block">
       {caption ? <caption className="sr-only">{caption}</caption> : null}
-      <TableHeader>
+      <TableHeader className="max-md:hidden">
         <TableRow>
           {columns.map((column) => (
             <TableHead key={column.key} className={column.className}>
@@ -44,11 +45,20 @@ export function DataTable<T>({
           ))}
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className="max-md:block">
         {rows.map((row) => (
-          <TableRow key={getRowKey(row)}>
-            {columns.map((column) => (
-              <TableCell key={column.key} className={column.className}>
+          <TableRow key={getRowKey(row)} className="max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-4 max-md:gap-y-1 max-md:px-4 max-md:py-3">
+            {columns.map((column, index) => (
+              <TableCell
+                key={column.key}
+                data-label={typeof column.header === "string" && column.header ? column.header : undefined}
+                className={cn(
+                  column.className,
+                  "max-md:block max-md:p-0 max-md:text-left max-md:text-sm",
+                  index === 0 && "max-md:w-full max-md:pb-1",
+                  index > 0 && "max-md:before:mr-1 max-md:before:text-xs max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)':']",
+                )}
+              >
                 {column.cell(row)}
               </TableCell>
             ))}

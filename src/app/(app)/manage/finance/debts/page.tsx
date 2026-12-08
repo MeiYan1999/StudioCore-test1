@@ -112,12 +112,6 @@ export default async function DebtsPage({
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <Scale className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
               <a href={`/api/exports/reports?${exportParams.toString()}`}>
                 <Download className="h-4 w-4" aria-hidden />
                 CSV

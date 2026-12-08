@@ -195,16 +195,6 @@ export default async function CustomersPage({
         </div>
       ),
     },
-    {
-      key: "actions",
-      header: "Hành động",
-      className: "text-right",
-      cell: (row) => (
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/manage/customers/${row.id}`}>Xem hồ sơ</Link>
-        </Button>
-      ),
-    },
   ];
 
   return (

@@ -140,12 +140,6 @@ export default async function CommissionsPage({
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <Wallet className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
               <Link href="/manage/payroll">Bảng lương</Link>
             </Button>
             {canManageRules ? <CommissionRuleSheet /> : null}

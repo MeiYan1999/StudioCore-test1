@@ -6,7 +6,7 @@ type Row = { month: string; income: number; expense: number };
 export function RevenueChart({ rows }: { rows: Row[] }) {
   const max = Math.max(...rows.flatMap((row) => [row.income, row.expense]), 1);
   const height = 160;
-  const group = 72;
+  const group = Math.max(72, Math.floor(560 / Math.max(rows.length, 1)));
   const width = rows.length * group + 8;
   const gridlines = [0.25, 0.5, 0.75, 1];
   return (
@@ -15,8 +15,8 @@ export function RevenueChart({ rows }: { rows: Row[] }) {
         viewBox={`0 0 ${width} ${height + 22}`}
         role="img"
         aria-label="Biểu đồ thu và chi theo tháng"
-        className="h-48 w-full"
-        preserveAspectRatio="none"
+        className="w-full"
+        style={{ maxHeight: 220 }}
       >
         {gridlines.map((line) => (
           <line key={line} x1="0" x2={width} y1={height - line * height} y2={height - line * height} stroke="var(--rule)" strokeDasharray="3 4" />
@@ -29,9 +29,9 @@ export function RevenueChart({ rows }: { rows: Row[] }) {
           return (
             <g key={row.month}>
               <title>{`${row.month}: thu ${formatVnd(row.income)}, chi ${formatVnd(row.expense)}`}</title>
-              <rect x={x} y={height - incomeHeight} width="26" height={incomeHeight} rx="2" fill="var(--chart-1)" />
-              <rect x={x + 30} y={height - expenseHeight} width="26" height={expenseHeight} rx="2" fill="var(--control)" />
-              <text x={x + 28} y={height + 15} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">
+              <rect x={x + (group - 62) / 2} y={height - incomeHeight} width="26" height={incomeHeight} rx="2" fill="var(--chart-1)" />
+              <rect x={x + (group - 62) / 2 + 30} y={height - expenseHeight} width="26" height={expenseHeight} rx="2" fill="var(--control)" />
+              <text x={x + group / 2} y={height + 15} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">
                 {row.month.slice(5)}/{row.month.slice(2, 4)}
               </text>
             </g>

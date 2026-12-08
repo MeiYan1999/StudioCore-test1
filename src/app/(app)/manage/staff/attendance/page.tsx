@@ -100,18 +100,11 @@ export default async function AttendancePage({
 
   return (
     <div>
-      <Button asChild variant="outline"><Link href="/manage/check-in">Chấm công GPS + QR</Link></Button>
       <PageHeader
         title="Chấm công"
         description="Check-in/out thủ công, GPS hoặc QR; lưu vị trí/thiết bị và audit."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/staff">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Nhân sự
-              </Link>
-            </Button>
             {canManage ? (
               <AttendanceCheckInSheet
                 staff={staff}

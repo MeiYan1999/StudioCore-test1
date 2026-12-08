@@ -1,3 +1,4 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { CalendarDays, CalendarPlus, FileText, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -343,75 +344,18 @@ export default async function CalendarPage({
           </div>
         </div>
 
-        <form method="get" className="mt-4 grid gap-3 md:grid-cols-5" aria-label="Bộ lọc lịch">
-          <input type="hidden" name="view" value={data.view} />
-          <div>
-            <Label htmlFor="calendar-date">Ngày</Label>
-            <Input
-              id="calendar-date"
-              name="date"
-              type="date"
-              defaultValue={data.dateKey}
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="calendar-branch">Chi nhánh</Label>
-            <Select
-              id="calendar-branch"
-              name="branchId"
-              defaultValue={data.branchId ?? ""}
-              className="mt-1.5"
-            >
-              {actor.role === "owner" ? <option value="">Tất cả chi nhánh</option> : null}
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="calendar-photographer">Photographer</Label>
-            <Select
-              id="calendar-photographer"
-              name="photographerId"
-              defaultValue={data.photographerId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {assignees.photographers.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="calendar-room">Phòng</Label>
-            <Select
-              id="calendar-room"
-              name="roomId"
-              defaultValue={data.roomId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {rooms.map((room) => (
-                <option key={room.id} value={room.id}>
-                  {room.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex items-end gap-2">
-            <Button type="submit" size="sm">
-              Lọc
-            </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/calendar">Xóa lọc</Link>
-            </Button>
-          </div>
-        </form>
+        <ListToolbar
+          dates={[{ name: "date", label: "Ngày", value: data.dateKey }]}
+          filters={[
+            ...(actor.branches.length > 1
+              ? [{ name: "branchId", label: "Chi nhánh", value: data.branchId ?? "", allowAll: actor.role === "owner", options: actor.branches.map((branch) => ({ value: branch.id, label: branch.name })) }]
+              : []),
+            { name: "photographerId", label: "Thợ chụp", value: data.photographerId ?? "", options: assignees.photographers.map((member) => ({ value: member.id, label: member.name })) },
+            { name: "roomId", label: "Phòng", value: data.roomId ?? "", options: rooms.map((room) => ({ value: room.id, label: room.name })) },
+          ]}
+          hidden={{ view: data.view }}
+          clearHref="/manage/calendar"
+        />
         <div className="mt-3">
           <StatusLegend />
         </div>

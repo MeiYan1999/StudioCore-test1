@@ -156,12 +156,6 @@ export default async function InvoicesPage({
         description="Hoá đơn dịch vụ có VAT, trạng thái phát hành/đã thu/hủy và bản in chuẩn tiếng Việt."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <FileText className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
             {canManage && orders.length > 0 ? <InvoiceCreateSheet orders={orders} /> : null}
           </>
         }

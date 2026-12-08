@@ -175,16 +175,6 @@ export default async function OrdersPage({
         </span>
       ),
     },
-    {
-      key: "actions",
-      header: "",
-      className: "text-right",
-      cell: (row) => (
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/manage/orders/${row.id}`}>Xem</Link>
-        </Button>
-      ),
-    },
   ];
 
   return (

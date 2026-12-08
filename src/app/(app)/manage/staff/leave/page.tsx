@@ -83,12 +83,6 @@ export default async function LeavePage({
         description="Đơn nghỉ có trạng thái chờ/duyệt/từ chối; duyệt gửi notification cho nhân sự."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/staff">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Nhân sự
-              </Link>
-            </Button>
             <LeaveCreateSheet
               staff={staff}
               branches={actor.branches}

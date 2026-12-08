@@ -239,6 +239,17 @@ const SEGMENT_LABELS: Record<string, string> = {
   sessions: "Phiên đăng nhập",
   forbidden: "Không có quyền",
   "website-studio": "Website Studio",
+  "sepay": "SePay",
+  "ai-assistant": "Trợ lý AI",
+  "facebook": "Facebook & tin nhắn",
+  "notifications": "Thông báo",
+  "mode": "Chế độ kinh doanh",
+  "fanpage": "Fanpage",
+  "so-quy": "Sổ quỹ",
+  "de-xuat": "Đề xuất báo giá",
+  "hau-ky": "Hậu kỳ",
+  "crm": "Kinh doanh",
+  "check-in": "Check-in",
 };
 
 const DETAIL_PARENTS = new Set(["customers", "orders", "albums", "users"]);
