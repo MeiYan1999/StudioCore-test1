@@ -222,7 +222,7 @@ export default async function ReportsPage({
         </section>
 
         <section className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-base font-semibold">Hiệu suất photographer</h2>
+          <h2 className="text-base font-semibold">Hiệu suất thợ chụp</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
               <tr>

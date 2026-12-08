@@ -168,7 +168,7 @@ export function InvoiceStatusActions({
   return (
     <div className="flex items-center justify-end gap-1">
       {status === "issued" ? (
-        <Button variant="outline" size="sm" disabled={pending} onClick={() => setStatus("paid")}>
+        <Button variant="outline" size="sm" className="whitespace-nowrap" disabled={pending} onClick={() => setStatus("paid")}>
           Đánh dấu đã thu
         </Button>
       ) : (

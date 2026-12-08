@@ -60,7 +60,7 @@ export default async function LeavePage({
                 : "warning"
           }
         >
-          {row.status}
+          {({ approved: "Đã duyệt", pending: "Chờ duyệt", rejected: "Từ chối" } as Record<string, string>)[row.status] ?? row.status}
         </Badge>
       ),
     },
