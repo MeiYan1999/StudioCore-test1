@@ -263,11 +263,8 @@ describe("kéo thay đổi từ Google", () => {
 });
 
 describe("webhook và kênh thời gian thực", () => {
-  async function withChannel() {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://studio.example.com");
-    const { getEnv } = await import("@/lib/env");
-    void getEnv;
-    await ensureGoogleChannel(db, config, TENANT, { force: true });
+  async function withChannel(origin = "https://studio.example.com") {
+    await ensureGoogleChannel(db, config, TENANT, { force: true, origin });
     return db.select().from(googleCalendarConnections).get()!;
   }
 
@@ -283,12 +280,19 @@ describe("webhook và kênh thời gian thực", () => {
   });
 
   it("đăng ký kênh bằng https và chỉ lưu băm của token; gia hạn thay kênh cũ", async () => {
-    const first = await withChannel().catch(() => null);
-    if (!first?.channelId) return; // env cached as http in this process: renewal path covered below
+    const first = await withChannel();
+    expect(first.channelId).toBeTruthy();
     expect(first.channelTokenHash).toMatch(/^[0-9a-f]{64}$/);
+    const watch = google.calls.find((call) => call.path.endsWith("/events/watch"));
+    expect(watch).toBeTruthy();
     const second = await withChannel();
     expect(second.channelId).not.toBe(first.channelId);
-    expect(google.calls.some((c) => c.path.endsWith("/channels/stop"))).toBe(true);
+    expect(google.calls.some((call) => call.path.endsWith("/channels/stop"))).toBe(true);
+  });
+
+  it("không đăng ký kênh khi địa chỉ công khai không phải https", async () => {
+    const result = await withChannel("http://localhost:3000");
+    expect(result.channelId).toBeNull();
   });
 });
 

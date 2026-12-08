@@ -348,10 +348,10 @@ export async function pullGoogleChanges(db: AppDb, config: Config, tenantId: str
 
 const hashToken = (value: string) => createHash("sha256").update(value).digest("hex");
 
-export async function ensureGoogleChannel(db: AppDb, config: Config, tenantId: string, options: { force?: boolean } = {}) {
+export async function ensureGoogleChannel(db: AppDb, config: Config, tenantId: string, options: { force?: boolean; origin?: string } = {}) {
   const connection = getConnection(db, tenantId);
   if (!connection || !connection.canWrite) return false;
-  const origin = siteOrigin();
+  const origin = options.origin ?? siteOrigin();
   if (!origin.startsWith("https://")) return false;
   const expiring = !connection.channelExpiresAt || connection.channelExpiresAt.getTime() < Date.now() + 24 * 3_600_000;
   if (connection.channelId && !expiring && !options.force) return true;
