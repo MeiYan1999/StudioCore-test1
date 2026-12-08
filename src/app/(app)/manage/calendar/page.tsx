@@ -1,6 +1,6 @@
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
-import { CalendarDays, CalendarPlus, FileText, Plus } from "lucide-react";
+import { CalendarDays, CalendarPlus, FileText, Plus, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +60,8 @@ type SearchParams = {
   photographerId?: string;
   roomId?: string;
   googleCalendar?: string;
+  prefillStart?: string;
+  prefillEnd?: string;
 };
 
 type DisplayEvent = CalendarAppointment | GoogleCalendarEvent;
@@ -123,6 +125,11 @@ function EventCard({
           <Badge tone="info" className="px-1.5 py-0 text-[10px]">Google Calendar</Badge>
         </div>
         <p className="mt-1 truncate font-medium text-foreground" title={appointment.title}>{appointment.title}</p>
+        {appointment.createHref ? (
+          <Link href={appointment.createHref} className="mt-1 inline-block text-xs text-primary hover:underline">
+            Tạo lịch chụp từ sự kiện này
+          </Link>
+        ) : null}
       </article>
     );
   }
@@ -144,6 +151,11 @@ function EventCard({
         <Badge tone={meta.tone} className="px-1.5 py-0 text-[10px]">
           {meta.label}
         </Badge>
+        {appointment.googleSyncError ? (
+          <span title={appointment.googleSyncError} aria-label={`Lỗi đồng bộ Google Lịch: ${appointment.googleSyncError}`} className="text-[var(--warning)]">
+            <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        ) : null}
       </div>
       <p className="mt-1 truncate font-medium text-foreground">
         {appointment.customerName}
@@ -216,7 +228,17 @@ export default async function CalendarPage({
     : null;
   const displayDays = data.days.map((day) => ({
     ...day,
-    events: mergeEvents(day.appointments, google?.days.get(day.dateKey)),
+    events: mergeEvents(
+      day.appointments,
+      google?.days.get(day.dateKey)?.map((event) =>
+        canManage
+          ? {
+              ...event,
+              createHref: `/manage/calendar?${new URLSearchParams({ date: event.prefillStart.slice(0, 10), prefillStart: event.prefillStart, prefillEnd: event.prefillEnd }).toString()}`,
+            }
+          : event,
+      ),
+    ),
   }));
   const dayEvents = displayDays[0]?.events ?? [];
   const timelineDays = displayDays.filter(({ events }) => events.length);
@@ -286,6 +308,11 @@ export default async function CalendarPage({
                 branches={actor.branches}
                 defaultBranchId={defaultBranchId}
                 defaultDate={data.dateKey}
+                prefill={
+                  params.prefillStart && params.prefillEnd && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(params.prefillStart) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(params.prefillEnd)
+                    ? { startAt: params.prefillStart, endAt: params.prefillEnd }
+                    : undefined
+                }
                 contractModalProps={canCreateContract ? contractModalProps : undefined}
               />
             ) : null}

@@ -264,7 +264,16 @@ export type GoogleCalendarEvent = {
   title: string;
   startAt: Date;
   timeLabel: string;
+  prefillStart: string;
+  prefillEnd: string;
+  createHref?: string;
 };
+
+const localParts = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: VIETNAM_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hour12: false,
+});
+const toLocalInput = (date: Date) => localParts.format(date).replace(" ", "T");
 
 function placeEvents(raw: Iterable<unknown>, startKey: string, endKey: string) {
   const days = new Map<string, GoogleCalendarEvent[]>();
@@ -295,6 +304,8 @@ function placeEvents(raw: Iterable<unknown>, startKey: string, endKey: string) {
       const day = days.get(key) ?? [];
       day.push({
         kind: "google", id, title,
+        prefillStart: allDay ? `${firstKey}T09:00` : toLocalInput(first),
+        prefillEnd: allDay ? `${firstKey}T11:00` : toLocalInput(last),
         startAt: first < dayStart ? dayStart : first,
         timeLabel: allDay ? "Cả ngày" :
           `${first < dayStart ? "00:00" : formatTimeLabel(first)}–${last >= dayEnd ? "24:00" : formatTimeLabel(last)}`,

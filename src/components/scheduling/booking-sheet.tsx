@@ -55,6 +55,7 @@ export function BookingSheet({
   canSetCrewWages = false,
   contractModalProps,
   trigger,
+  prefill,
 }: {
   orders: OrderOption[];
   rooms: RoomItem[];
@@ -82,9 +83,10 @@ export function BookingSheet({
     canCollectDeposit: boolean;
   };
   trigger?: React.ReactNode;
+  prefill?: { startAt: string; endAt: string };
 }) {
   const isEdit = Boolean(appointment);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(prefill));
   const [branchId, setBranchId] = useState(
     appointment?.branchId ?? defaultBranchId,
   );
@@ -106,12 +108,12 @@ export function BookingSheet({
   const [startAt, setStartAt] = useState(
     appointment
       ? toDateTimeLocalValue(appointment.startAt)
-      : `${defaultDate}T09:00`,
+      : (prefill?.startAt ?? `${defaultDate}T09:00`),
   );
   const [endAt, setEndAt] = useState(
     appointment
       ? toDateTimeLocalValue(appointment.endAt)
-      : `${defaultDate}T11:00`,
+      : (prefill?.endAt ?? `${defaultDate}T11:00`),
   );
   const [notes, setNotes] = useState(appointment?.notes ?? "");
   const [idempotencyKey, setIdempotencyKey] = useState("");

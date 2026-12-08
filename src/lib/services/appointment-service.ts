@@ -149,6 +149,7 @@ export type CalendarAppointment = {
   endAt: Date;
   status: AppointmentStatus;
   colorKey: string;
+  googleSyncError: string | null;
 };
 
 export type CalendarDay = {
@@ -202,6 +203,7 @@ export type AppointmentDetail = {
   checkInAt: Date | null;
   checkOutAt: Date | null;
   cancelReason: string | null;
+  googleSyncError: string | null;
   createdAt: Date;
 };
 
@@ -1203,6 +1205,7 @@ export function getAppointmentDetail(
     checkInAt: row.appointment.checkInAt,
     checkOutAt: row.appointment.checkOutAt,
     cancelReason: row.appointment.cancelReason,
+    googleSyncError: hasPermission(actor.permissions, "lichchup.sua") ? row.appointment.googleSyncError : null,
     createdAt: row.appointment.createdAt,
   };
 }
@@ -1352,6 +1355,7 @@ export function getCalendarData(
     startAt: row.appointment.startAt,
     endAt: row.appointment.endAt,
     status: row.appointment.status,
+    googleSyncError: hasPermission(actor.permissions, "lichchup.sua") ? row.appointment.googleSyncError : null,
     colorKey: row.appointment.photographerId
       ? `staff:${row.appointment.photographerId}`
       : row.appointment.roomId

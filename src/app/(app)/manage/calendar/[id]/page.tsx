@@ -1,7 +1,7 @@
 import { TabPanels } from "@/components/shared/tab-panels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, CalendarClock, DoorOpen, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, Calendar, CalendarClock, DoorOpen, MapPin, TriangleAlert, UserRound } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -107,6 +107,11 @@ export default async function AppointmentDetailPage({
         description={`${appointment.customerName} · ${formatDateTime(appointment.startAt)} · ${appointment.branchName}`}
         actions={
           <>
+            {appointment.googleSyncError ? (
+              <span title={appointment.googleSyncError} aria-label={`Lỗi đồng bộ Google Lịch: ${appointment.googleSyncError}`} className="inline-flex items-center text-[var(--warning)]">
+                <TriangleAlert className="h-5 w-5" aria-hidden="true" />
+              </span>
+            ) : null}
             <Button asChild variant="outline">
               <Link href={`/crm/hau-ky?booking=${encodeURIComponent(id)}`}>Hậu kỳ &amp; cổng khách</Link>
             </Button>
