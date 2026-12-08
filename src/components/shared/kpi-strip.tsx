@@ -42,7 +42,7 @@ export function KpiStrip({ items, className }: { items: Kpi[]; className?: strin
 
 /** Container for a row of KpiCell: one flat bordered strip with hairline dividers. */
 export const KPI_STRIP_CLASS =
-  "grid gap-px overflow-hidden rounded-lg border border-border bg-[var(--rule)] sm:grid-cols-2 xl:grid-cols-4";
+  "grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-[var(--rule)] xl:grid-cols-4";
 
 export function KpiCell({
   label,
@@ -60,7 +60,7 @@ export function KpiCell({
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground",
+          "mt-1 text-[20px] font-normal leading-7 tabular-nums text-foreground sm:text-[26px] sm:leading-8",
           tone === "negative" && "text-[var(--negative)]",
         )}
       >

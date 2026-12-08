@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MobileOnly } from "@/components/shared/mobile-only";
 import { cn } from "@/lib/utils";
 import {
   Table,
@@ -41,6 +42,7 @@ export function DataTable<T>({
   return (
     <>
       {mobile ? (
+        <MobileOnly>
         <ul className="divide-y divide-[var(--rule)] rounded-lg border border-border bg-surface md:hidden" aria-label={caption}>
           {rows.map((row) => (
             <li key={getRowKey(row)} className="px-4 py-3">
@@ -52,9 +54,13 @@ export function DataTable<T>({
                 <span className="min-w-0 truncate">{mobile.meta(row)}</span>
                 <span className="shrink-0">{cell(row, mobile.status)}</span>
               </div>
+              {columns.some((column) => column.key === "actions") ? (
+                <div className="mt-2 flex justify-end empty:hidden">{cell(row, "actions")}</div>
+              ) : null}
             </li>
           ))}
         </ul>
+        </MobileOnly>
       ) : null}
     <div className={mobile ? "max-md:hidden" : undefined}>
     <Table className="max-md:block">
