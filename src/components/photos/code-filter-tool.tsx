@@ -1,37 +1,27 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import JSZip from "jszip";
 import {
-  AlertCircle,
   ArrowLeft,
-  ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
   Copy,
   Download,
-  FileArchive,
   FileText,
   FolderArchive,
   FolderCheck,
   FolderOpen,
-  FolderSearch,
   Info,
-  Loader2,
   Play,
-  RefreshCw,
   Scissors,
   Search,
   Sparkles,
-  Square,
-  Upload,
   X,
-  XCircle,
-} from "lucide-react";
+  } from "lucide-react";
 import { toast } from "sonner";
-import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,17 +39,13 @@ import {
   savePhotoFilterJobAction,
 } from "@/lib/actions/filter-actions";
 import {
-  basenameOf,
   buildManifestCsv,
-  buildMissingText,
   fileCategory,
   fileMatchesType,
   isOutputOrIgnoredDirectory,
   matchCodesToFiles,
   parseCustomerCodes,
   sanitizeFolderName,
-  stripExtension,
-  suggestSimilarAlbumCodes,
   type CodeMatchItem,
   type CodeMatchMode,
   type FileTypeFilter,

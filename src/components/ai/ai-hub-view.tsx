@@ -8,12 +8,9 @@ import {
   BrainCircuit,
   Check,
   Copy,
-  Eye,
-  EyeOff,
   KeyRound,
   MessageSquare,
   Palette,
-  Play,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -22,8 +19,7 @@ import {
   Trash2,
   TrendingUp,
   Tv,
-  Wand2,
-} from "lucide-react";
+  } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

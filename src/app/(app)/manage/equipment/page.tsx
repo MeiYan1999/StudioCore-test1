@@ -1,12 +1,9 @@
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
-import { Camera, CheckCircle2, Clock, TrendingUp, Wrench } from "lucide-react";
+import { Camera, TrendingUp, } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";

@@ -3,17 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowLeft,
   Building2,
   Calendar,
-  Check,
-  CheckCircle2,
   Clock,
   Copy,
   ExternalLink,
   HelpCircle,
-  Info,
   Link2,
   Plus,
   QrCode,
@@ -21,9 +17,7 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
-  Trash2,
-  X,
-} from "lucide-react";
+  } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -165,7 +159,7 @@ export function MessagingSettingsView({
           </div>
         </div>
 
-        {/* 2. Navigation Pills: [ 🔗 Kết nối ] [ ⚙️ Cài đặt trang ] */}
+        {/* 2. Navigation Pills: [ Kết nối ] [ Cài đặt trang ] */}
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
@@ -363,7 +357,7 @@ export function MessagingSettingsView({
             </button>
 
             <p className="text-xs text-muted-foreground flex items-center gap-1.5 pt-0.5">
-              <span>💡</span>
+              <span></span>
               <span>Kết nối Zalo OA để nhận và trả lời tin nhắn Zalo ngay trong hệ thống.</span>
             </p>
           </div>
@@ -385,7 +379,7 @@ export function MessagingSettingsView({
             {/* Yellow Warning Callout (Exact match to screenshot) */}
             <div className="rounded-lg border border-border bg-[var(--pill-warning-bg)] p-4 space-y-1.5 text-xs text-[var(--pill-warning-fg)]">
               <p className="flex items-start gap-1.5 text-[11px] leading-relaxed">
-                <span>⚠️</span>
+                <span></span>
                 <span>Zalo không có API chính thức. Tài khoản có thể bị Zalo khóa bất kỳ lúc nào. Chỉ dùng SIM phụ.</span>
               </p>
               <p className="text-[11px] leading-relaxed font-bold text-[var(--pill-warning-fg)]">
@@ -794,7 +788,7 @@ export function MessagingSettingsView({
           <div className="py-2 space-y-4 text-xs">
             {/* Warning Banner */}
             <div className="rounded-lg border border-border bg-[var(--pill-warning-bg)] p-3 text-[11px] text-[var(--pill-warning-fg)]">
-              <span className="font-bold">⚠️ Khuyến cáo:</span> Chỉ dùng SIM phụ. Không mở Zalo Web hoặc Zalo PC cùng lúc vì Zalo sẽ hủy phiên kết nối của studio.
+              <span className="font-bold">Khuyến cáo:</span> Chỉ dùng SIM phụ. Không mở Zalo Web hoặc Zalo PC cùng lúc vì Zalo sẽ hủy phiên kết nối của studio.
             </div>
 
             {/* QR Code Graphic Container */}
@@ -925,7 +919,7 @@ function ZaloIcon({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 48 48" fill="none">
       <path
         d="M24 4C12.954 4 4 12.059 4 22c0 5.42 2.69 10.278 7.03 13.676-.328 2.67-1.545 6.475-1.636 6.761-.15.474.205.908.66.793 3.667-.93 7.03-3.14 8.783-4.404C20.573 39.42 22.253 40 24 40c11.046 0 20-8.059 20-18S35.046 4 24 4z"
-        fill="#0068FF"
+        fill="currentColor"
       />
       <text
         x="24"

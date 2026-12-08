@@ -4,12 +4,9 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Calendar,
   CalendarDays,
   Check,
-  Clock,
   Copy,
-  ExternalLink,
   FileText,
   MapPin,
   Plus,
@@ -350,7 +347,7 @@ export function ContractCreateModal({
     startTransition(async () => {
       const res = await createContractAction(formData);
       if (res.success && res.orderId) {
-        toast.success(res.message || `Đã lưu hợp đồng ${code} thành công! 🎉`);
+        toast.success(res.message || `Đã lưu hợp đồng ${code} thành công! `);
         setIsOpen(false);
         router.refresh();
         if (onSuccess) {
@@ -544,7 +541,7 @@ export function ContractCreateModal({
                         target="_blank"
                         className="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
                       >
-                        ⚙ Quản lý gói
+                        Quản lý gói
                       </Link>
                     </div>
                     <select
@@ -774,7 +771,7 @@ export function ContractCreateModal({
                           updateSession(session.id, "location", e.target.value)
                         }
                         className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                        placeholder="📍 vd: Phòng Studio A, Ngoại cảnh Đà Lạt, Phim trường Rosa..."
+                        placeholder="vd: Phòng Studio A, Ngoại cảnh Đà Lạt, Phim trường Rosa..."
                       />
                     </div>
 
@@ -796,11 +793,11 @@ export function ContractCreateModal({
                           </span>
                           {requiresPhotographer && !session.photographerId ? (
                             <span className="rounded-full bg-[var(--pill-warning-bg)] border border-border px-2 py-0.5 text-[10px] font-medium text-[var(--pill-warning-fg)]">
-                              ⚠️ Thiếu thợ (0/1 chụp)
+                              Thiếu thợ (0/1 chụp)
                             </span>
                           ) : (
                             <span className="rounded-full bg-[var(--pill-positive-bg)] border border-border px-2 py-0.5 text-[10px] font-medium text-[var(--pill-positive-fg)]">
-                              ✅ Đã đủ thợ (1/1 chụp)
+                              Đã đủ thợ (1/1 chụp)
                             </span>
                           )}
                         </div>
@@ -833,7 +830,7 @@ export function ContractCreateModal({
                             <option value="">Chưa phân công thợ chụp</option>
                             {photographersList.map((p) => (
                               <option key={p.id} value={p.id}>
-                                📷 {p.name}
+                                {p.name}
                               </option>
                             ))}
                           </select>
@@ -854,7 +851,7 @@ export function ContractCreateModal({
                             <option value="">Chưa phân công makeup</option>
                             {makeupList.map((m) => (
                               <option key={m.id} value={m.id}>
-                                💄 {m.name}
+                                {m.name}
                               </option>
                             ))}
                           </select>
@@ -875,7 +872,7 @@ export function ContractCreateModal({
                             <option value="">Chưa phân công editor</option>
                             {editorsList.map((ed) => (
                               <option key={ed.id} value={ed.id}>
-                                💻 {ed.name}
+                                {ed.name}
                               </option>
                             ))}
                           </select>
@@ -895,13 +892,13 @@ export function ContractCreateModal({
                 <button
                   type="button"
                   onClick={handleAddSession}
-                  className="w-full rounded-lg border-2 border-dashed border-border bg-[var(--pill-info-bg)] py-3 text-xs font-bold text-[var(--pill-info-fg)] hover:bg-[var(--active)]  transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                  className="w-full rounded-lg border-2 border-dashed border-border bg-[var(--pill-info-bg)] py-3 text-xs font-bold text-[var(--pill-info-fg)] hover:bg-[var(--active)]  transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Plus className="h-4 w-4" />
                   + + Thêm Buổi Chụp Khác Cho Hợp Đồng Này (Buổi {sessions.length + 1})
                 </button>
                 <p className="text-[11px] text-muted-foreground text-center">
-                  💡 Dành cho gói cưới nhiều ca/ngày: Số tiền hợp đồng không đổi (0 đ phát sinh cho khách). Mỗi buổi tự động lên Lịch chụp &amp; Google Calendar, nhân sự vẫn tính đủ tiền show.
+                  Dành cho gói cưới nhiều ca/ngày: Số tiền hợp đồng không đổi (0 đ phát sinh cho khách). Mỗi buổi tự động lên Lịch chụp &amp; Google Calendar, nhân sự vẫn tính đủ tiền show.
                 </p>
               </div>
 
@@ -948,7 +945,7 @@ export function ContractCreateModal({
                       onClick={() => setDepositMethod("bank_transfer")}
                       className={`rounded-lg border p-2.5 text-xs font-semibold transition-all ${
                         depositMethod === "bank_transfer"
-                          ? "border-primary bg-primary/10 text-primary shadow-xs"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -960,7 +957,7 @@ export function ContractCreateModal({
                       onClick={() => setDepositMethod("cash")}
                       className={`rounded-lg border p-2.5 text-xs font-semibold transition-all ${
                         depositMethod === "cash"
-                          ? "border-primary bg-primary/10 text-primary shadow-xs"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -975,7 +972,7 @@ export function ContractCreateModal({
                       }}
                       className={`rounded-lg border p-2.5 text-xs font-semibold transition-all ${
                         depositMethod === "vietqr"
-                          ? "border-primary bg-primary/10 text-primary shadow-xs"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground"
                       }`}
                     >

@@ -9,7 +9,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import type { GoogleDriveWorkspaceInfo } from "@/lib/services/drive-connection-service";
 import { refreshGoogleDriveTokenAction, disconnectGoogleAction } from "@/lib/actions/integration-actions";
@@ -150,7 +149,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center rounded-full bg-[#0284c7] px-3 py-1 text-xs font-semibold text-white shadow-xs">
+            <span className="inline-flex items-center rounded-full bg-[#0284c7] px-3 py-1 text-xs font-semibold text-white">
               Hoạt động
             </span>
           </div>
@@ -174,7 +173,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
               size="sm"
               onClick={handleRefreshToken}
               disabled={isRefreshing}
-              className="h-8 rounded-lg bg-white px-3 text-xs font-medium text-foreground shadow-xs hover:bg-[var(--active)] dark:bg-surface dark:hover:bg-muted"
+              className="h-8 rounded-lg bg-white px-3 text-xs font-medium text-foreground hover:bg-[var(--active)] dark:bg-surface dark:hover:bg-muted"
             >
               {isRefreshing ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -230,7 +229,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
                   key={sub}
                   className="inline-flex items-center rounded-md bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground border border-border"
                 >
-                  📁 {sub}
+                  {sub}
                 </span>
               ))}
             </div>
@@ -316,7 +315,7 @@ export function GoogleDriveWorkspaceCard({ info, configured }: Props) {
             {configured ? (
               <Button
                 asChild
-                className="w-full rounded-full py-2.5 text-sm font-medium shadow-xs"
+                className="w-full rounded-full py-2.5 text-sm font-medium"
               >
                 <a href="/api/integrations/google/connect">
                   <GoogleGIcon className="mr-2 h-4 w-4" />

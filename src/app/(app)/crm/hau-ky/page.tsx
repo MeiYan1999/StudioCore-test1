@@ -1,6 +1,5 @@
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
-import { HardDrive, Percent, Printer, Shirt } from "lucide-react";
 import { CrmActionForm, CrmCopyLink, CrmField } from "@/components/crm/form-controls";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { PageHeader } from "@/components/shared/page-header";

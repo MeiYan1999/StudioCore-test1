@@ -10,8 +10,7 @@ import {
   Loader2,
   PauseCircle,
   PlayCircle,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import type { AiAssistantSettings } from "@/lib/services/ai-assistant-service";
@@ -203,7 +202,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       ) : null}
 
       {/* Card 1: Bật / tắt */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">Bật / tắt</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Tắt hoặc tạm dừng sẽ dừng webhook và ẩn bản nháp đang chờ ngay lập tức.
@@ -225,7 +224,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             }`}
           >
             <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out ${
                 enabled ? "translate-x-5" : "translate-x-0"
               }`}
             />
@@ -247,7 +246,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             type="button"
             onClick={handleTogglePause}
             disabled={isTogglingPause}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold gap-1.5 text-white shadow-xs transition-colors ${
+            className={`rounded-lg px-4 py-2 text-xs font-semibold gap-1.5 text-white transition-colors ${
               paused
                 ? "bg-[var(--positive)] hover:bg-primary/90"
                 : "bg-[var(--negative)] hover:bg-primary/90"
@@ -266,7 +265,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 2: Chi nhánh */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">Chi nhánh</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           Chi nhánh tắt không nhận webhook và không hiện bản nháp. Mặc định tắt
@@ -292,7 +291,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out ${
                     b.enabled ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
@@ -303,7 +302,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 3: Webhook */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">Webhook</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm leading-relaxed">
           POST JSON khi có tin nhắn khách, sau khoảng 15 giây gom cụm. Chữ ký
@@ -359,7 +358,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
             type="button"
             onClick={handleSaveWebhook}
             disabled={isSavingWebhook}
-            className="rounded-lg bg-primary hover:bg-primary/90 text-white px-5 py-2 text-xs font-semibold shadow-xs"
+            className="rounded-lg bg-primary hover:bg-primary/90 text-white px-5 py-2 text-xs font-semibold"
           >
             {isSavingWebhook ? (
               <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -370,7 +369,7 @@ export function AiAssistantSettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 4: Khóa agent */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">Khóa agent</h2>
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm leading-relaxed">
           Khóa scmcp_ scope draft_writer. Chỉ ghi ai_reply_drafts và đọc kết quả /

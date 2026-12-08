@@ -192,7 +192,7 @@ export function SepaySettingsView({ initialSettings }: Props) {
       ) : null}
 
       {/* Card 1: Tự động ghi nhận thu tiền đơn hàng */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">
           Tự động ghi nhận thu tiền đơn hàng
         </h2>
@@ -215,7 +215,7 @@ export function SepaySettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 2: Trạng thái kết nối */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-[var(--pill-warning-fg)]" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function SepaySettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 3: Webhook URL & API Key */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-primary" aria-hidden="true" />
           <h2 className="text-base font-semibold text-foreground">
@@ -442,7 +442,7 @@ export function SepaySettingsView({ initialSettings }: Props) {
       </section>
 
       {/* Card 4: Hướng dẫn cấu hình SePay (4 bước) */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">
           Hướng dẫn cấu hình SePay (4 bước)
         </h2>

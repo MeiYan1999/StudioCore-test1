@@ -114,7 +114,7 @@ export function BillingManagementView({
       )}
 
       {/* Card 1: Gói cước hiện tại của Studio */}
-      <div className="rounded-lg border border-border to-white p-6 shadow-xs">
+      <div className="rounded-lg border border-border to-white p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <span className="text-xs font-semiboldr text-[var(--pill-info-fg)]">
@@ -171,7 +171,7 @@ export function BillingManagementView({
               onClick={() => setBillingCycle("monthly")}
               className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                 billingCycle === "monthly"
-                  ? "bg-white text-[var(--pill-info-fg)] shadow-xs"
+                  ? "bg-white text-[var(--pill-info-fg)]"
                   : "text-muted-foreground hover:text-muted-foreground"
               }`}
             >
@@ -184,7 +184,7 @@ export function BillingManagementView({
               onClick={() => setBillingCycle("yearly")}
               className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all flex items-center gap-1 ${
                 billingCycle === "yearly"
-                  ? "bg-white text-[var(--pill-info-fg)] shadow-xs"
+                  ? "bg-white text-[var(--pill-info-fg)]"
                   : "text-muted-foreground hover:text-muted-foreground"
               }`}
             >
@@ -204,7 +204,7 @@ export function BillingManagementView({
             return (
               <div
                 key={key}
-                className={`flex flex-col justify-between rounded-lg border bg-white p-5 shadow-xs ${highlighted ? "border-2 border-border" : "border-border"}`}
+                className={`flex flex-col justify-between rounded-lg border bg-white p-5 ${highlighted ? "border-2 border-border" : "border-border"}`}
               >
                 <div className="space-y-3">
                   <h4 className="text-base font-bold">{plan.name}</h4>
@@ -241,7 +241,7 @@ export function BillingManagementView({
       </div>
 
       {/* Card 3: Lịch sử nạp / thanh toán gói */}
-      <div className="rounded-lg border border-border bg-white p-5 shadow-xs">
+      <div className="rounded-lg border border-border bg-white p-5">
         <h3 className="text-base font-bold text-muted-foreground flex items-center gap-2">
           <History className="h-4 w-4 text-muted-foreground" />
           Lịch sử giao dịch gói cước

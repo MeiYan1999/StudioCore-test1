@@ -1,6 +1,5 @@
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
-import { CheckCircle2, Clock, FileText, Wallet } from "lucide-react";
 import { CrmActionForm, CrmCopyLink } from "@/components/crm/form-controls";
 import { ProposalForm } from "@/components/crm/proposal-form";
 import { ForbiddenState } from "@/components/shared/forbidden-state";

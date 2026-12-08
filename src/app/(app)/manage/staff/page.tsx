@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, LogIn, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";

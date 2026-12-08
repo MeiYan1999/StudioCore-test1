@@ -1,11 +1,8 @@
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
 import { Megaphone } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Select } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";

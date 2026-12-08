@@ -4,18 +4,12 @@ import Link from "next/link";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CreditCard,
-  FileText,
   HandCoins,
-  Percent,
   Scale,
   Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -29,7 +23,7 @@ import {
   MatchSepayForm,
   TransactionSheet,
 } from "@/components/finance/finance-sheets";
-import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
+import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import {

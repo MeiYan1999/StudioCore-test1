@@ -151,12 +151,12 @@ export function AlbumCreateWizard({
             className={cn(
               "flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all",
               creationMode === "quick"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Zap className="h-3.5 w-3.5" />
-            ⚡ Tạo nhanh 1 chạm (Khuyên dùng)
+            Tạo nhanh 1 chạm (Khuyên dùng)
           </button>
           <button
             type="button"
@@ -164,12 +164,12 @@ export function AlbumCreateWizard({
             className={cn(
               "flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all",
               creationMode === "advanced"
-                ? "bg-surface text-foreground shadow-xs border border-border"
+                ? "bg-surface text-foreground border border-border"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            ⚙️ Cấu hình chi tiết (CRM & Hợp đồng)
+            Cấu hình chi tiết (CRM & Hợp đồng)
           </button>
         </div>
 
@@ -199,7 +199,7 @@ export function AlbumCreateWizard({
         {/* ======================= QUICK MODE ======================= */}
         {creationMode === "quick" ? (
           <div className="space-y-5">
-            <div className="rounded-lg border-2 border-primary/20 bg-surface p-5 sm:p-7 shadow-xs space-y-6">
+            <div className="rounded-lg border-2 border-primary/20 bg-surface p-5 sm:p-7 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-4">
                 <div>
                   <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
@@ -312,7 +312,7 @@ export function AlbumCreateWizard({
                       className={cn(
                         "h-9 min-w-11 rounded-lg border px-3 text-xs font-semibold transition-colors",
                         selectionLimit === quota
-                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -373,7 +373,7 @@ export function AlbumCreateWizard({
                   className="w-full sm:w-auto h-11 px-8 text-sm font-semibold gap-2"
                 >
                   <Zap className="h-4 w-4" />
-                  ⚡ Tạo link chọn hình ngay
+                  Tạo link chọn hình ngay
                 </SubmitButton>
               </div>
             </div>
@@ -412,7 +412,7 @@ export function AlbumCreateWizard({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-semibold text-foreground">Nguồn ảnh</h2>
                 <span className="text-xs text-muted-foreground">
-                  ⚡ Quét mượt mà tới 2000 ảnh từ Google Drive
+                  Quét mượt mà tới 2000 ảnh từ Google Drive
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">

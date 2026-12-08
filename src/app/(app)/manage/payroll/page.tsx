@@ -1,6 +1,6 @@
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
-import { Award, Banknote, Lock, Users, Wallet } from "lucide-react";
+import { Lock, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

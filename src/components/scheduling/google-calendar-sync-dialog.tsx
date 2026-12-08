@@ -274,7 +274,7 @@ export function GoogleCalendarSyncDialog({
               download="studiocore-schedule.ics"
               className="text-primary hover:underline inline-flex items-center gap-1"
             >
-              📥 Tải file .ics để import thủ công
+              Tải file .ics để import thủ công
             </a>
 
             <button
