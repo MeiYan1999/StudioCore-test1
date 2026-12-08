@@ -1,3 +1,4 @@
+import { EquipmentCardActions } from "@/components/wardrobe/equipment-card-actions";
 import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
@@ -231,125 +232,77 @@ export default async function EquipmentPage({
             return (
               <article
                 key={row.id}
-                className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-4"
+                className="flex h-full flex-col justify-between rounded-lg border border-border bg-surface p-4"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <Badge tone="neutral">{categoryLabel}</Badge>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/manage/equipment/${row.id}`}
+                        className="block truncate text-base font-semibold text-foreground hover:text-primary"
+                      >
+                        {row.name}
+                      </Link>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        <span className="font-mono">{row.serialNumber}</span> · {row.branchName} · {categoryLabel}
+                      </p>
+                    </div>
                     <Badge tone={statusTone(row.status)}>
                       {EQUIPMENT_STATUS_LABELS[row.status] ?? row.status}
                     </Badge>
                   </div>
 
-                  <div>
-                    <Link
-                      href={`/manage/equipment/${row.id}`}
-                      className="text-base font-semibold text-foreground hover:text-primary"
-                    >
-                      {row.name}
-                    </Link>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span className="font-mono">{row.serialNumber}</span>
-                      <span>·</span>
-                      <span>{row.branchName}</span>
-                    </div>
-                  </div>
-
-                  {/* Pricing Grid: Daily Rate / Deposit / Purchase Price */}
-                  <dl className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-surface-muted/50 p-2.5 text-xs">
-                    <div>
+                  <dl className="grid grid-cols-3 divide-x divide-[var(--rule)] text-xs">
+                    <div className="pr-2">
                       <dt className="text-muted-foreground">Giá / ngày</dt>
-                      <dd className="mt-0.5 font-semibold text-foreground">
+                      <dd className="mt-0.5 font-medium tabular-nums text-foreground">
                         {row.dailyRate > 0 ? <Money value={row.dailyRate} /> : "Chưa đặt"}
                       </dd>
                     </div>
-                    <div>
+                    <div className="px-2">
                       <dt className="text-muted-foreground">Tiền cọc</dt>
-                      <dd className="mt-0.5 font-semibold text-foreground">
+                      <dd className="mt-0.5 font-medium tabular-nums text-foreground">
                         {row.depositRequired > 0 ? <Money value={row.depositRequired} /> : "—"}
                       </dd>
                     </div>
-                    <div>
+                    <div className="pl-2">
                       <dt className="text-muted-foreground">Giá mua</dt>
-                      <dd className="mt-0.5 font-semibold text-foreground">
+                      <dd className="mt-0.5 font-medium tabular-nums text-foreground">
                         {row.purchasePrice > 0 ? <Money value={row.purchasePrice} /> : "—"}
                       </dd>
                     </div>
                   </dl>
 
-                  {/* Accessories Pills */}
-                  {accessories.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {accessories.slice(0, 5).map((acc) => (
-                        <span
-                          key={acc}
-                          className="rounded-md bg-surface-muted px-2 py-0.5 text-[11px] text-muted-foreground"
-                        >
-                          {acc}
-                        </span>
-                      ))}
-                      {accessories.length > 5 && (
-                        <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                          +{accessories.length - 5}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Per-item ROI progress */}
                   {row.purchasePrice > 0 && (
-                    <div className="space-y-1.5 rounded-lg border border-border/70 bg-surface-muted/30 p-2.5">
-                      <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="space-y-1 text-xs">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-muted-foreground">
                           Hoàn vốn ({roiRow?.rentalCount ?? 0} lượt thuê)
                         </span>
-                        <span
-                          className={`font-semibold tabular-nums ${
-                            isBrokenEven
-                              ? "text-[var(--pill-positive-fg)]"
-                              : "text-foreground"
-                          }`}
-                        >
+                        <span className={`font-medium tabular-nums ${isBrokenEven ? "text-[var(--pill-positive-fg)]" : "text-foreground"}`}>
                           {itemRoi ?? 0}%{isBrokenEven ? " · Đã hoàn vốn" : ""}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--control)]">
                         <div
-                          className={`h-full rounded-full ${
-                            isBrokenEven ? "bg-[var(--positive)]" : "bg-primary"
-                          }`}
+                          className={`h-full rounded-full ${isBrokenEven ? "bg-[var(--positive)]" : "bg-primary"}`}
                           style={{ width: `${Math.min(100, Math.max(0, itemRoi ?? 0))}%` }}
                         />
-                      </div>
-                      <div className="flex justify-between text-[11px] text-muted-foreground">
-                        <span>
-                          Thu: <Money value={roiRow?.revenue ?? 0} />
-                        </span>
-                        <span>
-                          Vốn: <Money value={row.purchasePrice} />
-                        </span>
                       </div>
                     </div>
                   )}
 
-                  {row.notes && (
-                    <p className="line-clamp-2 text-xs text-muted-foreground">{row.notes}</p>
+                  {accessories.length > 0 && (
+                    <p className="line-clamp-1 text-xs text-muted-foreground">
+                      {accessories.slice(0, 5).join(" · ")}
+                      {accessories.length > 5 ? ` +${accessories.length - 5}` : ""}
+                    </p>
                   )}
+                  {row.notes && <p className="line-clamp-2 text-xs text-muted-foreground">{row.notes}</p>}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/manage/equipment/${row.id}`}>Lịch sử</Link>
-                  </Button>
-                  <div className="flex items-center gap-2">
-                    <EquipmentQrButton
-                      id={row.id}
-                      name={row.name}
-                      serialNumber={row.serialNumber}
-                      categoryLabel={categoryLabel}
-                    />
-                    {canManage ? <EquipmentSheet equipment={row} branches={actor.branches} /> : null}
-                  </div>
+                <div className="mt-3 border-t border-[var(--rule)]">
+                  <EquipmentCardActions equipment={row} branches={actor.branches} canManage={canManage} categoryLabel={categoryLabel} />
                 </div>
               </article>
             );

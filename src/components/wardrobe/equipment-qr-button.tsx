@@ -18,23 +18,33 @@ export function EquipmentQrButton({
   name,
   serialNumber,
   categoryLabel,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   id: string;
   name: string;
   serialNumber: string;
   categoryLabel: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const qrValue = `EQ:${serialNumber || id}`;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" aria-label={`Tem QR ${name}`}>
-          <QrCodeIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          Tem QR
-        </Button>
-      </DialogTrigger>
+      {hideTrigger ? null : (
+        <DialogTrigger asChild>
+          <Button type="button" variant="outline" size="sm" aria-label={`Tem QR ${name}`}>
+            <QrCodeIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            Tem QR
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Tem QR thiết bị</DialogTitle>

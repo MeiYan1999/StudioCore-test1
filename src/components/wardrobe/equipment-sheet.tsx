@@ -42,14 +42,22 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function EquipmentSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   equipment,
   branches,
 }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   equipment?: EquipmentItem;
   branches: { id: string; name: string }[];
 }) {
   const isEdit = Boolean(equipment);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -71,6 +79,7 @@ export function EquipmentSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button variant={isEdit ? "outline" : "primary"} size={isEdit ? "sm" : "default"}>
           {isEdit ? (
@@ -83,6 +92,7 @@ export function EquipmentSheet({
           )}
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>{isEdit ? "Sửa thiết bị" : "Thêm thiết bị"}</SheetTitle>
