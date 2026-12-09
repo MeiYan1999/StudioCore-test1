@@ -7,6 +7,8 @@ import {
   ensureGoogleChannel,
   handleGoogleCalendarWebhook,
   pullGoogleChanges,
+  resetGoogleSyncPullClock,
+  runGoogleCalendarSync,
   pushAppointmentsToGoogle,
 } from "@/lib/services/google-calendar-sync-service";
 import { getGoogleCalendarSnapshot } from "@/lib/services/google-calendar-service";
@@ -410,5 +412,52 @@ describe("chia sẻ sự kiện Google khác", () => {
     expect(setShareExternalEvents(db, receptionist, false)).toBe(false);
     expect(db.select().from(googleCalendarConnections).get()!.shareExternalEvents).toBe(true);
     void completeGoogleCalendarOAuth;
+  });
+});
+
+describe("worker kéo thay đổi bất kể kênh", () => {
+  const liveChannel = () =>
+    db.update(googleCalendarConnections)
+      .set({ syncToken: "sync-1", channelId: "chan-1", channelResourceId: "res-1", channelTokenHash: "h", channelExpiresAt: new Date(Date.now() + 3 * 86_400_000) })
+      .run();
+  const listCalls = () => google.calls.filter((call) => call.method === "GET").length;
+  const moveInGoogle = (eventId: string) =>
+    google.edit(eventId, { start: { dateTime: iso("2026-11-20T10:00:00") }, end: { dateTime: iso("2026-11-20T12:00:00") } });
+
+  beforeEach(() => resetGoogleSyncPullClock());
+
+  it("hết hạn gói, kênh còn sống, Google đổi giờ trong thời gian đó: gia hạn xong worker kế tiếp tự áp dụng", async () => {
+    await pushAppointmentsToGoogle(db, config, TENANT);
+    const eventId = row(SCHEDULED).googleEventId!;
+    liveChannel();
+    db.update(tenants).set({ planExpiresAt: new Date(Date.now() - 90 * 86_400_000) }).where(eq(tenants.id, TENANT)).run();
+    const original = row(SCHEDULED).startAt.toISOString();
+    moveInGoogle(eventId);
+    await runGoogleCalendarSync(db, TENANT, config);
+    expect(row(SCHEDULED).startAt.toISOString()).toBe(original);
+    db.update(tenants).set({ planExpiresAt: new Date(Date.now() + 90 * 86_400_000) }).where(eq(tenants.id, TENANT)).run();
+    await runGoogleCalendarSync(db, TENANT, config);
+    expect(row(SCHEDULED).startAt.toISOString()).toBe(iso("2026-11-20T10:00:00"));
+  });
+
+  it("kênh còn sống và vừa kéo 1 phút trước: không kéo; 6 phút trước: kéo", async () => {
+    let clock = Date.now();
+    const now = () => clock;
+    liveChannel();
+    await runGoogleCalendarSync(db, TENANT, config, { now });
+    const afterFirst = listCalls();
+    clock += 60_000;
+    await runGoogleCalendarSync(db, TENANT, config, { now });
+    const pullsBefore = db.select().from(googleCalendarConnections).get()!.syncToken;
+    expect(pullsBefore).toBe("sync-2");
+    google.changed.push({ id: "x", etag: '"x"', start: { dateTime: iso("2026-11-20T10:00:00") }, end: { dateTime: iso("2026-11-20T11:00:00") } });
+    db.update(googleCalendarConnections).set({ syncToken: "sync-marker" }).run();
+    clock += 60_000;
+    await runGoogleCalendarSync(db, TENANT, config, { now });
+    expect(db.select().from(googleCalendarConnections).get()!.syncToken).toBe("sync-marker");
+    clock += 6 * 60_000;
+    await runGoogleCalendarSync(db, TENANT, config, { now });
+    expect(db.select().from(googleCalendarConnections).get()!.syncToken).toBe("sync-2");
+    expect(listCalls()).toBeGreaterThan(afterFirst);
   });
 });

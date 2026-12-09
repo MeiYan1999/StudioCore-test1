@@ -426,15 +426,32 @@ export async function stopChannel(config: Config, connection: Pick<Connection, "
   }
 }
 
-export async function runGoogleCalendarSync(db: AppDb, tenantId: string, configOverride?: Config | null) {
+const PULL_INTERVAL_WITH_CHANNEL_MS = 5 * 60_000;
+const lastPullAt = new Map<string, number>();
+
+export function resetGoogleSyncPullClock() {
+  lastPullAt.clear();
+}
+
+export async function runGoogleCalendarSync(
+  db: AppDb,
+  tenantId: string,
+  configOverride?: Config | null,
+  options: { now?: () => number } = {},
+) {
   const config = configOverride ?? getGoogleCalendarConfig();
   if (!config) return;
+  const now = options.now ?? Date.now;
   await withKeyedMutex([`gcal-sync:${tenantId}`], async () => {
     const connection = getConnection(db, tenantId);
     if (!connection || !connection.canWrite || isGoogleSyncPaused(db, tenantId)) return;
     await pushAppointmentsToGoogle(db, config, tenantId);
-    const live = connection.channelId && connection.channelExpiresAt && connection.channelExpiresAt.getTime() > Date.now();
-    if (!live) await pullGoogleChanges(db, config, tenantId);
+    const live = connection.channelId && connection.channelExpiresAt && connection.channelExpiresAt.getTime() > now();
+    const last = lastPullAt.get(tenantId);
+    if (!live || last === undefined || now() - last >= PULL_INTERVAL_WITH_CHANNEL_MS) {
+      await pullGoogleChanges(db, config, tenantId);
+      lastPullAt.set(tenantId, now());
+    }
     await ensureGoogleChannel(db, config, tenantId);
   });
 }
