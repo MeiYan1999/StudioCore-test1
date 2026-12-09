@@ -86,7 +86,7 @@ export function BookingSheet({
   prefill?: { startAt: string; endAt: string };
 }) {
   const isEdit = Boolean(appointment);
-  const [open, setOpen] = useState(Boolean(prefill));
+  const [open, setOpen] = useState(false);
   const [branchId, setBranchId] = useState(
     appointment?.branchId ?? defaultBranchId,
   );
@@ -108,15 +108,24 @@ export function BookingSheet({
   const [startAt, setStartAt] = useState(
     appointment
       ? toDateTimeLocalValue(appointment.startAt)
-      : (prefill?.startAt ?? `${defaultDate}T09:00`),
+      : `${defaultDate}T09:00`,
   );
   const [endAt, setEndAt] = useState(
     appointment
       ? toDateTimeLocalValue(appointment.endAt)
-      : (prefill?.endAt ?? `${defaultDate}T11:00`),
+      : `${defaultDate}T11:00`,
   );
   const [notes, setNotes] = useState(appointment?.notes ?? "");
   const [idempotencyKey, setIdempotencyKey] = useState("");
+  const prefillKey = prefill && !isEdit ? `${prefill.startAt}|${prefill.endAt}` : null;
+  const [appliedPrefill, setAppliedPrefill] = useState<string | null>(null);
+  if (prefill && prefillKey && prefillKey !== appliedPrefill) {
+    setAppliedPrefill(prefillKey);
+    setOpen(true);
+    setIdempotencyKey(crypto.randomUUID());
+    setStartAt(prefill.startAt);
+    setEndAt(prefill.endAt);
+  }
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {

@@ -266,7 +266,7 @@ export function saveStaffCommissionSetting(
     .get();
   if (!member) throw new NotFoundError("Không tìm thấy nhân sự.");
   let effectiveFrom = new Date();
-  if (input.effectiveFrom && input.effectiveFrom.trim()) {
+  if (input.mode !== "default" && input.effectiveFrom && input.effectiveFrom.trim()) {
     const raw = input.effectiveFrom.trim();
     const parsed = parseVietnamDateTimeLocal(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00` : raw);
     if (!parsed) throw new ValidationError("Ngày hiệu lực không hợp lệ.");

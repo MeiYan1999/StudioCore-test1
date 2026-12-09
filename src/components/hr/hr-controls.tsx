@@ -89,10 +89,14 @@ function CommissionForm({ staffId, commission, onSaved }: { staffId: string; com
           />
         </div>
       ) : null}
-      <div>
-        <Label htmlFor="staff-commission-from">Áp dụng từ</Label>
-        <Input id="staff-commission-from" name="effectiveFrom" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="mt-1.5" />
-      </div>
+      {mode === "default" ? (
+        <p className="text-xs text-muted-foreground">Áp dụng ngay cho các đơn hoàn tất từ bây giờ.</p>
+      ) : (
+        <div>
+          <Label htmlFor="staff-commission-from">Áp dụng từ</Label>
+          <Input id="staff-commission-from" name="effectiveFrom" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="mt-1.5" />
+        </div>
+      )}
       <p className="text-xs text-muted-foreground">
         Đang áp dụng: {describeCommission(commission)}
         {commission.effectiveFrom ? ` (từ ${commission.effectiveFrom})` : ""}. Hoa hồng đã tính trước đây giữ nguyên.

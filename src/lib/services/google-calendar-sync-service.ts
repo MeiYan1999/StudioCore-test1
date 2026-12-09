@@ -246,14 +246,30 @@ async function processEvent(db: AppDb, config: Config, connection: Connection, r
   if (!parsed.success) return;
   const event = parsed.data;
   const props = event.extendedProperties?.private;
-  const appointmentId = props?.studiocoreAppointmentId;
-  if (!appointmentId || props?.studiocoreTenantId !== connection.tenantId) return;
-  const appointment = db
-    .select()
-    .from(appointments)
-    .where(and(eq(appointments.id, appointmentId), eq(appointments.tenantId, connection.tenantId)))
-    .get();
+  let appointment: typeof appointments.$inferSelect | undefined;
+  if (event.status === "cancelled") {
+    appointment = db
+      .select()
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.googleEventId, event.id),
+          eq(appointments.tenantId, connection.tenantId),
+          eq(appointments.branchId, connection.branchId),
+        ),
+      )
+      .get();
+  } else {
+    const appointmentId = props?.studiocoreAppointmentId;
+    if (!appointmentId || props?.studiocoreTenantId !== connection.tenantId) return;
+    appointment = db
+      .select()
+      .from(appointments)
+      .where(and(eq(appointments.id, appointmentId), eq(appointments.tenantId, connection.tenantId)))
+      .get();
+  }
   if (!appointment || appointment.googleEventId !== event.id) return;
+  const appointmentId = appointment.id;
   if (event.etag && event.etag === appointment.googleEtag) return;
 
   if (event.status === "cancelled") {
