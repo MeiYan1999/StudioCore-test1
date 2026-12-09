@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import baseline from "../fixtures/form-field-names.v1.json";
 
 /** Fields added on purpose by features (not by layout work). */
 const ALLOWED_ADDED: Record<string, string[]> = {
@@ -30,10 +30,10 @@ function fieldNames(source: string): string[] {
   return [...names].sort();
 }
 
-describe("form field names are unchanged versus main", () => {
+describe("form field names are unchanged versus the v1 baseline (main at 475354f)", () => {
   for (const file of FILES) {
     it(file, () => {
-      const before = fieldNames(execFileSync("git", ["show", `main:${file}`], { encoding: "utf8" }));
+      const before = (baseline as Record<string, string[]>)[file]!;
       const after = fieldNames(readFileSync(file, "utf8"));
       const added = after.filter((name) => !before.includes(name) && !(ALLOWED_ADDED[file] ?? []).includes(name));
       const removed = before.filter((name) => !after.includes(name));
