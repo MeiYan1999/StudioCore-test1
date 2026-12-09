@@ -121,7 +121,7 @@ export default async function IntegrationsPage({
 
       {/* Secondary storage & integration channels */}
       <div className="max-w-2xl pt-6 border-t border-border">
-        <details className="group rounded-xl border border-border bg-surface p-4 transition-all">
+        <details className="group rounded-lg border border-border bg-surface p-4 transition-all">
           <summary className="flex cursor-pointer items-center justify-between font-semibold text-foreground text-sm select-none">
             <span className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-muted-foreground" />

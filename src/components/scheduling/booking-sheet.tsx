@@ -55,6 +55,7 @@ export function BookingSheet({
   canSetCrewWages = false,
   contractModalProps,
   trigger,
+  prefill,
 }: {
   orders: OrderOption[];
   rooms: RoomItem[];
@@ -82,6 +83,7 @@ export function BookingSheet({
     canCollectDeposit: boolean;
   };
   trigger?: React.ReactNode;
+  prefill?: { startAt: string; endAt: string };
 }) {
   const isEdit = Boolean(appointment);
   const [open, setOpen] = useState(false);
@@ -115,6 +117,15 @@ export function BookingSheet({
   );
   const [notes, setNotes] = useState(appointment?.notes ?? "");
   const [idempotencyKey, setIdempotencyKey] = useState("");
+  const prefillKey = prefill && !isEdit ? `${prefill.startAt}|${prefill.endAt}` : null;
+  const [appliedPrefill, setAppliedPrefill] = useState<string | null>(null);
+  if (prefill && prefillKey && prefillKey !== appliedPrefill) {
+    setAppliedPrefill(prefillKey);
+    setOpen(true);
+    setIdempotencyKey(crypto.randomUUID());
+    setStartAt(prefill.startAt);
+    setEndAt(prefill.endAt);
+  }
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -283,7 +294,7 @@ export function BookingSheet({
                     trigger={
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                       >
                         <FileText className="h-3.5 w-3.5" />
                         Lên Hợp Đồng Mới &amp; Xếp Lịch

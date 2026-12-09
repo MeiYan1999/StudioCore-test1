@@ -98,11 +98,8 @@ export function PayrollCsvExportButton({
   );
 }
 
-export function CopyPayslipZaloButton({ row }: { row: PayrollExportRow }) {
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    const text = [
+export async function copyPayslipZalo(row: PayrollExportRow): Promise<boolean> {
+  const text = [
       `PHIẾU LƯƠNG KỲ ${row.period}`,
       `Nhân sự: ${row.staffName} (${row.staffCode} · ${row.roleLabel})`,
       `- Lương cơ bản: ${formatVnd(row.baseSalary)}`,
@@ -112,14 +109,23 @@ export function CopyPayslipZaloButton({ row }: { row: PayrollExportRow }) {
       `- Khấu trừ: -${formatVnd(row.deduction)}`,
       `=> THỰC NHẬN: ${formatVnd(row.net)} (${row.statusLabel})`,
     ].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(`Đã sao chép phiếu lương của ${row.staffName} để gửi Zalo.`);
+    return true;
+  } catch {
+    toast.error("Không thể sao chép vào clipboard.");
+    return false;
+  }
+}
 
-    try {
-      await navigator.clipboard.writeText(text);
+export function CopyPayslipZaloButton({ row }: { row: PayrollExportRow }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    if (await copyPayslipZalo(row)) {
       setCopied(true);
-      toast.success(`Đã sao chép phiếu lương của ${row.staffName} để gửi Zalo.`);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Không thể sao chép vào clipboard.");
     }
   }
 
@@ -133,7 +139,7 @@ export function CopyPayslipZaloButton({ row }: { row: PayrollExportRow }) {
       aria-label={`Sao chép phiếu lương ${row.staffName}`}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+        <Check className="h-3.5 w-3.5 text-[var(--pill-positive-fg)]" aria-hidden="true" />
       ) : (
         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}

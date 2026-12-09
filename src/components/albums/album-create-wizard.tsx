@@ -141,7 +141,7 @@ export function AlbumCreateWizard({
     <div className="space-y-6">
       {/* Mode Switcher Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-        <div className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-muted/60 p-1">
+        <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 p-1">
           <button
             type="button"
             onClick={() => {
@@ -151,12 +151,12 @@ export function AlbumCreateWizard({
             className={cn(
               "flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all",
               creationMode === "quick"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Zap className="h-3.5 w-3.5" />
-            ⚡ Tạo nhanh 1 chạm (Khuyên dùng)
+            Tạo nhanh 1 chạm (Khuyên dùng)
           </button>
           <button
             type="button"
@@ -164,12 +164,12 @@ export function AlbumCreateWizard({
             className={cn(
               "flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all",
               creationMode === "advanced"
-                ? "bg-surface text-foreground shadow-xs border border-border"
+                ? "bg-surface text-foreground border border-border"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            ⚙️ Cấu hình chi tiết (CRM & Hợp đồng)
+            Cấu hình chi tiết (CRM & Hợp đồng)
           </button>
         </div>
 
@@ -199,7 +199,7 @@ export function AlbumCreateWizard({
         {/* ======================= QUICK MODE ======================= */}
         {creationMode === "quick" ? (
           <div className="space-y-5">
-            <div className="rounded-2xl border-2 border-primary/20 bg-surface p-5 sm:p-7 shadow-xs space-y-6">
+            <div className="rounded-lg border-2 border-primary/20 bg-surface p-5 sm:p-7 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-4">
                 <div>
                   <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
@@ -258,7 +258,7 @@ export function AlbumCreateWizard({
                 </div>
 
                 {preview ? (
-                  <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50/80 p-3 text-xs text-[var(--success)] dark:border-emerald-900 dark:bg-emerald-950/40 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-3 rounded-lg border border-border bg-[var(--pill-positive-bg)] p-3 text-xs text-[var(--success)] flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Badge tone="success">Hợp lệ</Badge>
                       <span className="font-semibold">
@@ -312,7 +312,7 @@ export function AlbumCreateWizard({
                       className={cn(
                         "h-9 min-w-11 rounded-lg border px-3 text-xs font-semibold transition-colors",
                         selectionLimit === quota
-                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -370,10 +370,10 @@ export function AlbumCreateWizard({
 
                 <SubmitButton
                   pendingLabel="Đang khởi tạo album & quét ảnh..."
-                  className="w-full sm:w-auto h-11 px-8 text-sm font-semibold shadow-md gap-2"
+                  className="w-full sm:w-auto h-11 px-8 text-sm font-semibold gap-2"
                 >
                   <Zap className="h-4 w-4" />
-                  ⚡ Tạo link chọn hình ngay
+                  Tạo link chọn hình ngay
                 </SubmitButton>
               </div>
             </div>
@@ -394,7 +394,7 @@ export function AlbumCreateWizard({
                       step === item.number
                         ? "bg-primary text-primary-foreground"
                         : step > item.number
-                          ? "bg-emerald-100 text-[var(--success)]"
+                          ? "bg-[var(--pill-positive-bg)] text-[var(--success)]"
                           : "bg-surface-muted text-muted-foreground",
                     )}
                   >
@@ -408,11 +408,11 @@ export function AlbumCreateWizard({
               ))}
             </ol>
 
-            <div className={cn("rounded-xl border border-border bg-surface p-4 sm:p-5", step !== 1 && "hidden")}>
+            <div className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", step !== 1 && "hidden")}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-semibold text-foreground">Nguồn ảnh</h2>
                 <span className="text-xs text-muted-foreground">
-                  ⚡ Quét mượt mà tới 2000 ảnh từ Google Drive
+                  Quét mượt mà tới 2000 ảnh từ Google Drive
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -525,7 +525,7 @@ export function AlbumCreateWizard({
               ) : null}
 
               {preview ? (
-                <div className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm dark:border-emerald-900 dark:bg-emerald-950/40">
+                <div className="mt-4 rounded-lg border border-border bg-[var(--pill-positive-bg)] p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone="success">Quét thành công</Badge>
                     <span className="text-[var(--success)]">
@@ -537,7 +537,7 @@ export function AlbumCreateWizard({
                     {preview.folders.map((folder, index) => (
                       <span
                         key={`${folder.name}-${index}`}
-                        className="rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs text-[var(--success)] dark:border-emerald-900 dark:bg-emerald-950/60"
+                        className="rounded-full border border-border bg-white px-3 py-1 text-xs text-[var(--success)]"
                       >
                         {folder.name} ({folder.photoCount})
                       </span>
@@ -550,7 +550,7 @@ export function AlbumCreateWizard({
               ) : null}
             </div>
 
-            <div className={cn("rounded-xl border border-border bg-surface p-4 sm:p-5", step !== 2 && "hidden")}>
+            <div className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", step !== 2 && "hidden")}>
               <h2 className="text-base font-semibold text-foreground">Thông tin khách & album</h2>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div className="md:col-span-2">
@@ -647,7 +647,7 @@ export function AlbumCreateWizard({
               </div>
             </div>
 
-            <div className={cn("rounded-xl border border-border bg-surface p-4 sm:p-5", step !== 3 && "hidden")}>
+            <div className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", step !== 3 && "hidden")}>
               <h2 className="text-base font-semibold text-foreground">Số lượng chọn & chia sẻ</h2>
               <div className="mt-4 space-y-5">
                 <div>

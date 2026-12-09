@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { RowMenu } from "@/components/shared/row-menu";
 import { useRouter } from "next/navigation";
 import { PackageCheck, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -49,6 +50,7 @@ export function RentalSheet({
   orders: OrderOption[];
   defaultDueAt: string;
 }) {
+  const [depositValue, setDepositValue] = useState(item.depositPrice);
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [state, formAction] = useActionState(
@@ -88,6 +90,7 @@ export function RentalSheet({
             <Alert tone="danger">{state.message}</Alert>
           ) : null}
 
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Đơn & hạn trả</h3>
           <div>
             <Label htmlFor="rental-order">Đơn hàng (không bắt buộc)</Label>
             <Select
@@ -125,12 +128,14 @@ export function RentalSheet({
               min={0}
               step={1}
               defaultValue={values?.deposit ?? item.depositPrice}
+              onChange={(event) => setDepositValue(Number(event.target.value) || 0)}
               className="mt-1.5"
             />
             <p className="mt-1 text-xs text-muted-foreground">
               Cọc gợi ý: {formatVnd(item.depositPrice)}.
             </p>
           </div>
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Tình trạng xuất kho</h3>
           <div>
             <Label htmlFor="rental-condition-out">Tình trạng xuất kho</Label>
             <Select
@@ -157,6 +162,10 @@ export function RentalSheet({
             />
           </div>
 
+          <div className="sticky bottom-8 z-10 -mx-6 flex items-center justify-between gap-3 border-t border-[var(--rule)] bg-surface px-6 py-2 text-sm" aria-live="polite">
+            <span className="text-muted-foreground">Giá thuê {formatVnd(item.rentalPrice)}</span>
+            <span className="font-medium tabular-nums">Tiền cọc {formatVnd(depositValue)}</span>
+          </div>
           <SheetFooter>
             <SheetClose asChild>
               <Button type="button" variant="ghost">
@@ -171,8 +180,16 @@ export function RentalSheet({
   );
 }
 
-export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
-  const [open, setOpen] = useState(false);
+export function ReturnRentalSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false, rental }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean; rental: RentalView }) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -191,12 +208,14 @@ export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button size="sm" variant="outline">
           <Undo2 className="h-4 w-4" aria-hidden="true" />
           Nhận lại
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Nhận lại trang phục</SheetTitle>
@@ -210,6 +229,7 @@ export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
             <Alert tone="danger">{state.message}</Alert>
           ) : null}
 
+          <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Nhận lại</h3>
           <div>
             <Label htmlFor="return-condition">Tình trạng nhận lại</Label>
             <Select
@@ -226,6 +246,7 @@ export function ReturnRentalSheet({ rental }: { rental: RentalView }) {
             </Select>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Phí phát sinh</h3>
             <div>
               <Label htmlFor="return-cleaning-fee">Phí giặt (VND)</Label>
               <Input
@@ -293,10 +314,17 @@ export function ReservationForm({ appointmentId, items, dueAt }: { appointmentId
 
 export function ReservationControls({ id }: { id: string }) {
   const [state, action] = useActionState(resolveReservationAction, initialActionState);
-  return <form action={action} className="flex flex-wrap gap-2">
+  const [, startTransition] = useTransition();
+  const release = () => {
+    const formData = new FormData();
+    formData.set("id", id);
+    formData.set("action", "release");
+    startTransition(() => action(formData));
+  };
+  return <form action={action} className="flex flex-wrap items-center gap-1">
     <input type="hidden" name="id" value={id} />
     <Button type="submit" size="sm" name="action" value="checkout">Giao đồ</Button>
-    <Button type="submit" size="sm" variant="outline" name="action" value="release">Nhả giữ</Button>
+    <RowMenu items={[{ label: "Nhả giữ", onSelect: release }]} />
     {state.message && <span role="status">{state.message}</span>}
   </form>;
 }

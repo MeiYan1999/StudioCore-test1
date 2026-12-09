@@ -2,18 +2,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium",
+  "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-medium",
   {
     variants: {
       tone: {
-        neutral: "border-border bg-surface-muted text-foreground",
-        info: "border-blue-200 bg-blue-50 text-[var(--info)] dark:border-blue-900 dark:bg-blue-950/40",
-        success:
-          "border-emerald-200 bg-emerald-50 text-[var(--success)] dark:border-emerald-900 dark:bg-emerald-950/40",
-        warning:
-          "border-amber-200 bg-amber-50 text-[var(--warning)] dark:border-amber-900 dark:bg-amber-950/40",
-        danger:
-          "border-red-200 bg-red-50 text-[var(--danger)] dark:border-red-900 dark:bg-red-950/40",
+        neutral: "bg-[var(--pill-neutral-bg)] text-[var(--pill-neutral-fg)]",
+        info: "bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)]",
+        success: "bg-[var(--pill-positive-bg)] text-[var(--pill-positive-fg)]",
+        warning: "bg-[var(--pill-warning-bg)] text-[var(--pill-warning-fg)]",
+        danger: "bg-[var(--pill-negative-bg)] text-[var(--pill-negative-fg)]",
       },
     },
     defaultVariants: {

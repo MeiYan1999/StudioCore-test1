@@ -55,7 +55,7 @@ export function expireHolds(db: AppDb) {
         .all();
       for (const item of expired) {
         tx.update(appointments)
-          .set({ status: "cancelled", cancelReason: "Hết thời hạn giữ chỗ" })
+          .set({ status: "cancelled", cancelReason: "Hết thời hạn giữ chỗ", updatedAt: new Date() })
           .where(eq(appointments.id, item.appointmentId))
           .run();
         syncBookingCrewPayroll(tx, item.tenantId, item.appointmentId);
@@ -274,7 +274,7 @@ export function book(db: AppDb, input: BookingInput, actor?: ActorContext) {
       });
       const appointmentId = contract.appointmentIds[0];
       tx.update(appointments)
-        .set({ bufferMinutes: offer.buffer })
+        .set({ bufferMinutes: offer.buffer, updatedAt: new Date() })
         .where(eq(appointments.id, appointmentId))
         .run();
       tx.update(orders)
@@ -417,6 +417,7 @@ export function updateBooking(
           .set({
             status: "cancelled",
             cancelReason: input.reference || "Hủy từ Inbox",
+            updatedAt: new Date(),
           })
           .where(eq(appointments.id, b.appointmentId))
           .run();
@@ -439,7 +440,7 @@ export function updateBooking(
           .where(eq(inboxBookings.id, id))
           .run();
         tx.update(appointments)
-          .set({ status: "completed" })
+          .set({ status: "completed", updatedAt: new Date() })
           .where(eq(appointments.id, b.appointmentId))
           .run();
       } else {
@@ -461,6 +462,7 @@ export function updateBooking(
             startAt: start,
             endAt: new Date(start.getTime() + service.durationMinutes * 60000),
             bufferMinutes: offer.buffer,
+            updatedAt: new Date(),
           })
           .where(eq(appointments.id, b.appointmentId))
           .run();

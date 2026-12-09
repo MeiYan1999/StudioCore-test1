@@ -1,3 +1,7 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import {
   BarChart3,
@@ -10,9 +14,6 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { hasPermission } from "@/lib/auth/permissions";
@@ -36,23 +37,13 @@ function Summary({
   label,
   value,
   hint,
-  icon,
 }: {
   label: string;
   value: string;
   hint?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="flex items-start justify-between">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <span className="text-primary">{icon}</span>
-      </div>
-      <p className="mt-2 text-xl font-semibold tabular-nums">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
+  return <KpiCell label={label} value={value} hint={hint} />;
 }
 
 function Bar({ value, max }: { value: number; max: number }) {
@@ -102,55 +93,39 @@ export default async function ReportsPage({
         title="Báo cáo"
         description={`Doanh thu thực thu/đã hoàn so với dự kiến, công nợ, chi phí, lợi nhuận, phòng và hiệu suất photographer (${revenue.from} → ${revenue.to}).`}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/exports/reports?${exportQuery("revenue")}`}>
-                <Download className="h-4 w-4" aria-hidden />
-                CSV doanh thu
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href={`/manage/reports/tax/print?${exportQuery("tax")}`}>
-                <Printer className="h-4 w-4" aria-hidden />
-                Sổ hộ kinh doanh
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <Wallet className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
-          </>
+          <PageActions
+            secondary={
+              <Button asChild variant="outline">
+                <Link href="/manage/finance">
+                  <Wallet className="h-4 w-4" aria-hidden />
+                  Sổ quỹ
+                </Link>
+              </Button>
+            }
+            more={
+              <>
+                <DropdownMenuItem asChild>
+                  <a href={`/api/exports/reports?${exportQuery("revenue")}`}>CSV doanh thu</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`/manage/reports/tax/print?${exportQuery("tax")}`}>Sổ hộ kinh doanh</a>
+                </DropdownMenuItem>
+              </>
+            }
+          />
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:items-end">
-          <div>
-            <Label htmlFor="report-from">Từ ngày</Label>
-            <Input id="report-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="report-to">Đến ngày</Label>
-            <Input id="report-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="report-branch">Chi nhánh</Label>
-            <Select id="report-branch" name="branchId" defaultValue={params.branchId ?? ""} className="mt-1.5">
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc báo cáo</Button>
-        </div>
-      </form>
+      <ListToolbar
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        filters={actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []}
+        clearHref="/manage/reports"
+      />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <section className={`${KPI_STRIP_CLASS} xl:grid-cols-5`}>
         <Summary
           label="Thực thu"
           value={formatVnd(revenue.collected - revenue.refunded)}
@@ -183,7 +158,7 @@ export default async function ReportsPage({
       </section>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Doanh thu theo tháng</h2>
           <p className="text-xs text-muted-foreground">6 tháng gần nhất; bảng bên dưới là dữ liệu thay thế biểu đồ.</p>
           <div className="mt-3 space-y-2">
@@ -204,7 +179,7 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Theo chi nhánh</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
@@ -228,7 +203,7 @@ export default async function ReportsPage({
           </table>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Top dịch vụ (giá trị đơn)</h2>
           <div className="mt-2 space-y-2">
             {revenue.byService.slice(0, 6).map((row) => (
@@ -246,8 +221,8 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
-          <h2 className="text-base font-semibold">Hiệu suất photographer</h2>
+        <section className="rounded-lg border border-border bg-surface p-4">
+          <h2 className="text-base font-semibold">Hiệu suất thợ chụp</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
               <tr>
@@ -278,7 +253,7 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Tỷ lệ lấp đầy phòng</h2>
           <p className="text-xs text-muted-foreground">Giả định 10 giờ/ngày/phòng.</p>
           <div className="mt-2 space-y-2">
@@ -297,13 +272,13 @@ export default async function ReportsPage({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">KPI sale / chăm sóc</h2>
           <table className="mt-2 w-full text-xs">
             <thead className="text-muted-foreground">
               <tr>
                 <th className="py-1 text-left">Nhân sự</th>
-                <th className="py-1 text-right">Lead</th>
+                <th className="py-1 text-right">Tiềm năng</th>
                 <th className="py-1 text-right">Đơn</th>
                 <th className="py-1 text-right">Hoàn tất</th>
                 <th className="py-1 text-right">Tỷ lệ chốt</th>
@@ -328,7 +303,7 @@ export default async function ReportsPage({
           </p>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold">Công nợ &amp; Thuế (HKD)</h2>
           <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
             {Object.entries(debts.buckets).map(([bucket, amount]) => (

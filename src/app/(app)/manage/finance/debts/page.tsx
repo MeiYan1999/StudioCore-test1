@@ -1,10 +1,8 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Download, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -114,12 +112,6 @@ export default async function DebtsPage({
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <Scale className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
               <a href={`/api/exports/reports?${exportParams.toString()}`}>
                 <Download className="h-4 w-4" aria-hidden />
                 CSV
@@ -131,41 +123,21 @@ export default async function DebtsPage({
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Object.entries(data.buckets).map(([bucket, amount]) => (
-          <div key={bucket} className="rounded-xl border border-border bg-surface p-3">
+          <div key={bucket} className="rounded-lg border border-border bg-surface p-3">
             <p className="text-xs text-muted-foreground">{bucket} ngày</p>
             <p className="mt-1 text-lg font-semibold tabular-nums">{formatVnd(amount)}</p>
           </div>
         ))}
       </div>
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.8fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="debt-q">Tìm kiếm</Label>
-            <Input
-              id="debt-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã đơn, tên, SĐT..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="debt-branch">Chi nhánh</Label>
-            <Select id="debt-branch" name="branchId" defaultValue={params.branchId ?? ""} className="mt-1.5">
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã đơn, tên, SĐT..." }}
+        filters={actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []}
+        clearHref="/manage/finance/debts"
+      />
 
       <DataTable
+        mobile={{ title: "order", value: "remaining", meta: (row) => `${row.customerName} · ${row.ageDays} ngày` }}
         columns={columns}
         rows={data.rows}
         getRowKey={(row) => row.orderId}

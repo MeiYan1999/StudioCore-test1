@@ -23,6 +23,38 @@ export async function registerNodeDbBackups() {
       }
     }, 30_000);
     timer.unref();
+
+    let calendarRunning = false;
+    const calendarTimer = setInterval(async () => {
+      if (calendarRunning) return;
+      calendarRunning = true;
+      try {
+        const { googleCalendarConnections } = await import("./lib/db/schema");
+        const { eq } = await import("drizzle-orm");
+        const { getGoogleCalendarConfig } = await import("./lib/services/google-calendar-service");
+        const { runGoogleCalendarSync } = await import("./lib/services/google-calendar-sync-service");
+        if (getGoogleCalendarConfig()) {
+          const db = getDb();
+          const tenants = db
+            .select({ tenantId: googleCalendarConnections.tenantId })
+            .from(googleCalendarConnections)
+            .where(eq(googleCalendarConnections.canWrite, true))
+            .all();
+          for (const { tenantId } of tenants) {
+            try {
+              await runGoogleCalendarSync(db, tenantId);
+            } catch {
+              /* one tenant never blocks the others */
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Lỗi đồng bộ Google Calendar", error instanceof Error ? error.name : "Error");
+      } finally {
+        calendarRunning = false;
+      }
+    }, 60_000);
+    calendarTimer.unref();
   }
   const { getR2Config } = await import("./lib/storage/r2-storage");
   if (!getR2Config()) return;

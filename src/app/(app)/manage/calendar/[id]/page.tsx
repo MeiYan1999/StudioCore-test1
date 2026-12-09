@@ -1,6 +1,9 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { TabPanels } from "@/components/shared/tab-panels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, CalendarClock, DoorOpen, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, Calendar, CalendarClock, DoorOpen, MapPin, TriangleAlert, UserRound } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -106,26 +109,30 @@ export default async function AppointmentDetailPage({
         description={`${appointment.customerName} · ${formatDateTime(appointment.startAt)} · ${appointment.branchName}`}
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link href={`/crm/hau-ky?booking=${encodeURIComponent(id)}`}>Hậu kỳ &amp; cổng khách</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/manage/calendar">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Về lịch
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <a
-                href={googleCalendarEventUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />
-                Thêm vào Google Calendar
-              </a>
-            </Button>
-            {canManage && appointment.status === "scheduled" ? (
+            {appointment.googleSyncError ? (
+              <span title={appointment.googleSyncError} aria-label={`Lỗi đồng bộ Google Lịch: ${appointment.googleSyncError}`} className="inline-flex items-center text-[var(--warning)]">
+                <TriangleAlert className="h-5 w-5" aria-hidden="true" />
+              </span>
+            ) : null}
+            <PageActions
+              more={
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link href={`/crm/hau-ky?booking=${encodeURIComponent(id)}`}>Hậu kỳ &amp; cổng khách</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/manage/calendar">Về lịch</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={googleCalendarEventUrl} target="_blank" rel="noopener noreferrer">
+                      Thêm vào Google Calendar
+                    </a>
+                  </DropdownMenuItem>
+                </>
+              }
+              primary={
+                <>
+                  {canManage && appointment.status === "scheduled" ? (
               <BookingSheet
                 canSetCrewWages={hasPermission(actor.permissions, "luong.caidat")}
                 appointment={appointment}
@@ -137,6 +144,9 @@ export default async function AppointmentDetailPage({
                 defaultDate={dateKey}
               />
             ) : null}
+                </>
+              }
+            />
           </>
         }
       />
@@ -179,8 +189,11 @@ export default async function AppointmentDetailPage({
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">
-        <div className="space-y-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <TabPanels
+          panels={[
+            { id: "info", label: "Thông tin", content: (
+<>
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div>
@@ -249,34 +262,17 @@ export default async function AppointmentDetailPage({
                 </div>
               ) : null}
               {appointment.cancelReason ? (
-                <div className="sm:col-span-2 rounded-lg bg-red-50 p-3 text-sm text-[var(--danger)] dark:bg-red-950/30">
+                <div className="sm:col-span-2 rounded-lg bg-[var(--pill-negative-bg)] p-3 text-sm text-[var(--danger)]">
                   <p className="font-medium">Lý do hủy</p>
                   <p className="mt-1">{appointment.cancelReason}</p>
                 </div>
               ) : null}
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Thời gian thực tế</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
-              <div>
-                <p className="text-xs text-muted-foreground">Check-in</p>
-                <p className="mt-1 font-medium text-foreground">
-                  {appointment.checkInAt ? formatDateTime(appointment.checkInAt) : "Chưa check-in"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Check-out</p>
-                <p className="mt-1 font-medium text-foreground">
-                  {appointment.checkOutAt ? formatDateTime(appointment.checkOutAt) : "Chưa check-out"}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
+</>
+            ) },
+            { id: "crew", label: "Ê-kíp & thiết bị", content: (
+<>
           <Card>
             <CardHeader>
               <CardTitle>Thiết bị của buổi chụp</CardTitle>
@@ -352,7 +348,33 @@ export default async function AppointmentDetailPage({
               ) : null}
             </CardContent>
           </Card>
-        </div>
+</>
+            ) },
+            { id: "history", label: "Lịch sử", content: (
+<>
+          <Card>
+            <CardHeader>
+              <CardTitle>Thời gian thực tế</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2 text-sm">
+              <div>
+                <p className="text-xs text-muted-foreground">Check-in</p>
+                <p className="mt-1 font-medium text-foreground">
+                  {appointment.checkInAt ? formatDateTime(appointment.checkInAt) : "Chưa check-in"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Check-out</p>
+                <p className="mt-1 font-medium text-foreground">
+                  {appointment.checkOutAt ? formatDateTime(appointment.checkOutAt) : "Chưa check-out"}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+</>
+            ) },
+          ]}
+        />
 
         <div className="space-y-6">
           <Card>
@@ -381,7 +403,6 @@ export default async function AppointmentDetailPage({
               </div>
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle>Thao tác</CardTitle>
@@ -421,7 +442,6 @@ export default async function AppointmentDetailPage({
               ) : null}
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle>Quy tắc lịch</CardTitle>

@@ -18,23 +18,33 @@ export function EquipmentQrButton({
   name,
   serialNumber,
   categoryLabel,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   id: string;
   name: string;
   serialNumber: string;
   categoryLabel: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const qrValue = `EQ:${serialNumber || id}`;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" aria-label={`Tem QR ${name}`}>
-          <QrCodeIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          Tem QR
-        </Button>
-      </DialogTrigger>
+      {hideTrigger ? null : (
+        <DialogTrigger asChild>
+          <Button type="button" variant="outline" size="sm" aria-label={`Tem QR ${name}`}>
+            <QrCodeIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            Tem QR
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Tem QR thiết bị</DialogTitle>
@@ -42,7 +52,7 @@ export function EquipmentQrButton({
             Dán lên thân thiết bị hoặc vali đựng để quét khi bàn giao / nhận trả.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-5 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface-muted/40 p-5 text-center">
           <QrCode value={qrValue} size={180} />
           <div className="space-y-0.5">
             <p className="text-sm font-semibold text-foreground">{name}</p>

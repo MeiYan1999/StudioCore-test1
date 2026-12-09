@@ -122,7 +122,7 @@ export function AiSettingsForm({ settings }: { settings: AiSettingsView }) {
             className="mt-1.5"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Chỉ dùng để ước tính và chặn ngân sách; không phải hóa đơn thực tế.
+            Chỉ dùng để ước tính và chặn ngân sách; không phải hoá đơn thực tế.
           </p>
         </div>
       </div>

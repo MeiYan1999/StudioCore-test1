@@ -64,7 +64,7 @@ export function listCommissionRules(
       active: commissionRules.active,
     })
     .from(commissionRules)
-    .where(eq(commissionRules.tenantId, actor.tenantId))
+    .where(and(eq(commissionRules.tenantId, actor.tenantId), isNull(commissionRules.staffId)))
     .orderBy(desc(commissionRules.effectiveFrom))
     .all();
 }
@@ -169,12 +169,149 @@ function latestRuleForRole(
       and(
         eq(commissionRules.tenantId, tenantId),
         eq(commissionRules.role, role),
+        isNull(commissionRules.staffId),
         eq(commissionRules.active, true),
         lte(commissionRules.effectiveFrom, at),
       ),
     )
     .orderBy(desc(commissionRules.effectiveFrom))
     .get();
+}
+
+function latestPersonalRule(db: AppDb, tenantId: string, staffId: string, at: Date) {
+  return db
+    .select()
+    .from(commissionRules)
+    .where(
+      and(
+        eq(commissionRules.tenantId, tenantId),
+        eq(commissionRules.staffId, staffId),
+        eq(commissionRules.active, true),
+        lte(commissionRules.effectiveFrom, at),
+      ),
+    )
+    .orderBy(desc(commissionRules.effectiveFrom), desc(commissionRules.createdAt))
+    .get();
+}
+
+export type StaffCommissionSetting = {
+  mode: "default" | "percent" | "fixed" | "none";
+  value: number;
+  effectiveFrom: Date | null;
+};
+
+function settingFromRule(rule: { type: string; value: number; effectiveFrom: Date } | undefined): StaffCommissionSetting {
+  if (!rule) return { mode: "default", value: 0, effectiveFrom: null };
+  if (rule.value === 0) return { mode: "none", value: 0, effectiveFrom: rule.effectiveFrom };
+  return { mode: rule.type === "percent" ? "percent" : "fixed", value: rule.value, effectiveFrom: rule.effectiveFrom };
+}
+
+export function getStaffCommissionSetting(
+  db: AppDb,
+  actor: ActorContext,
+  staffId: string,
+  at: Date = new Date(),
+): StaffCommissionSetting {
+  assertAnyPermission(actor, ["finance.view", "thuong.xem", "luong.caidat"]);
+  const member = db
+    .select({ id: staff.id })
+    .from(staff)
+    .where(and(eq(staff.id, staffId), eq(staff.tenantId, actor.tenantId)))
+    .get();
+  if (!member) throw new NotFoundError("Không tìm thấy nhân sự.");
+  return settingFromRule(latestPersonalRule(db, actor.tenantId, staffId, at));
+}
+
+/** Currently effective personal commission setting for every staff member that has one. */
+export function listStaffCommissionSettings(
+  db: AppDb,
+  actor: ActorContext,
+  at: Date = new Date(),
+): Map<string, StaffCommissionSetting> {
+  assertAnyPermission(actor, ["finance.view", "thuong.xem", "luong.caidat"]);
+  const rows = db
+    .select()
+    .from(commissionRules)
+    .where(
+      and(
+        eq(commissionRules.tenantId, actor.tenantId),
+        eq(commissionRules.active, true),
+        lte(commissionRules.effectiveFrom, at),
+      ),
+    )
+    .orderBy(desc(commissionRules.effectiveFrom), desc(commissionRules.createdAt))
+    .all();
+  const result = new Map<string, StaffCommissionSetting>();
+  for (const row of rows) {
+    if (!row.staffId || result.has(row.staffId)) continue;
+    result.set(row.staffId, settingFromRule(row));
+  }
+  return result;
+}
+
+export function saveStaffCommissionSetting(
+  db: AppDb,
+  actor: ActorContext,
+  staffId: string,
+  input: { mode: string; value?: number; effectiveFrom?: string },
+): void {
+  assertAnyPermission(actor, ["finance.manage", "luong.caidat"]);
+  if (!["default", "percent", "fixed", "none"].includes(input.mode)) {
+    throw new ValidationError("Kiểu hoa hồng không hợp lệ.");
+  }
+  const member = db
+    .select()
+    .from(staff)
+    .where(and(eq(staff.id, staffId), eq(staff.tenantId, actor.tenantId), isNull(staff.archivedAt)))
+    .get();
+  if (!member) throw new NotFoundError("Không tìm thấy nhân sự.");
+  let effectiveFrom = new Date();
+  if (input.mode !== "default" && input.effectiveFrom && input.effectiveFrom.trim()) {
+    const raw = input.effectiveFrom.trim();
+    const parsed = parseVietnamDateTimeLocal(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00` : raw);
+    if (!parsed) throw new ValidationError("Ngày hiệu lực không hợp lệ.");
+    effectiveFrom = parsed;
+  }
+  if (input.mode === "default") {
+    db.update(commissionRules)
+      .set({ active: false, updatedAt: new Date() })
+      .where(
+        and(
+          eq(commissionRules.tenantId, actor.tenantId),
+          eq(commissionRules.staffId, staffId),
+          eq(commissionRules.active, true),
+        ),
+      )
+      .run();
+  } else {
+    const value = input.mode === "none" ? 0 : Number(input.value);
+    if (input.mode !== "none") {
+      if (!Number.isInteger(value) || value <= 0) throw new ValidationError("Giá trị hoa hồng phải là số nguyên dương.");
+      if (input.mode === "percent" && value > 100) throw new ValidationError("Phần trăm hoa hồng không được vượt 100.");
+    }
+    db.insert(commissionRules)
+      .values({
+        id: crypto.randomUUID(),
+        tenantId: actor.tenantId,
+        name: `Mức riêng — ${member.name}`,
+        role: "personal",
+        staffId,
+        type: input.mode === "percent" ? "percent" : "fixed",
+        value,
+        effectiveFrom,
+        active: true,
+        createdBy: actor.staffId,
+      })
+      .run();
+  }
+  writeAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.staffId,
+    action: "finance.commission_rule.staff_set",
+    entity: "staff",
+    entityId: staffId,
+    metadata: { mode: input.mode, value: input.value ?? 0 },
+  });
 }
 
 export function accrueCommissionsForOrderSystem(
@@ -210,8 +347,10 @@ export function accrueCommissionsForOrderSystem(
       )
       .get();
     if (existing) continue;
-    const rule = latestRuleForRole(db, order.tenantId, assignment.role, at);
-    if (!rule) continue;
+    const rule =
+      latestPersonalRule(db, order.tenantId, assignment.staffId, at) ??
+      latestRuleForRole(db, order.tenantId, assignment.role, at);
+    if (!rule || rule.value === 0) continue;
     const amount =
       rule.type === "fixed"
         ? rule.value

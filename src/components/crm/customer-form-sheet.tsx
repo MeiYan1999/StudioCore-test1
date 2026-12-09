@@ -137,6 +137,7 @@ export function CustomerFormSheet({
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Thông tin liên hệ</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="customer-name">Họ tên</Label>
               <Input
@@ -203,6 +204,7 @@ export function CustomerFormSheet({
               <FieldError id="customer-birthday-error" message={state.fieldErrors?.birthday} />
             </div>
 
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Phân loại & phụ trách</h3>
             <div>
               <Label htmlFor="customer-branch">Chi nhánh</Label>
               <Select
@@ -280,8 +282,13 @@ export function CustomerFormSheet({
               </p>
             </div>
 
+          </div>
+          <details className="rounded-lg border border-[var(--rule)] px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn</summary>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <h3 className="text-sm font-semibold text-foreground sm:col-span-2">Chăm sóc</h3>
             <div>
-              <Label htmlFor="customer-follow-up">Follow-up tiếp theo</Label>
+              <Label htmlFor="customer-follow-up">Hẹn chăm sóc tiếp theo</Label>
               <Input
                 id="customer-follow-up"
                 name="followUpAt"
@@ -291,6 +298,7 @@ export function CustomerFormSheet({
               />
             </div>
 
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Số đo</h3>
             <div>
               <Label htmlFor="customer-height">Chiều cao (cm)</Label>
               <Input
@@ -332,6 +340,7 @@ export function CustomerFormSheet({
               />
             </div>
 
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="customer-notes">Ghi chú nội bộ</Label>
               <textarea
@@ -343,6 +352,7 @@ export function CustomerFormSheet({
               />
             </div>
           </div>
+          </details>
 
           <SheetFooter>
             <SheetClose asChild>

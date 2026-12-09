@@ -1,15 +1,14 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Shirt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { Money } from "@/components/shared/money";
+import { WardrobeRowActions } from "@/components/wardrobe/wardrobe-row-actions";
 import { WardrobeItemSheet } from "@/components/wardrobe/wardrobe-item-sheet";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
@@ -102,12 +101,7 @@ export default async function WardrobePage({
       header: "",
       className: "text-right",
       cell: (row) => (
-        <div className="flex justify-end gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/manage/wardrobe/${row.id}`}>Mở</Link>
-          </Button>
-          {canManage ? <WardrobeItemSheet item={row} branches={actor.branches} /> : null}
-        </div>
+        <WardrobeRowActions item={row} branches={actor.branches} canManage={canManage} />
       ),
     },
   ];
@@ -119,50 +113,16 @@ export default async function WardrobePage({
         description="Quản lý SKU, mã QR, tình trạng và lịch sử thuê/trả."
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link href="/manage/wardrobe/rentals">Phiếu thuê</Link>
-            </Button>
             {canManage ? <WardrobeItemSheet branches={actor.branches} /> : null}
           </>
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="wardrobe-filter-q">Tìm / quét QR</Label>
-            <Input
-              id="wardrobe-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Tên, SKU hoặc mã QR..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="wardrobe-filter-status">Trạng thái</Label>
-            <Select
-              id="wardrobe-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {WARDROBE_STATUSES.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm">Lọc</Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/wardrobe">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm tên, SKU hoặc quét mã QR..." }}
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: WARDROBE_STATUSES.map((s) => ({ value: s.value, label: s.label })) }]}
+        clearHref="/manage/wardrobe"
+      />
 
       <DataTable
         columns={columns}

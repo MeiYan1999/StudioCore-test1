@@ -727,6 +727,10 @@ export const appointments = sqliteTable(
     checkedInBy: text("checked_in_by").references(() => staff.id),
     checkedOutBy: text("checked_out_by").references(() => staff.id),
     cancelReason: text("cancel_reason"),
+    googleEventId: text("google_event_id"),
+    googleEtag: text("google_etag"),
+    googleSyncedAt: integer("google_synced_at", { mode: "timestamp_ms" }),
+    googleSyncError: text("google_sync_error"),
     createdBy: text("created_by")
       .notNull()
       .references(() => staff.id),
@@ -1353,6 +1357,15 @@ export const googleCalendarConnections = sqliteTable("google_calendar_connection
   branchId: text("branch_id").notNull().references(() => branches.id),
   calendarId: text("calendar_id").notNull(),
   refreshTokenEncrypted: text("refresh_token_encrypted").notNull(),
+  canWrite: integer("can_write", { mode: "boolean" }).notNull().default(false),
+  shareExternalEvents: integer("share_external_events", { mode: "boolean" }).notNull().default(true),
+  syncToken: text("sync_token"),
+  channelId: text("channel_id"),
+  channelResourceId: text("channel_resource_id"),
+  channelTokenHash: text("channel_token_hash"),
+  channelExpiresAt: integer("channel_expires_at", { mode: "timestamp_ms" }),
+  lastSyncedAt: integer("last_synced_at", { mode: "timestamp_ms" }),
+  lastError: text("last_error"),
 });
 
 export const photoFilterJobs = sqliteTable(
@@ -1591,6 +1604,7 @@ export const commissionRules = sqliteTable(
       .references(() => tenants.id),
     name: text("name").notNull(),
     role: text("role").notNull(),
+    staffId: text("staff_id").references(() => staff.id),
     type: text("type").notNull(),
     value: integer("value").notNull(),
     effectiveFrom: integer("effective_from", { mode: "timestamp_ms" }).notNull(),
@@ -1601,6 +1615,7 @@ export const commissionRules = sqliteTable(
   },
   (table) => [
     index("commission_rules_tenant_role_idx").on(table.tenantId, table.role),
+    index("commission_rules_tenant_staff_idx").on(table.tenantId, table.staffId),
     index("commission_rules_tenant_active_idx").on(table.tenantId, table.active),
   ],
 );

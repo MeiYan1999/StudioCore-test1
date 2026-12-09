@@ -1,10 +1,8 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { ArrowLeft, PackageOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -126,44 +124,14 @@ export default async function RentalsPage({
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-[1.5fr_0.6fr_auto] md:items-end">
-          <div>
-            <Label htmlFor="rental-filter-q">Tìm / quét QR</Label>
-            <Input
-              id="rental-filter-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã QR, tên trang phục, mã đơn, khách..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="rental-filter-status">Trạng thái</Label>
-            <Select
-              id="rental-filter-status"
-              name="status"
-              defaultValue={params.status ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {RENTAL_STATUSES.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm">Lọc</Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/wardrobe/rentals">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã QR, trang phục, mã đơn, khách..." }}
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: RENTAL_STATUSES.map((s) => ({ value: s.value, label: s.label })) }]}
+        clearHref="/manage/wardrobe/rentals"
+      />
 
       <DataTable
+        mobile={{ title: "item", status: "status", meta: (row) => `${row.customerName} · hạn trả ${row.dueAt ? new Date(row.dueAt).toLocaleDateString("vi-VN") : "—"}` }}
         columns={columns}
         rows={rentals}
         getRowKey={(row) => row.id}

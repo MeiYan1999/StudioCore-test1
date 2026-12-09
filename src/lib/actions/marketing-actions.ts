@@ -1,5 +1,6 @@
 "use server";
 
+import { getGoogleCalendarConfig } from "@/lib/services/google-calendar-service";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getFormString, type ActionState } from "@/lib/actions/action-state";
@@ -86,7 +87,7 @@ export async function registerAction(
     userAgent: meta.userAgent,
   });
   await setSessionCookie(session.token, session.expiresAt);
-  redirect("/manage/settings/mode?welcome=1");
+  redirect(getGoogleCalendarConfig() ? "/api/calendar/google/connect?onboarding=1" : "/manage/settings/mode?welcome=1");
 }
 
 export async function requestPasswordResetAction(

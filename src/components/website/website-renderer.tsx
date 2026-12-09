@@ -97,7 +97,7 @@ function SectionHeading({
 }) {
   return (
     <div className="mx-auto mb-8 max-w-2xl text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--website-accent)]">
+      <p className="text-xs font-semibold tracking-[0.22em] text-[var(--website-accent)]">
         {eyebrow}
       </p>
       <h2
@@ -157,7 +157,7 @@ function websiteContent(
               : "text-[var(--website-fg)]"
           }`}
         >
-          <p className="text-xs font-medium uppercase tracking-[0.25em] opacity-75">
+          <p className="text-xs font-medium tracking-[0.25em] opacity-75">
             {config.general.city || "Studio ảnh"}
           </p>
           <h1
@@ -171,7 +171,7 @@ function websiteContent(
           </p>
           <a
             href="#dat-lich"
-            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-on-accent)] shadow-lg transition hover:opacity-90 ${style.buttonRadius}`}
+            className={`mt-8 inline-flex h-12 items-center bg-[var(--website-accent)] px-6 text-sm font-semibold text-[var(--website-on-accent)] transition hover:opacity-90 ${style.buttonRadius}`}
           >
             Đặt lịch tư vấn
           </a>
@@ -193,7 +193,7 @@ function websiteContent(
           <section id="hero" className="px-4 pb-10 pt-24 sm:px-10">
             <div className="relative mx-auto min-h-[580px] max-w-6xl overflow-hidden border-[10px] border-[var(--website-surface)] sm:min-h-[680px]">
               {image}
-              <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-6 sm:p-12">
+              <div className="absolute inset-0 flex items-end from-black/70 to-transparent p-6 sm:p-12">
                 {copy("text-left", true)}
               </div>
             </div>
@@ -240,7 +240,7 @@ function websiteContent(
               backgroundSize: "cover",
             }}
         >
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/50 to-transparent" />
+          <div className="absolute inset-0 -z-10 from-black/50 to-transparent" />
           <div className={`mx-auto w-full max-w-6xl ${centered ? "flex justify-center" : ""}`}>
             {copy(centered ? "text-center" : "text-left", Boolean(cover))}
           </div>
@@ -293,7 +293,7 @@ function websiteContent(
                 ))}
               </div>
             ) : showEmptyPlaceholder ? (
-              <p className="rounded-2xl border border-[var(--website-border)] bg-[var(--website-surface)] px-5 py-8 text-center text-sm text-[var(--website-muted)]">
+              <p className="rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] px-5 py-8 text-center text-sm text-[var(--website-muted)]">
                 Bộ sưu tập hình ảnh sẽ sớm được cập nhật.
               </p>
             ) : null}
@@ -331,7 +331,7 @@ function websiteContent(
                 {albums.map((album, index) => (
                   <article
                     key={album.id}
-                    className={`overflow-hidden border border-[var(--website-border)] bg-[var(--website-bg)] shadow-sm ${style.cardRadius}`}
+                    className={`overflow-hidden border border-[var(--website-border)] bg-[var(--website-bg)] ${style.cardRadius}`}
                   >
                     <div className="relative bg-[var(--website-surface)]" style={{ aspectRatio: style.albumAspect }}>
                       {album.coverUrl ? (
@@ -359,7 +359,7 @@ function websiteContent(
                 ))}
               </div>
             ) : showEmptyPlaceholder ? (
-              <p className="rounded-2xl border border-[var(--website-border)] bg-[var(--website-bg)] px-5 py-8 text-center text-sm text-[var(--website-muted)]">
+              <p className="rounded-lg border border-[var(--website-border)] bg-[var(--website-bg)] px-5 py-8 text-center text-sm text-[var(--website-muted)]">
                 Bộ sưu tập hình ảnh sẽ sớm được cập nhật.
               </p>
             ) : null}
@@ -386,7 +386,7 @@ function websiteContent(
                 {config.videos.items.map((video, index) => (
                   <article
                     key={`${video.url}-${index}`}
-                    className="overflow-hidden rounded-2xl bg-[var(--website-surface)]"
+                    className="overflow-hidden rounded-lg bg-[var(--website-surface)]"
                   >
                     <div className="aspect-video">
                       <iframe
@@ -531,7 +531,7 @@ function websiteContent(
               {data.availability.map((day) => (
                 <div
                   key={day.date}
-                  className="rounded-xl border border-[var(--website-border)] px-2 py-3 text-center"
+                  className="rounded-lg border border-[var(--website-border)] px-2 py-3 text-center"
                 >
                   <p className="text-xs text-[var(--website-muted)]">
                     {displayDate(day.date)}
@@ -564,7 +564,7 @@ function websiteContent(
                 {config.reviews.items.map((review, index) => (
                   <figure
                     key={`${review.name}-${index}`}
-                    className={`border border-[var(--website-border)] bg-[var(--website-bg)] p-6 shadow-sm ${style.cardRadius}`}
+                    className={`border border-[var(--website-border)] bg-[var(--website-bg)] p-6 ${style.cardRadius}`}
                   >
                     <p
                       aria-label={`${review.rating} trên 5 sao`}
@@ -617,7 +617,7 @@ function websiteContent(
         <section id="gioi-thieu" className="bg-[var(--website-bg)] px-5 py-16 sm:py-24">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--website-accent)]">
+              <p className="text-xs font-semibold tracking-[0.22em] text-[var(--website-accent)]">
                 Về chúng tôi
               </p>
               <h2
@@ -633,7 +633,7 @@ function websiteContent(
               ) : null}
             </div>
             {hasContactDetails(config.contact) ? (
-              <div className="rounded-2xl border border-[var(--website-border)] bg-[var(--website-surface)] p-6 sm:p-8">
+              <div className="rounded-lg border border-[var(--website-border)] bg-[var(--website-surface)] p-6 sm:p-8">
                 <h3
                   className="text-xl font-semibold text-[var(--website-fg)]"
                   style={{ fontFamily: "var(--website-font-heading)" }}
@@ -769,7 +769,7 @@ function websiteContent(
                 {config.faq.items.map((item, index) => (
                   <details
                     key={`${item.question}-${index}`}
-                    className="group rounded-xl border border-[var(--website-border)] bg-[var(--website-bg)] p-5"
+                    className="group rounded-lg border border-[var(--website-border)] bg-[var(--website-bg)] p-5"
                   >
                     <summary
                       className="cursor-pointer list-none font-semibold text-[var(--website-fg)] marker:hidden"
@@ -952,7 +952,7 @@ export function WebsiteRenderer({
         <section id="dat-lich" className="bg-[var(--website-surface)] px-5 py-16 text-[var(--website-fg)] sm:py-24">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--website-muted)]">
+              <p className="text-xs font-semibold tracking-[0.22em] text-[var(--website-muted)]">
                 Bắt đầu câu chuyện
               </p>
               <h2
@@ -965,9 +965,9 @@ export function WebsiteRenderer({
                 Gửi thông tin mong muốn, studio sẽ liên hệ để tư vấn lịch chụp phù hợp.
               </p>
             </div>
-            <div className="rounded-2xl border border-[var(--website-border)] bg-[var(--website-bg)] p-5 text-[var(--website-fg)] sm:p-8">
+            <div className="rounded-lg border border-[var(--website-border)] bg-[var(--website-bg)] p-5 text-[var(--website-fg)] sm:p-8">
               {demo ? (
-                <p className="rounded-xl border border-[var(--website-border)] p-4 text-sm text-[var(--website-muted)]">
+                <p className="rounded-lg border border-[var(--website-border)] p-4 text-sm text-[var(--website-muted)]">
                   Đây là bản xem thử chỉ đọc. Hãy chọn “Dùng mẫu này” trong Website Studio để áp dụng.
                 </p>
               ) : (

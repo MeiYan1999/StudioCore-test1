@@ -1,9 +1,8 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { ArrowLeft, CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -61,7 +60,7 @@ export default async function LeavePage({
                 : "warning"
           }
         >
-          {row.status}
+          {({ approved: "Đã duyệt", pending: "Chờ duyệt", rejected: "Từ chối" } as Record<string, string>)[row.status] ?? row.status}
         </Badge>
       ),
     },
@@ -84,12 +83,6 @@ export default async function LeavePage({
         description="Đơn nghỉ có trạng thái chờ/duyệt/từ chối; duyệt gửi notification cho nhân sự."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/staff">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Nhân sự
-              </Link>
-            </Button>
             <LeaveCreateSheet
               staff={staff}
               branches={actor.branches}
@@ -98,18 +91,10 @@ export default async function LeavePage({
           </>
         }
       />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface p-4">
-        <div>
-          <Label htmlFor="leave-status">Trạng thái</Label>
-          <Select id="leave-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-            <option value="">Tất cả</option>
-            <option value="pending">Chờ duyệt</option>
-            <option value="approved">Đã duyệt</option>
-            <option value="rejected">Từ chối</option>
-          </Select>
-        </div>
-        <Button type="submit" size="sm">Lọc</Button>
-      </form>
+      <ListToolbar
+        filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: [{ value: "pending", label: "Chờ duyệt" }, { value: "approved", label: "Đã duyệt" }, { value: "rejected", label: "Từ chối" }] }]}
+        clearHref="/manage/staff/leave"
+      />
       <DataTable
         columns={columns}
         rows={rows}

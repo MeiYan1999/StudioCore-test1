@@ -1,5 +1,5 @@
+import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
-import { HardDrive, Percent, Printer, Shirt } from "lucide-react";
 import { CrmActionForm, CrmCopyLink, CrmField } from "@/components/crm/form-controls";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -231,40 +231,28 @@ export default async function ProductionPage({
         description="Theo dõi xưởng in, sao lưu RAW, lịch thử váy và hoa hồng theo lịch chụp."
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>In ấn đang theo dõi</span>
-            <Printer className="h-4 w-4 text-primary" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{printInProgress}</p>
+      <section className={KPI_STRIP_CLASS}>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">In ấn đang theo dõi</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{printInProgress}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">/ {bookings.length} buổi chụp</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>RAW đã sao lưu 2 nơi</span>
-            <HardDrive className="h-4 w-4 text-emerald-600" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{rawBackedUp}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">RAW đã sao lưu 2 nơi</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{rawBackedUp}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {bookings.length - rawBackedUp} buổi cần kiểm tra sao lưu
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Thử váy sẵn sàng</span>
-            <Shirt className="h-4 w-4 text-amber-500" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{fittingReady}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Thử váy sẵn sàng</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{fittingReady}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đã hoàn tất chỉnh sửa</p>
         </div>
         {canSeeCommission && (
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Hoa hồng Sale đã cấu hình</span>
-              <Percent className="h-4 w-4 text-primary" aria-hidden />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+          <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Hoa hồng Sale đã cấu hình</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
               {formatVnd(totalCommission)}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -297,7 +285,7 @@ export default async function ProductionPage({
       </nav>
 
       {!bookings.length && (
-        <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
           Không có lịch chụp phù hợp trong chi nhánh đang chọn.
         </p>
       )}
@@ -309,7 +297,7 @@ export default async function ProductionPage({
           : null;
         const href = token ? `/khach/${token}` : null;
         return (
-          <article key={booking.id} className="space-y-4 rounded-xl border border-border bg-surface p-4">
+          <article key={booking.id} className="space-y-4 rounded-lg border border-border bg-surface p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">

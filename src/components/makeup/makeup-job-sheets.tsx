@@ -240,6 +240,7 @@ export function MakeupJobCreateSheet({
           <input type="hidden" name="sessions" value={sessionsJson} />
           <input type="hidden" name="fees" value={feesJson} />
 
+          <h3 className="text-sm font-semibold text-foreground">Khách hàng</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             {customers.length > 0 ? (
               <div className="sm:col-span-2">
@@ -456,6 +457,7 @@ export function MakeupJobCreateSheet({
             ) : null}
           </fieldset>
 
+          <h3 className="text-sm font-semibold text-foreground">Giá &amp; cọc</h3>
           <div>
             <Label htmlFor="makeup-base-price">Giá gói (đ)</Label>
             <Input
@@ -592,7 +594,7 @@ export function MakeupJobCreateSheet({
               </dd>
             </div>
           </dl>
-
+          <h3 className="text-sm font-semibold text-foreground">Ghi chú</h3>
           <div>
             <Label htmlFor="makeup-notes">Ghi chú</Label>
             <textarea

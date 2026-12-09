@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { RowMenu } from "@/components/shared/row-menu";
 import { useRouter } from "next/navigation";
 import { Check, Clock, LogIn, LogOut, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { describeCommission } from "@/lib/ui/commission-format";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { initialActionState } from "@/lib/actions/action-state";
 import {
@@ -25,20 +27,97 @@ import {
   checkOutAction,
   createLeaveAction,
   setLeaveStatusAction,
+  saveStaffCommissionAction,
   updateStaffSalaryAction,
 } from "@/lib/actions/payroll-hr-actions";
 
 type StaffOption = { id: string; name: string; code: string };
 type BranchOption = { id: string; name: string };
 
+export type StaffCommissionView = {
+  mode: "default" | "percent" | "fixed" | "none";
+  value: number;
+  effectiveFrom: string | null;
+  roleDefaultLabel: string | null;
+};
+
+function CommissionForm({ staffId, commission, onSaved }: { staffId: string; commission: StaffCommissionView; onSaved: () => void }) {
+  const router = useRouter();
+  const [mode, setMode] = useState(commission.mode);
+  const [state, formAction] = useActionState(
+    async (previousState: typeof initialActionState, formData: FormData) => {
+      const result = await saveStaffCommissionAction(previousState, formData);
+      if (result.status === "success") {
+        toast.success(result.message ?? "Đã lưu hoa hồng.");
+        onSaved();
+        router.refresh();
+      }
+      return result;
+    },
+    initialActionState,
+  );
+  const options: { value: StaffCommissionView["mode"]; label: string }[] = [
+    { value: "default", label: commission.roleDefaultLabel ? `Theo mức chung của vai trò (${commission.roleDefaultLabel})` : "Theo mức chung của vai trò (chưa đặt)" },
+    { value: "percent", label: "Phần trăm giá trị đơn" },
+    { value: "fixed", label: "Số tiền cố định mỗi đơn" },
+    { value: "none", label: "Không tính hoa hồng" },
+  ];
+  return (
+    <form action={formAction} className="space-y-3">
+      {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
+      <input type="hidden" name="staffId" value={staffId} />
+      <fieldset className="space-y-2">
+        <legend className="sr-only">Cách tính hoa hồng</legend>
+        {options.map((option) => (
+          <label key={option.value} className="flex items-center gap-2 text-sm">
+            <input type="radio" name="mode" value={option.value} checked={mode === option.value} onChange={() => setMode(option.value)} />
+            {option.label}
+          </label>
+        ))}
+      </fieldset>
+      {mode === "percent" || mode === "fixed" ? (
+        <div>
+          <Label htmlFor="staff-commission-value">{mode === "percent" ? "Phần trăm (1–100)" : "Số tiền mỗi đơn (VND)"}</Label>
+          <Input
+            id="staff-commission-value"
+            name="value"
+            type="number"
+            min={1}
+            max={mode === "percent" ? 100 : undefined}
+            defaultValue={commission.mode === mode ? commission.value : ""}
+            className="mt-1.5"
+          />
+        </div>
+      ) : null}
+      {mode === "default" ? (
+        <p className="text-xs text-muted-foreground">Áp dụng ngay cho các đơn hoàn tất từ bây giờ.</p>
+      ) : (
+        <div>
+          <Label htmlFor="staff-commission-from">Áp dụng từ</Label>
+          <Input id="staff-commission-from" name="effectiveFrom" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="mt-1.5" />
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Đang áp dụng: {describeCommission(commission)}
+        {commission.effectiveFrom ? ` (từ ${commission.effectiveFrom})` : ""}. Hoa hồng đã tính trước đây giữ nguyên.
+      </p>
+      <div className="flex justify-end">
+        <SubmitButton pendingLabel="Đang lưu...">Lưu hoa hồng</SubmitButton>
+      </div>
+    </form>
+  );
+}
+
 export function StaffSalarySheet({
   staffId,
   staffName,
   baseSalary,
+  commission,
 }: {
   staffId: string;
   staffName: string;
   baseSalary: number;
+  commission?: StaffCommissionView | null;
 }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -57,34 +136,45 @@ export function StaffSalarySheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="sm">Sửa lương</Button>
+        <Button variant="ghost" size="sm">Sửa lương & hoa hồng</Button>
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Lương cơ bản — {staffName}</SheetTitle>
+          <SheetTitle>Lương & hoa hồng — {staffName}</SheetTitle>
           <SheetDescription>
-            Thay đổi lương cơ bản áp dụng cho kỳ lương tạo mới; bảng lương cũ giữ snapshot.
+            Thay đổi áp dụng cho kỳ lương và đơn tạo mới; dữ liệu đã tính giữ snapshot.
           </SheetDescription>
         </SheetHeader>
-        <form action={formAction} className="space-y-4">
-          {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
-          <input type="hidden" name="staffId" value={staffId} />
-          <div>
-            <Label htmlFor="staff-base-salary">Lương cơ bản tháng (VND)</Label>
-            <Input
-              id="staff-base-salary"
-              name="baseSalary"
-              type="number"
-              min={0}
-              step={100000}
-              defaultValue={baseSalary}
-              className="mt-1.5"
-            />
-          </div>
-          <div className="flex justify-end">
-            <SubmitButton pendingLabel="Đang lưu...">Lưu lương</SubmitButton>
-          </div>
-        </form>
+        <div className="space-y-8">
+          <section aria-labelledby="staff-salary-heading">
+            <h3 id="staff-salary-heading" className="mb-3 text-sm font-semibold">Lương cơ bản</h3>
+            <form action={formAction} className="space-y-4">
+              {state.status === "error" ? <Alert tone="danger">{state.message}</Alert> : null}
+              <input type="hidden" name="staffId" value={staffId} />
+              <div>
+                <Label htmlFor="staff-base-salary">Lương cơ bản tháng (VND)</Label>
+                <Input
+                  id="staff-base-salary"
+                  name="baseSalary"
+                  type="number"
+                  min={0}
+                  step={100000}
+                  defaultValue={baseSalary}
+                  className="mt-1.5"
+                />
+              </div>
+              <div className="flex justify-end">
+                <SubmitButton pendingLabel="Đang lưu...">Lưu lương</SubmitButton>
+              </div>
+            </form>
+          </section>
+          {commission ? (
+            <section aria-labelledby="staff-commission-heading" className="border-t border-[var(--rule)] pt-6">
+              <h3 id="staff-commission-heading" className="mb-3 text-sm font-semibold">Hoa hồng</h3>
+              <CommissionForm staffId={staffId} commission={commission} onSaved={() => setOpen(false)} />
+            </section>
+          ) : null}
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -314,8 +404,15 @@ export function LeaveStatusButtons({ leaveId }: { leaveId: string }) {
     },
     initialActionState,
   );
+  const [, startTransition] = useTransition();
+  const reject = () => {
+    const formData = new FormData();
+    formData.set("leaveId", leaveId);
+    formData.set("status", "rejected");
+    startTransition(() => formAction(formData));
+  };
   return (
-    <div className="flex justify-end gap-1">
+    <div className="flex items-center justify-end gap-1">
       <form action={formAction}>
         <input type="hidden" name="leaveId" value={leaveId} />
         <input type="hidden" name="status" value="approved" />
@@ -324,14 +421,7 @@ export function LeaveStatusButtons({ leaveId }: { leaveId: string }) {
           Duyệt
         </SubmitButton>
       </form>
-      <form action={formAction}>
-        <input type="hidden" name="leaveId" value={leaveId} />
-        <input type="hidden" name="status" value="rejected" />
-        <SubmitButton variant="ghost" size="sm" pendingLabel="...">
-          <X className="h-3.5 w-3.5" aria-hidden />
-          Từ chối
-        </SubmitButton>
-      </form>
+      <RowMenu items={[{ label: "Từ chối", destructive: true, onSelect: reject }]} />
     </div>
   );
 }

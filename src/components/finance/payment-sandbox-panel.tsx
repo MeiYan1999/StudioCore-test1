@@ -127,7 +127,7 @@ export function PaymentSandboxPanel({
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold text-foreground">
             1. Tạo giao dịch sandbox
           </h2>
@@ -191,7 +191,7 @@ export function PaymentSandboxPanel({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-lg border border-border bg-surface p-4">
           <h2 className="text-base font-semibold text-foreground">
             2. Kiểm tra & xác nhận
           </h2>

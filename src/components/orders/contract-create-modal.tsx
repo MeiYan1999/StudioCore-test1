@@ -4,12 +4,9 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Calendar,
   CalendarDays,
   Check,
-  Clock,
   Copy,
-  ExternalLink,
   FileText,
   MapPin,
   Plus,
@@ -350,7 +347,7 @@ export function ContractCreateModal({
     startTransition(async () => {
       const res = await createContractAction(formData);
       if (res.success && res.orderId) {
-        toast.success(res.message || `Đã lưu hợp đồng ${code} thành công! 🎉`);
+        toast.success(res.message || `Đã lưu hợp đồng ${code} thành công! `);
         setIsOpen(false);
         router.refresh();
         if (onSuccess) {
@@ -400,7 +397,7 @@ export function ContractCreateModal({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"
         >
           <FileText className="h-4 w-4" />
           <span>+ Thêm hợp đồng</span>
@@ -409,11 +406,11 @@ export function ContractCreateModal({
 
       {isOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-[860px] max-h-[92vh] overflow-y-auto rounded-2xl border border-border bg-surface text-foreground shadow-2xl transition-all">
+          <div className="relative w-full max-w-[860px] max-h-[92vh] overflow-y-auto rounded-lg border border-border bg-surface text-foreground transition-all">
             {/* Modal Header */}
             <div className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-surface/95 px-6 py-4 backdrop-blur-sm">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <FileText className="h-5 w-5" />
                 </span>
                 <div>
@@ -437,11 +434,11 @@ export function ContractCreateModal({
 
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
               {/* SECTION 1: THÔNG TIN HỢP ĐỒNG & KHÁCH HÀNG */}
-              <section className="rounded-xl border border-border/80 bg-surface-muted/30 p-4 sm:p-5 space-y-4">
+              <section className="rounded-lg border border-border/80 bg-surface-muted/30 p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-                  <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     <span className="h-2 w-2 rounded-full bg-primary" />
-                    1. THÔNG TIN HỢP ĐỒNG &amp; KHÁCH HÀNG
+                    1. Khách hàng &amp; hợp đồng
                   </span>
                 </div>
 
@@ -488,7 +485,7 @@ export function ContractCreateModal({
                   {/* Tên khách hàng */}
                   <div>
                     <label className="block text-xs font-semibold text-foreground mb-1.5">
-                      Tên khách hàng <span className="text-rose-500">*</span>
+                      Tên khách hàng <span className="text-[var(--pill-negative-fg)]">*</span>
                     </label>
                     <input
                       type="text"
@@ -503,7 +500,7 @@ export function ContractCreateModal({
                   {/* Số điện thoại */}
                   <div>
                     <label className="block text-xs font-semibold text-foreground mb-1.5">
-                      Số điện thoại <span className="text-rose-500">*</span>
+                      Số điện thoại <span className="text-[var(--pill-negative-fg)]">*</span>
                     </label>
                     <input
                       type="tel"
@@ -537,14 +534,14 @@ export function ContractCreateModal({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-xs font-semibold text-foreground">
-                        Gói dịch vụ studio <span className="text-rose-500">*</span>
+                        Gói dịch vụ studio <span className="text-[var(--pill-negative-fg)]">*</span>
                       </label>
                       <Link
                         href="/manage/settings/services"
                         target="_blank"
                         className="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
                       >
-                        ⚙ Quản lý gói
+                        Quản lý gói
                       </Link>
                     </div>
                     <select
@@ -618,7 +615,7 @@ export function ContractCreateModal({
                   {/* Tổng giá trị hợp đồng */}
                   <div>
                     <label className="block text-xs font-semibold text-foreground mb-1.5">
-                      Tổng giá trị hợp đồng (đ) <span className="text-rose-500">*</span>
+                      Tổng giá trị hợp đồng (đ) <span className="text-[var(--pill-negative-fg)]">*</span>
                     </label>
                     <div className="relative">
                       <input
@@ -642,7 +639,7 @@ export function ContractCreateModal({
                       <label className="text-xs font-semibold text-foreground">
                         Tiền cọc đợt 1 (đ)
                       </label>
-                      <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                      <span className="text-[11px] text-[var(--pill-positive-fg)] font-medium">
                         Mặc định 500k hoặc theo gói
                       </span>
                     </div>
@@ -654,7 +651,7 @@ export function ContractCreateModal({
                         step="50000"
                         value={deposit}
                         onChange={(e) => setDeposit(Number(e.target.value) || 0)}
-                        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-bold text-emerald-600 dark:text-emerald-400 pr-8 focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-bold text-[var(--pill-positive-fg)] pr-8 focus:outline-none focus:ring-1 focus:ring-primary"
                       />
                       <span className="absolute right-3 top-2.5 text-xs font-medium text-muted-foreground">
                         đ
@@ -670,25 +667,25 @@ export function ContractCreateModal({
                 return (
                   <section
                     key={session.id}
-                    className="rounded-xl border border-sky-500/30 bg-sky-50/20 dark:bg-sky-950/10 p-4 sm:p-5 space-y-4"
+                    className="rounded-lg border border-border bg-[var(--pill-info-bg)] p-4 sm:p-5 space-y-4"
                   >
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <CalendarDays className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-                          2. KẾ HOẠCH &amp; LỊCH CHỤP CHO KHÁCH (BUỔI{" "}
-                          {session.sessionNumber} THEO GÓI)
+                        <CalendarDays className="h-4 w-4 text-[var(--pill-info-fg)]" />
+                        <span className="text-sm font-semibold text-foreground">
+                          2. Dịch vụ &amp; lịch chụp (buổi{" "}
+                          {session.sessionNumber} theo gói)
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-sky-100 dark:bg-sky-900/60 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                        <span className="rounded-full bg-[var(--pill-info-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pill-info-fg)]">
                           {isPrimary ? "Buổi chính" : `Buổi ${session.sessionNumber}`}
                         </span>
                         {!isPrimary && (
                           <button
                             type="button"
                             onClick={() => handleRemoveSession(session.id)}
-                            className="text-xs text-rose-500 hover:text-rose-600 flex items-center gap-1 font-medium"
+                            className="text-xs text-[var(--pill-negative-fg)] hover:text-[var(--pill-negative-fg)] flex items-center gap-1 font-medium"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Xóa buổi này
@@ -774,7 +771,7 @@ export function ContractCreateModal({
                           updateSession(session.id, "location", e.target.value)
                         }
                         className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                        placeholder="📍 vd: Phòng Studio A, Ngoại cảnh Đà Lạt, Phim trường Rosa..."
+                        placeholder="vd: Phòng Studio A, Ngoại cảnh Đà Lạt, Phim trường Rosa..."
                       />
                     </div>
 
@@ -795,12 +792,12 @@ export function ContractCreateModal({
                             người
                           </span>
                           {requiresPhotographer && !session.photographerId ? (
-                            <span className="rounded-full bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
-                              ⚠️ Thiếu thợ (0/1 chụp)
+                            <span className="rounded-full bg-[var(--pill-warning-bg)] border border-border px-2 py-0.5 text-[10px] font-medium text-[var(--pill-warning-fg)]">
+                              Thiếu thợ (0/1 chụp)
                             </span>
                           ) : (
-                            <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
-                              ✅ Đã đủ thợ (1/1 chụp)
+                            <span className="rounded-full bg-[var(--pill-positive-bg)] border border-border px-2 py-0.5 text-[10px] font-medium text-[var(--pill-positive-fg)]">
+                              Đã đủ thợ (1/1 chụp)
                             </span>
                           )}
                         </div>
@@ -833,7 +830,7 @@ export function ContractCreateModal({
                             <option value="">Chưa phân công thợ chụp</option>
                             {photographersList.map((p) => (
                               <option key={p.id} value={p.id}>
-                                📷 {p.name}
+                                {p.name}
                               </option>
                             ))}
                           </select>
@@ -854,7 +851,7 @@ export function ContractCreateModal({
                             <option value="">Chưa phân công makeup</option>
                             {makeupList.map((m) => (
                               <option key={m.id} value={m.id}>
-                                💄 {m.name}
+                                {m.name}
                               </option>
                             ))}
                           </select>
@@ -875,7 +872,7 @@ export function ContractCreateModal({
                             <option value="">Chưa phân công editor</option>
                             {editorsList.map((ed) => (
                               <option key={ed.id} value={ed.id}>
-                                💻 {ed.name}
+                                {ed.name}
                               </option>
                             ))}
                           </select>
@@ -895,22 +892,22 @@ export function ContractCreateModal({
                 <button
                   type="button"
                   onClick={handleAddSession}
-                  className="w-full rounded-xl border-2 border-dashed border-sky-400/80 bg-sky-50/30 dark:bg-sky-950/20 py-3 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 hover:border-sky-500 transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                  className="w-full rounded-lg border-2 border-dashed border-border bg-[var(--pill-info-bg)] py-3 text-xs font-bold text-[var(--pill-info-fg)] hover:bg-[var(--active)]  transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Plus className="h-4 w-4" />
                   + + Thêm Buổi Chụp Khác Cho Hợp Đồng Này (Buổi {sessions.length + 1})
                 </button>
                 <p className="text-[11px] text-muted-foreground text-center">
-                  💡 Dành cho gói cưới nhiều ca/ngày: Số tiền hợp đồng không đổi (0 đ phát sinh cho khách). Mỗi buổi tự động lên Lịch chụp &amp; Google Calendar, nhân sự vẫn tính đủ tiền show.
+                  Dành cho gói cưới nhiều ca/ngày: Số tiền hợp đồng không đổi (0 đ phát sinh cho khách). Mỗi buổi tự động lên Lịch chụp &amp; Google Calendar, nhân sự vẫn tính đủ tiền show.
                 </p>
               </div>
 
               {/* SECTION 3: GHI CHÚ HỢP ĐỒNG & THU CỌC ĐỢT 1 */}
-              <section className="rounded-xl border border-border/80 bg-surface-muted/30 p-4 sm:p-5 space-y-4">
+              <section className="rounded-lg border border-border/80 bg-surface-muted/30 p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-                  <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    3. GHI CHÚ HỢP ĐỒNG &amp; THU CỌC ĐỢT 1
+                  <span className="flex items-center gap-2 text-xs font-boldr text-[var(--pill-positive-fg)]">
+                    <span className="h-2 w-2 rounded-full bg-[var(--positive)]" />
+                    3. Thanh toán &amp; ghi chú
                   </span>
                 </div>
 
@@ -946,9 +943,9 @@ export function ContractCreateModal({
                     <button
                       type="button"
                       onClick={() => setDepositMethod("bank_transfer")}
-                      className={`rounded-xl border p-2.5 text-xs font-semibold transition-all ${
+                      className={`rounded-lg border p-2.5 text-xs font-semibold transition-all ${
                         depositMethod === "bank_transfer"
-                          ? "border-primary bg-primary/10 text-primary shadow-xs"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -958,9 +955,9 @@ export function ContractCreateModal({
                     <button
                       type="button"
                       onClick={() => setDepositMethod("cash")}
-                      className={`rounded-xl border p-2.5 text-xs font-semibold transition-all ${
+                      className={`rounded-lg border p-2.5 text-xs font-semibold transition-all ${
                         depositMethod === "cash"
-                          ? "border-primary bg-primary/10 text-primary shadow-xs"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -973,9 +970,9 @@ export function ContractCreateModal({
                         setDepositMethod("vietqr");
                         setShowQrModal(true);
                       }}
-                      className={`rounded-xl border p-2.5 text-xs font-semibold transition-all ${
+                      className={`rounded-lg border p-2.5 text-xs font-semibold transition-all ${
                         depositMethod === "vietqr"
-                          ? "border-primary bg-primary/10 text-primary shadow-xs"
+                          ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-surface text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -986,7 +983,7 @@ export function ContractCreateModal({
               </section>
 
               {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="sticky bottom-0 z-20 -mx-6 -mb-6 flex items-center justify-end gap-3 border-t border-border bg-surface px-6 py-3">
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
@@ -997,7 +994,7 @@ export function ContractCreateModal({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   {isPending ? (
                     <span className="flex items-center gap-1.5">
@@ -1017,7 +1014,7 @@ export function ContractCreateModal({
       {/* VietQR Quick Payment Modal */}
       {showQrModal && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-2xl text-center space-y-4">
+          <div className="relative w-full max-w-sm rounded-lg border border-border bg-surface p-6 text-center space-y-4">
             <button
               type="button"
               onClick={() => setShowQrModal(false)}
@@ -1027,7 +1024,7 @@ export function ContractCreateModal({
             </button>
 
             <div>
-              <span className="inline-flex items-center justify-center h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mb-2">
+              <span className="inline-flex items-center justify-center h-10 w-10 rounded-full bg-[var(--pill-positive-bg)] text-[var(--pill-positive-fg)] mb-2">
                 <QrCode className="h-5 w-5" />
               </span>
               <h3 className="text-base font-bold text-foreground">
@@ -1038,7 +1035,7 @@ export function ContractCreateModal({
               </p>
             </div>
 
-            <div className="mx-auto rounded-xl border border-border bg-white p-3 shadow-sm inline-block">
+            <div className="mx-auto rounded-lg border border-border bg-white p-3 inline-block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={vietQrUrl}
@@ -1047,10 +1044,10 @@ export function ContractCreateModal({
               />
             </div>
 
-            <div className="rounded-xl bg-accent/40 p-3 text-left text-xs space-y-1.5">
+            <div className="rounded-lg bg-accent/40 p-3 text-left text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Số tiền cọc:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-bold text-[var(--pill-positive-fg)]">
                   {formatVnd(deposit)}
                 </span>
               </div>
@@ -1084,7 +1081,7 @@ export function ContractCreateModal({
                   title="Sao chép"
                 >
                   {copiedContent ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-[var(--pill-positive-fg)]" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -1095,7 +1092,7 @@ export function ContractCreateModal({
             <button
               type="button"
               onClick={() => setShowQrModal(false)}
-              className="w-full rounded-xl bg-primary py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition"
+              className="w-full rounded-lg bg-primary py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition"
             >
               Đã thu xong / Đóng
             </button>

@@ -550,6 +550,9 @@ export function OrderCreateSheet({
           <fieldset className="space-y-4">
             <legend className="text-base font-semibold text-foreground">Thanh toán</legend>
             <div className="grid gap-4 sm:grid-cols-2">
+              <details className="rounded-lg border border-[var(--rule)] px-3 py-2 sm:col-span-2">
+                <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn (phụ thu, giảm giá, voucher)</summary>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="order-surcharge">Phụ thu (VND)</Label>
                 <Input
@@ -593,6 +596,8 @@ export function OrderCreateSheet({
                   ))}
                 </Select>
               </div>
+              </div>
+              </details>
               <div>
                 <Label htmlFor="order-deposit">Tiền cọc (VND)</Label>
                 <Input

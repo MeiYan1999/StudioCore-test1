@@ -77,7 +77,7 @@ export function StaffEditForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Thông tin cơ bản</CardTitle>
+          <CardTitle>Tài khoản</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -102,7 +102,7 @@ export function StaffEditForm({
               defaultValue={code}
               aria-invalid={Boolean(state.fieldErrors?.code)}
               aria-describedby={state.fieldErrors?.code ? "edit-code-error" : undefined}
-              className="mt-1.5 uppercase"
+              className="mt-1.5"
               required
             />
             <FieldError id="edit-code-error" message={state.fieldErrors?.code} />
@@ -167,7 +167,7 @@ export function StaffEditForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Phân quyền &amp; chi nhánh</CardTitle>
+          <CardTitle>Vai trò &amp; chi nhánh</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <fieldset>
@@ -211,7 +211,7 @@ export function StaffEditForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Thông tin đăng nhập</CardTitle>
+          <CardTitle>Bảo mật</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -252,7 +252,7 @@ export function StaffEditForm({
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap justify-end gap-3 border-t border-[var(--rule)] bg-surface px-1 py-3">
         <Button asChild variant="ghost">
           <Link href="/manage/settings/users">Hủy</Link>
         </Button>

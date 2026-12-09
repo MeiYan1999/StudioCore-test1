@@ -233,7 +233,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
       ) : null}
 
       {/* Card 1: Thông báo đẩy (Web Push) */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5 text-foreground" aria-hidden="true" />
@@ -242,12 +242,12 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
             </h1>
           </div>
           {enabled ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#16a34a] px-3 py-1 text-xs font-semibold text-white shadow-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--positive)] px-3 py-1 text-xs font-semibold text-white">
               <Check className="h-3.5 w-3.5" />
               Đã bật thông báo
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-muted-foreground border border-border">
+            <span className="inline-flex items-center rounded-full bg-[var(--pill-neutral-bg)] px-3 py-1 text-xs font-semibold text-muted-foreground border border-border">
               Chưa bật thông báo
             </span>
           )}
@@ -264,7 +264,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
             type="button"
             onClick={handleToggleMainPush}
             disabled={isToggling}
-            className="rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-medium gap-2 shadow-xs transition-colors"
+            className="rounded-lg bg-primary hover:bg-primary/90 text-white px-5 py-2.5 text-sm font-medium gap-2 transition-colors"
           >
             {isToggling ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -282,7 +282,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
               variant="outline"
               size="sm"
               onClick={handleSendTestNotification}
-              className="rounded-xl text-xs font-medium gap-1.5"
+              className="rounded-lg text-xs font-medium gap-1.5"
             >
               <Send className="h-3.5 w-3.5" />
               <span>Gửi thử thông báo</span>
@@ -302,7 +302,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
       </section>
 
       {/* Card 2: Chọn loại thông báo muốn nhận */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold text-foreground">
           Chọn loại thông báo muốn nhận
         </h2>
@@ -319,7 +319,7 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
                 className="flex items-center justify-between py-3.5 first:pt-2 last:pb-1"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted/40 text-foreground">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/40 text-foreground">
                     <Icon className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <div>
@@ -340,11 +340,11 @@ export function WebPushSettingsView({ initialSettings, tenantName }: Props) {
                   disabled={isPending}
                   onClick={() => handleToggleCategory(item.key)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
-                    isChecked ? "bg-primary" : "bg-slate-300 dark:bg-slate-700"
+                    isChecked ? "bg-primary" : "bg-[var(--control)]"
                   }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out ${
                       isChecked ? "translate-x-5" : "translate-x-0"
                     }`}
                   />

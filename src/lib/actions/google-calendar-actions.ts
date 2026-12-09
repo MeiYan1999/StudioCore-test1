@@ -7,11 +7,13 @@ import { getDb } from "@/lib/db/client";
 import {
   canManageGoogleCalendar,
   disconnectGoogleCalendar,
+  setShareExternalEvents,
   getGoogleCalendarConfig,
   GOOGLE_CALENDAR_STATE_COOKIE,
   GOOGLE_CALENDAR_STATE_TTL,
   startGoogleCalendarOAuth,
 } from "@/lib/services/google-calendar-service";
+import { queueGoogleCalendarSync, stopChannel } from "@/lib/services/google-calendar-sync-service";
 
 export async function connectGoogleCalendarAction(form: FormData) {
   const actor = await getActorContext();
@@ -37,8 +39,10 @@ export async function connectGoogleCalendarAction(form: FormData) {
 export async function disconnectGoogleCalendarAction(filterQuery: string) {
   const actor = await getActorContext();
   if (!canManageGoogleCalendar(actor)) redirect("/manage/calendar");
-  disconnectGoogleCalendar(getDb(), actor.tenantId);
   const config = getGoogleCalendarConfig();
+  disconnectGoogleCalendar(getDb(), actor.tenantId, (connection) => {
+    if (config) void stopChannel(config, connection);
+  });
   if (config) {
     const store = await cookies();
     store.set(GOOGLE_CALENDAR_STATE_COOKIE, "", {
@@ -49,4 +53,18 @@ export async function disconnectGoogleCalendarAction(filterQuery: string) {
   const query = new URLSearchParams(filterQuery);
   query.set("googleCalendar", "disconnected");
   redirect(`/manage/calendar?${query}`);
+}
+
+export async function retryGoogleCalendarSyncAction(filterQuery: string) {
+  const actor = await getActorContext();
+  if (!canManageGoogleCalendar(actor)) redirect("/manage/calendar");
+  queueGoogleCalendarSync(actor.tenantId);
+  redirect(`/manage/calendar${filterQuery ? `?${filterQuery}` : ""}`);
+}
+
+export async function setShareExternalEventsAction(filterQuery: string, formData: FormData) {
+  const actor = await getActorContext();
+  if (!canManageGoogleCalendar(actor)) redirect("/manage/calendar");
+  setShareExternalEvents(getDb(), actor, formData.get("share") === "on");
+  redirect(`/manage/calendar${filterQuery ? `?${filterQuery}` : ""}`);
 }

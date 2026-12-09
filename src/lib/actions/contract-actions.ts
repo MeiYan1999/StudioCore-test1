@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { queueGoogleCalendarSync } from "@/lib/services/google-calendar-sync-service";
 import { getActorContext } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db/client";
@@ -117,6 +118,7 @@ export async function createContractAction(
       sessions,
     });
 
+    queueGoogleCalendarSync(actor.tenantId);
     revalidatePath("/manage/calendar");
     revalidatePath("/manage/orders");
     revalidatePath("/manage/dashboard");

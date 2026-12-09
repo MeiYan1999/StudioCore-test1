@@ -41,6 +41,8 @@ import {
   summarizeEquipmentRentals,
   summarizeMakeupJobs,
 } from "@/lib/mode-dashboard";
+import { RevenueChart } from "@/components/shared/revenue-chart";
+import { CUSTOMER_SOURCE_LABELS } from "@/lib/crm/constants";
 import { ORDER_STATUS_META, isOrderStatus } from "@/lib/orders/status";
 import { formatDateTime, formatVnd } from "@/lib/utils";
 
@@ -52,30 +54,23 @@ function MetricCard({
   label,
   value,
   hint,
-  icon,
 }: {
   label: string;
   value: string | number;
   hint: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
   return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-4 pt-5">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">
-            {value}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-        </div>
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-          {icon}
-        </span>
-      </CardContent>
-    </Card>
+    <div className="bg-surface px-5 py-4">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1.5 text-[26px] font-medium leading-8 tabular-nums text-foreground">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+    </div>
   );
 }
+
+const KPI_STRIP =
+  "grid gap-px overflow-hidden rounded-lg border border-border bg-[var(--rule)] sm:grid-cols-2 xl:grid-cols-4";
 
 function ChartBar({ value, max }: { value: number; max: number }) {
   const width = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
@@ -315,14 +310,15 @@ export default async function DashboardPage({
         </section>
       ) : null}
 
+      <h2 className="mb-2 text-sm font-medium text-muted-foreground">Vận hành</h2>
       <section
         aria-label="Chỉ số vận hành"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className={KPI_STRIP}
       >
         <MetricCard
           label="Khách hàng"
           value={data.counts.customers}
-          hint={`${overview.leads} lead · ${overview.followUpsDue} follow-up quá hạn`}
+          hint={`${overview.leads} tiềm năng · ${overview.followUpsDue} hẹn chăm sóc quá hạn`}
           icon={<Users className="h-5 w-5" aria-hidden />}
         />
         {layout.showShootCalendar ? (
@@ -348,9 +344,11 @@ export default async function DashboardPage({
       </section>
 
       {canFinance ? (
+        <>
+        <h2 className="mb-2 mt-5 text-sm font-medium text-muted-foreground">Tài chính</h2>
         <section
           aria-label="Chỉ số tài chính"
-          className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className={KPI_STRIP}
         >
           <MetricCard
             label="Doanh thu hôm nay"
@@ -387,33 +385,9 @@ export default async function DashboardPage({
             icon={<Package className="h-5 w-5" aria-hidden />}
           />
         </section>
+        </>
       ) : null}
 
-      <section className="mt-4 flex flex-wrap gap-2">
-        {canOrders ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href="/manage/orders">Đơn hàng</Link>
-          </Button>
-        ) : null}
-        {canCalendar && layout.showShootCalendar ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href="/manage/calendar">{layout.calendarLabel}</Link>
-          </Button>
-        ) : null}
-        {canTasks ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href="/manage/tasks">
-              <ClipboardList className="h-4 w-4" aria-hidden />
-              Công việc
-            </Link>
-          </Button>
-        ) : null}
-        {canFinance ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href="/manage/reports">Báo cáo</Link>
-          </Button>
-        ) : null}
-      </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
         <Card>
@@ -421,7 +395,7 @@ export default async function DashboardPage({
             <div>
               <CardTitle>Doanh thu 6 tháng</CardTitle>
               <CardDescription>
-                Thu/chi thực tế; bảng là dữ liệu thay thế cho biểu đồ.
+                Thu và chi thực tế theo tháng; bảng bên dưới là số liệu chi tiết.
               </CardDescription>
             </div>
             <Badge tone="info">VND</Badge>
@@ -433,18 +407,7 @@ export default async function DashboardPage({
               </p>
             ) : (
               <div className="space-y-3">
-                {overview.monthlyRevenue.map((row) => (
-                  <div key={row.month}>
-                    <div className="flex justify-between text-xs">
-                      <span>{row.month}</span>
-                      <span>
-                        Thu {formatVnd(row.income)} · Chi{" "}
-                        {formatVnd(row.expense)}
-                      </span>
-                    </div>
-                    <ChartBar value={row.income} max={maxMonthly} />
-                  </div>
-                ))}
+                <RevenueChart rows={overview.monthlyRevenue} />
                 <table className="mt-3 w-full text-xs">
                   <thead className="text-muted-foreground">
                     <tr>
@@ -512,7 +475,7 @@ export default async function DashboardPage({
       >
         <Card>
           <CardHeader>
-            <CardTitle>Top dịch vụ</CardTitle>
+            <CardTitle>Dịch vụ bán chạy</CardTitle>
             <CardDescription>Theo giá trị đơn trong kỳ.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -546,7 +509,7 @@ export default async function DashboardPage({
               <ul className="space-y-2 text-sm">
                 {overview.sourceBreakdown.map((row) => (
                   <li key={row.source} className="flex justify-between">
-                    <span className="text-muted-foreground">{row.source}</span>
+                    <span className="text-muted-foreground">{CUSTOMER_SOURCE_LABELS[row.source] ?? row.source}</span>
                     <span>{row.count}</span>
                   </li>
                 ))}
@@ -559,7 +522,7 @@ export default async function DashboardPage({
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <div>
-                <CardTitle>Hiệu suất photographer</CardTitle>
+                <CardTitle>Hiệu suất thợ chụp</CardTitle>
                 <CardDescription>Đơn hoàn tất/doanh thu.</CardDescription>
               </div>
               <Camera className="h-5 w-5 text-muted-foreground" aria-hidden />

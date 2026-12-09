@@ -271,7 +271,7 @@ export function DriveManager({ devices, shares, canManage, canDelete, siteUrl }:
               {visible.map((share) => {
                 const url = `${siteUrl}/drive/${share.slug}`;
                 return (
-                  <li key={share.id} className="rounded-xl border border-border p-4">
+                  <li key={share.id} className="rounded-lg border border-border p-4">
                     <div className="flex flex-wrap items-start gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">

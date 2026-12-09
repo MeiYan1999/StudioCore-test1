@@ -3,17 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowLeft,
   Building2,
   Calendar,
-  Check,
-  CheckCircle2,
   Clock,
   Copy,
   ExternalLink,
   HelpCircle,
-  Info,
   Link2,
   Plus,
   QrCode,
@@ -21,9 +17,7 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
-  Trash2,
-  X,
-} from "lucide-react";
+  } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -165,14 +159,14 @@ export function MessagingSettingsView({
           </div>
         </div>
 
-        {/* 2. Navigation Pills: [ 🔗 Kết nối ] [ ⚙️ Cài đặt trang ] */}
+        {/* 2. Navigation Pills: [ Kết nối ] [ Cài đặt trang ] */}
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => setActiveTab("connect")}
             className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
               activeTab === "connect"
-                ? "bg-[#0064e0] text-white shadow-2xs"
+                ? "bg-primary text-white"
                 : "border border-border bg-background text-foreground hover:bg-muted"
             }`}
           >
@@ -184,7 +178,7 @@ export function MessagingSettingsView({
             onClick={() => setActiveTab("page-settings")}
             className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
               activeTab === "page-settings"
-                ? "bg-[#0064e0] text-white shadow-2xs"
+                ? "bg-primary text-white"
                 : "border border-border bg-background text-foreground hover:bg-muted"
             }`}
           >
@@ -204,9 +198,9 @@ export function MessagingSettingsView({
       {activeTab === "connect" && (
         <div className="space-y-4">
           {/* CARD 1: KẾT NỐI FACEBOOK PAGE */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xs space-y-4">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-full bg-[#0064e0]/10 text-[#0064e0] flex items-center justify-center shrink-0">
+              <div className="h-7 w-7 rounded-full bg-[var(--pill-info-bg)] text-primary flex items-center justify-center shrink-0">
                 <FacebookIcon className="h-4 w-4" />
               </div>
               <h2 className="text-base font-bold text-foreground">
@@ -220,7 +214,7 @@ export function MessagingSettingsView({
                 type="button"
                 onClick={startFacebookOAuth}
                 disabled={busy}
-                className="w-full rounded-xl bg-[#0064e0] hover:bg-[#0052b8] active:bg-[#0047a0] text-white py-3 px-4 font-semibold text-sm flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full rounded-lg bg-primary hover:bg-primary/90 hover:bg-primary/90 text-white py-3 px-4 font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Plus className="h-4 w-4 stroke-[2.5]" />
                 <span>Kết nối Facebook Page</span>
@@ -228,25 +222,25 @@ export function MessagingSettingsView({
             )}
 
             {/* Blue Info Callout Box (Exact match to screenshot) */}
-            <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/20 p-4 space-y-2.5 text-xs text-blue-950 dark:text-blue-100">
-              <div className="flex items-center gap-2 font-bold text-blue-900 dark:text-blue-200">
-                <ShieldCheck className="h-4 w-4 text-[#0064e0]" />
+            <div className="rounded-lg border border-border bg-[var(--pill-info-bg)] p-4 space-y-2.5 text-xs text-[var(--pill-info-fg)]">
+              <div className="flex items-center gap-2 font-bold text-[var(--pill-info-fg)]">
+                <ShieldCheck className="h-4 w-4 text-primary" />
                 <span>Quyền nhắn tin Facebook Page</span>
               </div>
 
-              <ol className="list-decimal list-inside space-y-1 text-[11px] leading-relaxed text-blue-900/90 dark:text-blue-200/90">
+              <ol className="list-decimal list-inside space-y-1 text-[11px] leading-relaxed text-[var(--pill-info-fg)]">
                 <li>
-                  Bấm <strong className="font-semibold text-blue-950 dark:text-white">Thêm / Kết nối lại Facebook Page</strong>.
+                  Bấm <strong className="font-semibold text-[var(--pill-info-fg)] dark:text-white">Thêm / Kết nối lại Facebook Page</strong>.
                 </li>
                 <li>
                   Tiếp tục bằng tài khoản quản trị Page và giữ toàn bộ quyền nhắn tin được yêu cầu.
                 </li>
                 <li>
-                  Chọn <strong className="font-semibold text-blue-950 dark:text-white">Áp dụng cho tất cả Trang</strong>, rồi chọn Page cần dùng trong StudioCore.
+                  Chọn <strong className="font-semibold text-[var(--pill-info-fg)] dark:text-white">Áp dụng cho tất cả Trang</strong>, rồi chọn Page cần dùng trong StudioCore.
                 </li>
               </ol>
 
-              <p className="text-[11px] leading-relaxed text-muted-foreground pt-1 border-t border-blue-200/60 dark:border-blue-900/40">
+              <p className="text-[11px] leading-relaxed text-muted-foreground pt-1 border-t border-border">
                 Cửa sổ nhắn tin tính từ <strong className="font-semibold text-foreground">tin cuối của khách</strong> (24 giờ; Ads Click-to-Messenger 7 ngày). Thẻ Human Agent chỉ dùng được sau khi Meta duyệt app — hiện chưa bật. Ngoài cửa sổ, dùng Tin tiện ích đã duyệt hoặc nhắn thủ công trên Meta Business.
               </p>
             </div>
@@ -255,19 +249,19 @@ export function MessagingSettingsView({
             {data.pages.length > 0 && (
               <div className="pt-2 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  <h3 className="text-xs font-bold text-foregroundr">
                     Các Fanpage trong hệ thống ({data.pages.length})
                   </h3>
                   <Link
                     href="/manage/inbox"
-                    className="text-xs text-[#0064e0] hover:underline font-medium inline-flex items-center gap-1"
+                    className="text-xs text-primary hover:underline font-medium inline-flex items-center gap-1"
                   >
                     <span>Mở Hộp thư Inbox</span>
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>
 
-                <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
+                <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
                   {data.pages.map((p) => (
                     <div
                       key={p.id}
@@ -282,7 +276,7 @@ export function MessagingSettingsView({
                             className="h-10 w-10 rounded-full object-cover border border-border shrink-0"
                           />
                         ) : (
-                          <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
+                          <div className="h-10 w-10 rounded-full bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)] flex items-center justify-center font-bold text-sm shrink-0">
                             {p.name.slice(0, 1).toUpperCase()}
                           </div>
                         )}
@@ -317,7 +311,7 @@ export function MessagingSettingsView({
                               size="sm"
                               disabled={busy}
                               onClick={() => void act({ action: "page", id: p.id, connect: false })}
-                              className="text-xs text-red-600 hover:bg-red-50 hover:text-red-700 h-8"
+                              className="text-xs text-[var(--pill-negative-fg)] hover:bg-primary/90 hover:text-[var(--pill-negative-fg)] h-8"
                             >
                               Ngắt kết nối
                             </Button>
@@ -327,7 +321,7 @@ export function MessagingSettingsView({
                               size="sm"
                               disabled={busy}
                               onClick={() => void act({ action: "page", id: p.id, connect: true })}
-                              className="text-xs bg-[#0064e0] hover:bg-[#0052b8] text-white h-8"
+                              className="text-xs bg-primary hover:bg-primary/90 text-white h-8"
                             >
                               Kết nối trang
                             </Button>
@@ -342,9 +336,9 @@ export function MessagingSettingsView({
           </div>
 
           {/* CARD 2: KẾT NỐI ZALO OA */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xs space-y-3.5">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6 space-y-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-full bg-[#0068FF]/10 text-[#0068FF] flex items-center justify-center shrink-0">
+              <div className="h-7 w-7 rounded-full bg-[var(--pill-info-bg)] text-primary flex items-center justify-center shrink-0">
                 <ZaloIcon className="h-4 w-4" />
               </div>
               <h2 className="text-base font-bold text-foreground">
@@ -356,40 +350,40 @@ export function MessagingSettingsView({
             <button
               type="button"
               onClick={() => setIsZaloOAModalOpen(true)}
-              className="w-full rounded-full border border-border bg-background hover:bg-muted/60 text-foreground py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer"
+              className="w-full rounded-full border border-border bg-background hover:bg-muted/60 text-foreground py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Kết nối Zalo OA</span>
             </button>
 
             <p className="text-xs text-muted-foreground flex items-center gap-1.5 pt-0.5">
-              <span>💡</span>
+              <span></span>
               <span>Kết nối Zalo OA để nhận và trả lời tin nhắn Zalo ngay trong hệ thống.</span>
             </p>
           </div>
 
           {/* CARD 3: KẾT NỐI ZALO CÁ NHÂN */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xs space-y-3.5">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6 space-y-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+              <div className="h-7 w-7 rounded-full bg-[var(--pill-warning-bg)] text-[var(--pill-warning-fg)] flex items-center justify-center shrink-0">
                 <Smartphone className="h-4 w-4" />
               </div>
               <h2 className="text-base font-bold text-foreground">
                 Kết nối Zalo Cá nhân
               </h2>
-              <Badge tone="warning" className="text-[10px] uppercase font-bold tracking-wider">
+              <Badge tone="warning" className="text-[10px] font-bold tracking-wider">
                 Beta · Rủi ro khóa acc
               </Badge>
             </div>
 
             {/* Yellow Warning Callout (Exact match to screenshot) */}
-            <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/20 p-4 space-y-1.5 text-xs text-amber-950 dark:text-amber-100">
+            <div className="rounded-lg border border-border bg-[var(--pill-warning-bg)] p-4 space-y-1.5 text-xs text-[var(--pill-warning-fg)]">
               <p className="flex items-start gap-1.5 text-[11px] leading-relaxed">
-                <span>⚠️</span>
+                <span></span>
                 <span>Zalo không có API chính thức. Tài khoản có thể bị Zalo khóa bất kỳ lúc nào. Chỉ dùng SIM phụ.</span>
               </p>
-              <p className="text-[11px] leading-relaxed font-bold text-amber-900 dark:text-amber-200">
-                Không mở chat.zalo.me / Zalo PC <span className="font-normal text-amber-950 dark:text-amber-100">trên cùng tài khoản đang kết nối hệ thống. Zalo chỉ cho 1 phiên web — mở web sẽ đá phiên Studio (không khóa được phía Zalo).</span>
+              <p className="text-[11px] leading-relaxed font-bold text-[var(--pill-warning-fg)]">
+                Không mở chat.zalo.me / Zalo PC <span className="font-normal text-[var(--pill-warning-fg)]">trên cùng tài khoản đang kết nối hệ thống. Zalo chỉ cho 1 phiên web — mở web sẽ đá phiên Studio (không khóa được phía Zalo).</span>
               </p>
             </div>
 
@@ -397,7 +391,7 @@ export function MessagingSettingsView({
             <button
               type="button"
               onClick={() => setIsZaloPersonalModalOpen(true)}
-              className="w-full rounded-full border border-border bg-background hover:bg-muted/60 text-foreground py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer"
+              className="w-full rounded-full border border-border bg-background hover:bg-muted/60 text-foreground py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Kết nối Zalo Cá nhân (QR)</span>
@@ -410,7 +404,7 @@ export function MessagingSettingsView({
       {activeTab === "page-settings" && (
         <div className="space-y-6">
           {/* Cấu hình Chi nhánh nhận hội thoại */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xs space-y-3.5">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6 space-y-3.5">
             <div className="flex items-center gap-2">
               <Building2 className="h-4 w-4 text-primary" />
               <h2 className="text-sm font-bold text-foreground sm:text-base">
@@ -426,7 +420,7 @@ export function MessagingSettingsView({
               <select
                 value={selectedBranchId}
                 onChange={(e) => setSelectedBranchId(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-primary focus:outline-hidden"
+                className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium focus:ring-1 focus:ring-primary focus:outline-hidden"
               >
                 {data.branches.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -439,7 +433,7 @@ export function MessagingSettingsView({
 
           {/* Cấu hình Mở gói chụp cho khách đặt lịch */}
           {data.owner && (
-            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xs space-y-4">
+            <div className="rounded-lg border border-border bg-surface p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-primary" />
                 <h2 className="text-sm font-bold text-foreground sm:text-base">
@@ -481,7 +475,7 @@ export function MessagingSettingsView({
                       name="serviceId"
                       value={configuredService}
                       onChange={(e) => setOfferId(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium"
+                      className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium"
                     >
                       {data.services.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -496,7 +490,7 @@ export function MessagingSettingsView({
                     <select
                       name="roomId"
                       defaultValue={configured?.roomId || ""}
-                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium"
+                      className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium"
                     >
                       <option value="">Không giữ phòng</option>
                       {data.rooms.map((r) => (
@@ -512,7 +506,7 @@ export function MessagingSettingsView({
                     <select
                       name="photographerId"
                       defaultValue={configured?.photographerId || ""}
-                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium"
+                      className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium"
                     >
                       <option value="">Không giữ photographer</option>
                       {data.staff.map((s) => (
@@ -626,7 +620,7 @@ export function MessagingSettingsView({
                     type="submit"
                     size="sm"
                     disabled={busy}
-                    className="bg-[#0064e0] hover:bg-[#0052b8] text-white font-semibold text-xs"
+                    className="bg-primary hover:bg-primary/90 text-white font-semibold text-xs"
                   >
                     Lưu cấu hình gói chụp
                   </Button>
@@ -740,13 +734,13 @@ export function MessagingSettingsView({
             </div>
 
             {/* Webhook info */}
-            <div className="p-3 rounded-xl border border-border bg-muted/30 space-y-1.5">
+            <div className="p-3 rounded-lg border border-border bg-muted/30 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-foreground text-[11px]">Webhook Callback URL:</span>
                 <button
                   type="button"
                   onClick={() => handleCopyText(`${typeof window !== "undefined" ? window.location.origin : ""}/api/zalo/webhook`, "Webhook URL")}
-                  className="text-[11px] text-[#0068FF] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] text-primary hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Copy className="h-3 w-3" />
                   <span>Copy</span>
@@ -769,7 +763,7 @@ export function MessagingSettingsView({
               <Button
                 type="submit"
                 size="sm"
-                className="bg-[#0068FF] hover:bg-[#0057d6] text-white"
+                className="bg-primary hover:bg-primary/90 text-white"
               >
                 Lưu cấu hình Zalo OA
               </Button>
@@ -783,7 +777,7 @@ export function MessagingSettingsView({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
-              <QrCode className="h-5 w-5 text-amber-500" />
+              <QrCode className="h-5 w-5 text-[var(--pill-warning-fg)]" />
               <span>Quét mã QR kết nối Zalo Cá nhân</span>
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -793,33 +787,33 @@ export function MessagingSettingsView({
 
           <div className="py-2 space-y-4 text-xs">
             {/* Warning Banner */}
-            <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/20 p-3 text-[11px] text-amber-950 dark:text-amber-100">
-              <span className="font-bold">⚠️ Khuyến cáo:</span> Chỉ dùng SIM phụ. Không mở Zalo Web hoặc Zalo PC cùng lúc vì Zalo sẽ hủy phiên kết nối của studio.
+            <div className="rounded-lg border border-border bg-[var(--pill-warning-bg)] p-3 text-[11px] text-[var(--pill-warning-fg)]">
+              <span className="font-bold">Khuyến cáo:</span> Chỉ dùng SIM phụ. Không mở Zalo Web hoặc Zalo PC cùng lúc vì Zalo sẽ hủy phiên kết nối của studio.
             </div>
 
             {/* QR Code Graphic Container */}
-            <div className="flex flex-col items-center justify-center p-4 rounded-xl border border-border bg-muted/20 space-y-3">
-              <div className="h-44 w-44 rounded-xl border-2 border-dashed border-[#0068FF]/50 bg-white p-3 flex flex-col items-center justify-center relative shadow-sm">
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border border-border bg-muted/20 space-y-3">
+              <div className="h-44 w-44 rounded-lg border-2 border-dashed border-primary/50 bg-white p-3 flex flex-col items-center justify-center relative">
                 {/* Simulated QR Code Graphic */}
                 <div className="grid grid-cols-6 gap-1 w-full h-full p-1 opacity-80">
                   {Array.from({ length: 36 }).map((_, i) => (
                     <div
                       key={i}
                       className={`rounded-xs ${
-                        i % 2 === 0 || i % 7 === 0 ? "bg-slate-900" : "bg-transparent"
+                        i % 2 === 0 || i % 7 === 0 ? "bg-[var(--control)]" : "bg-transparent"
                       }`}
                     />
                   ))}
                 </div>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="h-9 w-9 rounded-full bg-[#0068FF] text-white flex items-center justify-center shadow-md">
+                  <div className="h-9 w-9 rounded-full bg-primary text-white flex items-center justify-center">
                     <ZaloIcon className="h-5 w-5" />
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                <Clock className="h-3.5 w-3.5 text-amber-500" />
+                <Clock className="h-3.5 w-3.5 text-[var(--pill-warning-fg)]" />
                 <span>Mã hết hạn sau: <strong className="font-mono text-foreground font-bold">{qrCounter}s</strong></span>
                 <Button
                   type="button"
@@ -836,7 +830,7 @@ export function MessagingSettingsView({
             </div>
 
             {/* Instructions */}
-            <ol className="list-decimal list-inside space-y-1 text-[11px] text-muted-foreground bg-surface p-3 rounded-xl border border-border">
+            <ol className="list-decimal list-inside space-y-1 text-[11px] text-muted-foreground bg-surface p-3 rounded-lg border border-border">
               <li>Mở ứng dụng <strong>Zalo</strong> trên điện thoại.</li>
               <li>Bấm vào biểu tượng <strong>Quét mã QR</strong> ở góc trên bên phải.</li>
               <li>Hướng camera vào mã QR này và chọn <strong>Xác nhận đăng nhập</strong>.</li>
@@ -874,7 +868,7 @@ export function MessagingSettingsView({
             <select
               value={selectedBranchId}
               onChange={(e) => setSelectedBranchId(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium"
             >
               {data.branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -901,7 +895,7 @@ export function MessagingSettingsView({
                 const branchParam = selectedBranchId ? `?branchId=${encodeURIComponent(selectedBranchId)}` : "";
                 window.location.href = `/api/facebook/oauth${branchParam}`;
               }}
-              className="bg-[#0064e0] hover:bg-[#0052b8] text-white"
+              className="bg-primary hover:bg-primary/90 text-white"
             >
               Tiếp tục kết nối Meta
             </Button>
@@ -925,7 +919,7 @@ function ZaloIcon({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 48 48" fill="none">
       <path
         d="M24 4C12.954 4 4 12.059 4 22c0 5.42 2.69 10.278 7.03 13.676-.328 2.67-1.545 6.475-1.636 6.761-.15.474.205.908.66.793 3.667-.93 7.03-3.14 8.783-4.404C20.573 39.42 22.253 40 24 40c11.046 0 20-8.059 20-18S35.046 4 24 4z"
-        fill="#0068FF"
+        fill="currentColor"
       />
       <text
         x="24"

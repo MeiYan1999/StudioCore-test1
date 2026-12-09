@@ -38,14 +38,22 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function WardrobeItemSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   item,
   branches,
 }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   item?: WardrobeItemView & { notes?: string | null };
   branches: { id: string; name: string }[];
 }) {
   const isEdit = Boolean(item);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -67,6 +75,7 @@ export function WardrobeItemSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button variant={isEdit ? "outline" : "primary"} size={isEdit ? "sm" : "default"}>
           {isEdit ? (
@@ -79,6 +88,7 @@ export function WardrobeItemSheet({
           )}
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>{isEdit ? "Sửa trang phục" : "Thêm trang phục"}</SheetTitle>
@@ -93,13 +103,14 @@ export function WardrobeItemSheet({
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Nhận diện</h3>
             <div>
               <Label htmlFor="wardrobe-sku">SKU</Label>
               <Input
                 id="wardrobe-sku"
                 name="sku"
                 defaultValue={values?.sku ?? item?.sku ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="wardrobe-sku-error" message={state.fieldErrors?.sku} />
@@ -110,7 +121,7 @@ export function WardrobeItemSheet({
                 id="wardrobe-qr"
                 name="qrCode"
                 defaultValue={values?.qrCode ?? item?.qrCode ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
               />
               <FieldError id="wardrobe-qr-error" message={state.fieldErrors?.qrCode} />
             </div>
@@ -125,6 +136,7 @@ export function WardrobeItemSheet({
               />
               <FieldError id="wardrobe-name-error" message={state.fieldErrors?.name} />
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Kho & tình trạng</h3>
             <div>
               <Label htmlFor="wardrobe-branch">Chi nhánh</Label>
               <Select
@@ -155,6 +167,7 @@ export function WardrobeItemSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Kích thước</h3>
             <div>
               <Label htmlFor="wardrobe-size">Size</Label>
               <Input
@@ -175,6 +188,7 @@ export function WardrobeItemSheet({
                 required
               />
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Giá thuê</h3>
             <div>
               <Label htmlFor="wardrobe-rental-price">Giá thuê (VND)</Label>
               <Input
@@ -199,6 +213,11 @@ export function WardrobeItemSheet({
                 className="mt-1.5"
               />
             </div>
+            </div>
+            <details className="rounded-lg border border-[var(--rule)] px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn</summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <h3 className="text-sm font-semibold text-foreground sm:col-span-2">Ảnh & ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="wardrobe-image">Ảnh (URL, không bắt buộc)</Label>
               <Input
@@ -219,6 +238,7 @@ export function WardrobeItemSheet({
               />
             </div>
           </div>
+            </details>
 
           <SheetFooter>
             <SheetClose asChild>

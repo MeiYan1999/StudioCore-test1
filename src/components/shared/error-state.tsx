@@ -11,8 +11,8 @@ export function ErrorState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-surface px-6 py-12 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[var(--danger)] dark:bg-red-950/40">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface px-6 py-12 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--pill-negative-bg)] text-[var(--danger)]">
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </div>
       <h2 className="text-base font-semibold text-foreground">{title}</h2>

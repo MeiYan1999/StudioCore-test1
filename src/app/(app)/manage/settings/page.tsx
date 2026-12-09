@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowLeft,
   Bell,
   BookOpen,
   Bot,
@@ -23,6 +22,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/shared/page-header";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
@@ -63,8 +63,8 @@ export default async function SettingsHubPage() {
       description: "Kết nối kênh Facebook Page, Zalo OA, Zalo Cá nhân và quản lý trang.",
       href: "/manage/settings/facebook",
       icon: MessageSquare,
-      iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "studio",
@@ -72,8 +72,8 @@ export default async function SettingsHubPage() {
       description: "Quản lý tên studio, logo, hotline, địa chỉ, subdomain riêng...",
       href: "/manage/settings/studio",
       icon: Building,
-      iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     ...(hasPermission(actor.permissions, "settings.manage")
       ? [
@@ -84,8 +84,8 @@ export default async function SettingsHubPage() {
               "Sắp xếp thanh công cụ theo nghiệp vụ studio, freelancer, makeup hoặc rental.",
             href: "/manage/settings/mode",
             icon: Settings2,
-            iconBg: "bg-violet-500/10 dark:bg-violet-500/20",
-            iconColor: "text-violet-600 dark:text-violet-400",
+            iconBg: "bg-[var(--pill-info-bg)]",
+            iconColor: "text-[var(--pill-info-fg)]",
           },
         ]
       : []),
@@ -95,8 +95,8 @@ export default async function SettingsHubPage() {
       description: "Quản lý các nhóm quyền truy cập, phân quyền chi tiết cho nhân sự.",
       href: "/manage/settings/roles",
       icon: ShieldCheck,
-      iconBg: "bg-indigo-500/10 dark:bg-indigo-500/20",
-      iconColor: "text-indigo-600 dark:text-indigo-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "users",
@@ -104,8 +104,8 @@ export default async function SettingsHubPage() {
       description: "Danh sách tài khoản đăng nhập, trạng thái hoạt động và mật khẩu.",
       href: "/manage/settings/users",
       icon: Users,
-      iconBg: "bg-cyan-500/10 dark:bg-cyan-500/20",
-      iconColor: "text-cyan-600 dark:text-cyan-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "branches",
@@ -113,8 +113,8 @@ export default async function SettingsHubPage() {
       description: "Quản lý các cơ sở studio, chi nhánh hoạt động và cấu hình riêng.",
       href: "/manage/settings/branches",
       icon: Building2,
-      iconBg: "bg-amber-500/10 dark:bg-amber-500/20",
-      iconColor: "text-amber-600 dark:text-amber-400",
+      iconBg: "bg-[var(--pill-warning-bg)]",
+      iconColor: "text-[var(--pill-warning-fg)]",
     },
     {
       id: "rooms",
@@ -122,8 +122,8 @@ export default async function SettingsHubPage() {
       description: "Thiết lập các phòng chụp, studio concept và phân bổ lịch chụp.",
       href: "/manage/settings/rooms",
       icon: DoorOpen,
-      iconBg: "bg-teal-500/10 dark:bg-teal-500/20",
-      iconColor: "text-teal-600 dark:text-teal-400",
+      iconBg: "bg-[var(--pill-positive-bg)]",
+      iconColor: "text-[var(--pill-positive-fg)]",
     },
     {
       id: "drive",
@@ -131,8 +131,8 @@ export default async function SettingsHubPage() {
       description: "Kho lưu trữ dữ liệu studio: ảnh chụp, Google API Key, quét thư mục...",
       href: "/manage/settings/integrations",
       icon: HardDrive,
-      iconBg: "bg-sky-500/10 dark:bg-sky-500/20",
-      iconColor: "text-sky-600 dark:text-sky-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "backup",
@@ -140,8 +140,8 @@ export default async function SettingsHubPage() {
       description: "Tải bản sao lưu toàn bộ dữ liệu studio hàng ngày (JSON backup).",
       href: "/api/exports/demo-backup",
       icon: Database,
-      iconBg: "bg-violet-500/10 dark:bg-violet-500/20",
-      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
       external: true,
     },
     {
@@ -150,8 +150,8 @@ export default async function SettingsHubPage() {
       description: "Pool API Key dùng chung + auto-fallback,...",
       href: "/manage/settings/ai",
       icon: KeyRound,
-      iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "ai-assistant",
@@ -159,8 +159,8 @@ export default async function SettingsHubPage() {
       description: "Bật/tắt bản nháp từ agent bên ngoài, webhook gom cụm và khóa draft_writer.",
       href: "/manage/settings/ai-assistant",
       icon: Bot,
-      iconBg: "bg-indigo-500/10 dark:bg-indigo-500/20",
-      iconColor: "text-indigo-600 dark:text-indigo-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "billing",
@@ -168,8 +168,8 @@ export default async function SettingsHubPage() {
       description: "Xem hạn dùng, nâng cấp gói Cơ bản, Pro, Doanh nghiệp tự động qua VietQR.",
       href: "/manage/settings/billing",
       icon: Sparkles,
-      iconBg: "bg-amber-500/10 dark:bg-amber-500/20",
-      iconColor: "text-amber-600 dark:text-amber-400",
+      iconBg: "bg-[var(--pill-warning-bg)]",
+      iconColor: "text-[var(--pill-warning-fg)]",
     },
     {
       id: "payments",
@@ -177,8 +177,8 @@ export default async function SettingsHubPage() {
       description: "Nhận biến động số dư ngân hàng qua SePay Webhook tự động.",
       href: "/manage/settings/sepay",
       icon: CreditCard,
-      iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
+      iconBg: "bg-[var(--pill-positive-bg)]",
+      iconColor: "text-[var(--pill-positive-fg)]",
     },
     {
       id: "sessions",
@@ -186,8 +186,8 @@ export default async function SettingsHubPage() {
       description: "Theo dõi các thiết bị đang đăng nhập, thu hồi phiên làm việc từ xa.",
       href: "/manage/settings/sessions",
       icon: MonitorSmartphone,
-      iconBg: "bg-rose-500/10 dark:bg-rose-500/20",
-      iconColor: "text-rose-600 dark:text-rose-400",
+      iconBg: "bg-[var(--pill-negative-bg)]",
+      iconColor: "text-[var(--pill-negative-fg)]",
     },
     {
       id: "calendar",
@@ -195,17 +195,17 @@ export default async function SettingsHubPage() {
       description: "Xem sự kiện Google trong Lịch chụp và đăng ký lịch StudioCore qua iCal.",
       href: "/manage/calendar",
       icon: CalendarDays,
-      iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
     {
       id: "excel",
       title: "Khởi tạo & Xuất dữ liệu Excel",
-      description: "Xuất dữ liệu danh sách khách hàng, đơn hàng, hóa đơn kế toán.",
+      description: "Xuất dữ liệu danh sách khách hàng, đơn hàng, hoá đơn kế toán.",
       href: "/api/exports/customers?format=csv",
       icon: FileSpreadsheet,
-      iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
+      iconBg: "bg-[var(--pill-positive-bg)]",
+      iconColor: "text-[var(--pill-positive-fg)]",
       external: true,
     },
     {
@@ -214,90 +214,83 @@ export default async function SettingsHubPage() {
       description: "Bật thông báo trên điện thoại / desktop để nhận tin nhắn, đơn mới, lịch chụp...",
       href: "/manage/settings/notifications",
       icon: Bell,
-      iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-[var(--pill-info-bg)]",
+      iconColor: "text-[var(--pill-info-fg)]",
     },
   ];
 
+  const groupOf: Record<string, string> = {
+    studio: "Studio",
+    "business-mode": "Studio",
+    branches: "Studio",
+    rooms: "Studio",
+    users: "Tài khoản & quyền",
+    roles: "Tài khoản & quyền",
+    sessions: "Tài khoản & quyền",
+    payments: "Thanh toán",
+    messaging: "Kênh liên lạc",
+    notifications: "Kênh liên lạc",
+    ai: "AI",
+    "ai-assistant": "AI",
+    drive: "Tích hợp",
+    calendar: "Tích hợp",
+    billing: "Gói dịch vụ",
+    backup: "Dữ liệu",
+    excel: "Dữ liệu",
+  };
+  const order = ["Studio", "Tài khoản & quyền", "Thanh toán", "Kênh liên lạc", "AI", "Tích hợp", "Gói dịch vụ", "Dữ liệu"];
+  const grouped = order
+    .map((label) => ({ label, items: categories.filter((item) => groupOf[item.id] === label) }))
+    .filter((group) => group.items.length > 0);
+
   return (
-    <div className="space-y-6">
-      {/* Top Breadcrumb & Action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center gap-3">
-          <Button asChild variant="ghost" size="sm" className="-ml-2 gap-1 text-muted-foreground hover:text-foreground">
-            <Link href="/manage/dashboard">
-              <ArrowLeft className="h-4 w-4" />
-              <span>Trở lại</span>
-            </Link>
-          </Button>
-          <span className="h-4 w-px bg-border" aria-hidden />
-          <span className="text-sm font-semibold text-foreground">
-            {actor.tenantName || "StudioCore"}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-            <Link href="/guide" target="_blank">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Hướng dẫn sử dụng</span>
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-            <Link href="/contact" target="_blank">
-              <HelpCircle className="h-3.5 w-3.5" />
-              <span>Yêu cầu hỗ trợ</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Header */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-          Danh mục quản lý
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-muted-foreground italic">
-          *Lưu ý: Các cài đặt liên quan đến nhân viên (chấm công, ca làm, bảng lương, thưởng phạt, hoa hồng) đã được chuyển vào menu &ldquo;Nhân sự&rdquo;.
-        </p>
-      </div>
-
-      {/* Category Grid Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {categories.map((item) => {
-          const Icon = item.icon;
-          const isDownloadOrApi = item.external;
-
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              {...(isDownloadOrApi ? { target: "_blank", download: true, prefetch: false } : {})}
-              className="group relative flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface hover:shadow-md hover:ring-1 hover:ring-primary/20"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.iconBg} ${item.iconColor} transition-transform group-hover:scale-105`}
+    <>
+      <PageHeader
+        title="Cài đặt"
+        description="Cấu hình studio, tài khoản, kênh liên lạc, AI và tích hợp. Cài đặt nhân sự (chấm công, lương, thưởng phạt, hoa hồng) nằm ở mục Nhân sự và Tài chính."
+        actions={
+          <>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/guide" target="_blank">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                Hướng dẫn sử dụng
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/contact" target="_blank">
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                Yêu cầu hỗ trợ
+              </Link>
+            </Button>
+          </>
+        }
+      />
+      <div className="space-y-8">
+        {grouped.map((group) => (
+          <section key={group.label} aria-labelledby={`settings-${group.label}`}>
+            <h2 id={`settings-${group.label}`} className="mb-2 text-base font-semibold">
+              {group.label}
+            </h2>
+            <ul className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+              {group.items.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    {...(item.external ? { target: "_blank", download: true, prefetch: false } : {})}
+                    className="flex items-center justify-between gap-4 py-3 hover:bg-[var(--raised)]"
                   >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100 group-hover:text-primary" />
-                </div>
-
-                <div className="mt-3.5">
-                  <h2 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                    {item.title}
-                  </h2>
-                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{item.title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
-    </div>
+    </>
   );
 }

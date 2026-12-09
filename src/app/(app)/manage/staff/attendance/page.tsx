@@ -1,9 +1,8 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { ArrowLeft, ClipboardClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -101,18 +100,11 @@ export default async function AttendancePage({
 
   return (
     <div>
-      <Button asChild variant="outline"><Link href="/manage/check-in">Chấm công GPS + QR</Link></Button>
       <PageHeader
         title="Chấm công"
         description="Check-in/out thủ công, GPS hoặc QR; lưu vị trí/thiết bị và audit."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/staff">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Nhân sự
-              </Link>
-            </Button>
             {canManage ? (
               <AttendanceCheckInSheet
                 staff={staff}
@@ -123,17 +115,13 @@ export default async function AttendancePage({
           </>
         }
       />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-border bg-surface p-4">
-        <div>
-          <Label htmlFor="attendance-from">Từ ngày</Label>
-          <Input id="attendance-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-        </div>
-        <div>
-          <Label htmlFor="attendance-to">Đến ngày</Label>
-          <Input id="attendance-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-        </div>
-        <Button type="submit" size="sm">Lọc</Button>
-      </form>
+      <ListToolbar
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        clearHref="/manage/staff/attendance"
+      />
       <DataTable
         columns={columns}
         rows={rows}

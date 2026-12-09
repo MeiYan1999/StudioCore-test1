@@ -268,7 +268,7 @@ export function AlbumSettingsSheet({
             </label>
           ) : null}
 
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-[var(--warning)] dark:border-amber-900 dark:bg-amber-950/40">
+          <div className="rounded-lg border border-border bg-[var(--pill-warning-bg)] p-3 text-xs text-[var(--warning)]">
             Đổi giới hạn chọn hoặc đơn giá chỉ áp dụng cho lần gửi lựa chọn tiếp
             theo. Yêu cầu thanh toán đã tạo không tự thu tiền.
           </div>

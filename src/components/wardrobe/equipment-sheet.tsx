@@ -42,14 +42,22 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function EquipmentSheet({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   equipment,
   branches,
 }: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   equipment?: EquipmentItem;
   branches: { id: string; name: string }[];
 }) {
   const isEdit = Boolean(equipment);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const router = useRouter();
   const [state, formAction] = useActionState(
     async (previousState: typeof initialActionState, formData: FormData) => {
@@ -71,6 +79,7 @@ export function EquipmentSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {hideTrigger ? null : (
       <SheetTrigger asChild>
         <Button variant={isEdit ? "outline" : "primary"} size={isEdit ? "sm" : "default"}>
           {isEdit ? (
@@ -83,6 +92,7 @@ export function EquipmentSheet({
           )}
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent>
         <SheetHeader>
           <SheetTitle>{isEdit ? "Sửa thiết bị" : "Thêm thiết bị"}</SheetTitle>
@@ -97,6 +107,7 @@ export function EquipmentSheet({
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Nhận diện</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-name">Tên thiết bị</Label>
               <Input
@@ -114,7 +125,7 @@ export function EquipmentSheet({
                 id="equipment-serial"
                 name="serialNumber"
                 defaultValue={values?.serialNumber ?? equipment?.serialNumber ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="equipment-serial-error" message={state.fieldErrors?.serialNumber} />
@@ -137,6 +148,7 @@ export function EquipmentSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Kho & tình trạng</h3>
             <div>
               <Label htmlFor="equipment-branch">Chi nhánh</Label>
               <Select
@@ -167,6 +179,7 @@ export function EquipmentSheet({
                 ))}
               </Select>
             </div>
+            <h3 className="pt-1 text-sm font-semibold text-foreground sm:col-span-2">Giá thuê & cọc</h3>
             <div>
               <Label htmlFor="equipment-daily-rate">Giá thuê / ngày (đ)</Label>
               <Input
@@ -217,6 +230,11 @@ export function EquipmentSheet({
                 message={state.fieldErrors?.purchasePrice}
               />
             </div>
+            </div>
+            <details className="rounded-lg border border-[var(--rule)] px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium text-foreground">Thêm tuỳ chọn</summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <h3 className="text-sm font-semibold text-foreground sm:col-span-2">Phụ kiện & ghi chú</h3>
             <div className="sm:col-span-2">
               <Label htmlFor="equipment-accessories">Phụ kiện đi kèm</Label>
               <Input
@@ -239,6 +257,7 @@ export function EquipmentSheet({
               />
             </div>
           </div>
+            </details>
 
           <SheetFooter>
             <SheetClose asChild>

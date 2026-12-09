@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { queueGoogleCalendarSync } from "@/lib/services/google-calendar-sync-service";
 import { redirect } from "next/navigation";
 import {
   fieldErrorsFromZod,
@@ -199,6 +200,7 @@ export async function createAppointmentAction(
       notes: parsed.data.notes || "",
       idempotencyKey: parsed.data.idempotencyKey,
     });
+    queueGoogleCalendarSync(actor.tenantId);
     revalidatePath("/manage/calendar");
     revalidatePath(`/manage/calendar/${result.appointmentId}`);
     revalidatePath(`/manage/orders/${parsed.data.orderId}`);
@@ -258,6 +260,7 @@ export async function updateAppointmentAction(
       endAt: dates.endAt,
       notes: parsed.data.notes || "",
     });
+    queueGoogleCalendarSync(actor.tenantId);
     revalidatePath("/manage/calendar");
     revalidatePath(`/manage/calendar/${appointmentId}`);
     revalidatePath(`/manage/orders/${parsed.data.orderId}`);
@@ -294,6 +297,7 @@ export async function cancelAppointmentAction(formData: FormData): Promise<void>
     );
   }
 
+  queueGoogleCalendarSync(actor.tenantId);
   revalidatePath("/manage/calendar");
   revalidatePath(`/manage/calendar/${appointmentId}`);
   revalidatePath("/crm/so-quy");
@@ -322,6 +326,7 @@ async function checkInOutAction(
     );
   }
 
+  queueGoogleCalendarSync(actor.tenantId);
   revalidatePath("/manage/calendar");
   revalidatePath(`/manage/calendar/${appointmentId}`);
   redirect(

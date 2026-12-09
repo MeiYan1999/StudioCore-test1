@@ -5,6 +5,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { initialActionState, type ActionState } from "@/lib/actions/action-state";
+import { toast } from "sonner";
+import { RowMenu } from "@/components/shared/row-menu";
 import { copyToClipboard } from "@/lib/utils/clipboard";
 
 export function CrmField({ label, children }: { label: string; children: React.ReactNode }) {
@@ -44,5 +46,26 @@ export function CrmCopyLink({ href, greeting }: { href: string; greeting?: strin
       }}>{greeting ? "Chép lời nhắn Zalo" : "Chép liên kết"}</Button>
       <span role="status" className="text-xs text-muted-foreground">{feedback}</span>
     </div>
+  );
+}
+
+export function ProposalRowMenu({ href, orderHref }: { href: string | null; orderHref: string | null }) {
+  const copy = async (greeting?: string) => {
+    if (!href) return;
+    const link = new URL(href, window.location.origin).href;
+    const copied = await copyToClipboard(greeting ? `${greeting} ${link}` : link);
+    if (copied) toast.success("Đã sao chép.");
+    else toast.error("Không sao chép được. Hãy mở liên kết để sao chép.");
+  };
+  return (
+    <RowMenu
+      items={[
+        ...(href ? [{ label: "Chép liên kết", onSelect: () => void copy() }] : []),
+        ...(href
+          ? [{ label: "Chép lời nhắn Zalo", onSelect: () => void copy("Studio gửi bạn báo giá. Bạn có thể chọn gói và xác nhận tại đây:") }]
+          : []),
+        ...(orderHref ? [{ label: "Xem đơn hàng", href: orderHref }] : []),
+      ]}
+    />
   );
 }

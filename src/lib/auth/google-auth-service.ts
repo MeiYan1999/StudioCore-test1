@@ -1,3 +1,4 @@
+import { getGoogleCalendarConfig } from "@/lib/services/google-calendar-service";
 import crypto from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
@@ -83,10 +84,14 @@ function getStateSecret(): Uint8Array {
   return new TextEncoder().encode(getEnv().AUTH_SECRET);
 }
 
-export async function createGoogleLoginStateToken(nonce?: string): Promise<string> {
+export async function createGoogleLoginStateToken(
+  nonce?: string,
+  options?: { intent?: "register" },
+): Promise<string> {
   return new SignJWT({
     purpose: "google_login",
     nonce: nonce ?? crypto.randomUUID(),
+    ...(options?.intent ? { intent: options.intent } : {}),
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -95,29 +100,36 @@ export async function createGoogleLoginStateToken(nonce?: string): Promise<strin
 }
 
 export async function verifyGoogleLoginStateToken(token: string): Promise<boolean> {
+  return (await readGoogleLoginState(token)) !== null;
+}
+
+export async function readGoogleLoginState(token: string): Promise<{ intent: "register" | null } | null> {
   try {
     const { payload } = await jwtVerify(token, getStateSecret());
-    return payload.purpose === "google_login";
+    if (payload.purpose !== "google_login") return null;
+    return { intent: payload.intent === "register" ? "register" : null };
   } catch {
-    return false;
+    return null;
   }
 }
 
 export function buildGoogleLoginUrl(
   redirectUri: string,
   state: string,
-  options?: { includeDrive?: boolean },
+  options?: { includeDrive?: boolean; includeCalendar?: boolean },
 ): string {
   const config = getGoogleLoginConfig();
   if (!config.configured) {
     throw new ValidationError("Google OAuth chưa được cấu hình.");
   }
   const includeDrive = options?.includeDrive ?? false;
+  const includeCalendar = options?.includeCalendar ?? false;
   const scopes = [
     "openid",
     "email",
     "profile",
     ...(includeDrive ? ["https://www.googleapis.com/auth/drive.readonly"] : []),
+    ...(includeCalendar ? ["https://www.googleapis.com/auth/calendar.events"] : []),
   ];
 
   const params = new URLSearchParams({
@@ -125,7 +137,7 @@ export function buildGoogleLoginUrl(
     redirect_uri: redirectUri,
     response_type: "code",
     scope: scopes.join(" "),
-    ...(includeDrive
+    ...(includeDrive || includeCalendar
       ? {
           access_type: "offline",
           prompt: "consent select_account",
@@ -258,4 +270,11 @@ export function findStaffByGoogleEmail(db: AppDb, email: string) {
 
 export function isStudioOwnerOrManager(role: Role): boolean {
   return role === "owner" || role === "manager" || role === "platform_admin";
+}
+
+/** True when Google sign-in and the calendar integration use the same OAuth client. */
+export function googleLoginSharesCalendarClient(): boolean {
+  const login = getGoogleLoginConfig();
+  const calendar = getGoogleCalendarConfig();
+  return Boolean(login.configured && calendar && calendar.clientId === login.clientId);
 }

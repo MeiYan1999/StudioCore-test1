@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download, FileText } from "lucide-react";
@@ -124,27 +126,22 @@ export default async function AlbumNotesPage({
         title={`Ghi chú & mã ảnh — ${album.title}`}
         description={`${selected.length} ảnh khách đã chọn. Ghi chú hiển thị đúng nội dung khách nhập và có thể xuất CSV/TXT.`}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/manage/albums/${album.id}`}>
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Về album
-              </Link>
-            </Button>
-            <CopyCodesMenu items={copyItems} label="Copy toàn bộ mã" />
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/albums/${album.id}/notes/export?format=csv`}>
-                <Download className="h-4 w-4" aria-hidden />
-                CSV
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/albums/${album.id}/notes/export?format=txt`}>
-                <Download className="h-4 w-4" aria-hidden />
-                TXT
-              </a>
-            </Button>
-          </>
+          <PageActions
+            secondary={<CopyCodesMenu items={copyItems} label="Copy toàn bộ mã" />}
+            more={
+              <>
+                <DropdownMenuItem asChild>
+                  <Link href={`/manage/albums/${album.id}`}>Về album</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`/api/albums/${album.id}/notes/export?format=csv`}>Xuất CSV</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`/api/albums/${album.id}/notes/export?format=txt`}>Xuất TXT</a>
+                </DropdownMenuItem>
+              </>
+            }
+          />
         }
       />
 

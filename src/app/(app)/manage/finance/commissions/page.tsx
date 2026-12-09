@@ -1,10 +1,8 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { Percent, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -16,10 +14,14 @@ import {
   CommissionRuleSheet,
 } from "@/components/finance/commission-controls";
 import { hasAnyPermission } from "@/lib/auth/permissions";
+import { describeCommission } from "@/lib/ui/commission-format";
+import { eq } from "drizzle-orm";
+import { staff } from "@/lib/db/schema";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import {
   listCommissionRules,
+  listStaffCommissionSettings,
   listCommissions,
   type CommissionView,
 } from "@/lib/services/commission-payroll-service";
@@ -42,6 +44,10 @@ export default async function CommissionsPage({
   const db = getDb();
   const canViewEarnings = hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem"]);
   const rules = listCommissionRules(db, actor);
+  const personalSettings = listStaffCommissionSettings(db, actor);
+  const staffNames = new Map(
+    db.select({ id: staff.id, name: staff.name }).from(staff).where(eq(staff.tenantId, actor.tenantId)).all().map((row) => [row.id, row.name] as const),
+  );
   const commissions = canViewEarnings ? listCommissions(db, actor, params) : [];
   const canManageRules = hasAnyPermission(actor.permissions, ["finance.manage", "luong.caidat"]);
   const canApprove = hasAnyPermission(actor.permissions, ["finance.manage", "luong.duyet"]);
@@ -142,12 +148,6 @@ export default async function CommissionsPage({
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <Wallet className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
               <Link href="/manage/payroll">Bảng lương</Link>
             </Button>
             {canManageRules ? <CommissionRuleSheet /> : null}
@@ -158,46 +158,50 @@ export default async function CommissionsPage({
       {canViewEarnings ? (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-surface p-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-muted-foreground">Chờ duyệt</p>
               <p className="mt-1 text-lg font-semibold">{formatVnd(pending.reduce((s, r) => s + r.amount, 0))}</p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-muted-foreground">Đã duyệt</p>
               <p className="mt-1 text-lg font-semibold">{formatVnd(approved.reduce((s, r) => s + r.amount, 0))}</p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
               <p className="text-xs text-muted-foreground">Đã trả</p>
               <p className="mt-1 text-lg font-semibold">{formatVnd(paid.reduce((s, r) => s + r.amount, 0))}</p>
             </div>
           </div>
 
-          <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
-            <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-              <div>
-                <Label htmlFor="commission-status">Trạng thái</Label>
-                <Select id="commission-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-                  <option value="">Tất cả</option>
-                  <option value="pending">Chờ duyệt</option>
-                  <option value="approved">Đã duyệt</option>
-                  <option value="paid">Đã trả</option>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="commission-period">Kỳ</Label>
-                <Input id="commission-period" name="period" type="month" defaultValue={params.period ?? ""} className="mt-1.5" />
-              </div>
-              <Button type="submit" size="sm">Lọc</Button>
-            </div>
-          </form>
+          <ListToolbar
+            filters={[{ name: "status", label: "Trạng thái", value: params.status ?? "", options: [{ value: "pending", label: "Chờ duyệt" }, { value: "approved", label: "Đã duyệt" }, { value: "paid", label: "Đã trả" }] }]}
+            dates={[{ name: "period", label: "Kỳ", value: params.period ?? "", type: "month" }]}
+            clearHref="/manage/finance/commissions"
+          />
         </>
       ) : null}
 
-      <section className="mb-6 rounded-xl border border-border bg-surface p-4">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Percent className="h-4 w-4 text-primary" aria-hidden />
-          Rule hiện có
-        </h2>
+      <section className="mb-6 rounded-lg border border-border bg-surface p-4" aria-labelledby="personal-commission">
+        <h2 id="personal-commission" className="text-base font-semibold">Mức riêng theo nhân sự</h2>
+        {personalSettings.size === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Chưa đặt mức riêng cho ai. Đặt trong “Sửa lương &amp; hoa hồng” của từng nhân sự ở mục Nhân sự.
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-border text-sm">
+            {[...personalSettings.entries()].map(([id, setting]) => (
+              <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <Link href="/manage/staff" className="font-medium hover:text-primary hover:underline">
+                  {staffNames.get(id) ?? "Nhân sự"}
+                </Link>
+                <span className="tabular-nums text-muted-foreground">{describeCommission(setting)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mb-6 rounded-lg border border-border bg-surface p-4">
+        <h2 className="text-base font-semibold">Mức chung theo vai trò</h2>
         {rules.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">Chưa có rule.</p>
         ) : (

@@ -43,7 +43,7 @@ export function CustomerInteractionForm({ customerId }: { customerId: string }) 
     <form
       ref={formRef}
       action={formAction}
-      className="space-y-4 rounded-xl border border-border bg-surface-muted/50 p-4"
+      className="space-y-4 rounded-lg border border-border bg-surface-muted/50 p-4"
       noValidate
     >
       <input type="hidden" name="customerId" value={customerId} />
@@ -96,7 +96,7 @@ export function CustomerInteractionForm({ customerId }: { customerId: string }) 
           />
         </div>
         <div>
-          <Label htmlFor="interaction-follow-up">Follow-up tiếp theo</Label>
+          <Label htmlFor="interaction-follow-up">Hẹn chăm sóc tiếp theo</Label>
           <Input
             id="interaction-follow-up"
             name="followUpAt"

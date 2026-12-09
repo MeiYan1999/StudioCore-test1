@@ -67,7 +67,7 @@ export function DriveVideoProof({ slug, videoId, url }: { slug: string; videoId:
           className="max-h-full max-w-full"
         />
       </div>
-      <section aria-label="Bình luận video" className="flex max-h-[55%] min-h-0 shrink-0 flex-col gap-2 overflow-auto rounded-xl bg-neutral-900 p-3 text-sm text-white sm:max-h-full sm:w-60">
+      <section aria-label="Bình luận video" className="flex max-h-[55%] min-h-0 shrink-0 flex-col gap-2 overflow-auto rounded-lg bg-[var(--control)] p-3 text-sm text-white sm:max-h-full sm:w-60">
         <h2 className="font-semibold">Bình luận video</h2>
         {error ? <p role="alert">{error}</p> : comments === null ? <p>Đang tải…</p> : (
           <>
@@ -77,7 +77,7 @@ export function DriveVideoProof({ slug, videoId, url }: { slug: string; videoId:
                   <li key={comment.id} className="flex min-w-0 items-start gap-2">
                     <button
                       type="button"
-                      className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-sky-300 hover:bg-white/20"
+                      className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[var(--pill-info-fg)] hover:bg-white/20"
                       disabled={!ready}
                       aria-label={`Tua đến ${formatVideoTime(comment.atSeconds)}`}
                       onClick={() => {

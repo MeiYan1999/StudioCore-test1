@@ -1,6 +1,6 @@
+import { KPI_STRIP_CLASS } from "@/components/shared/kpi-strip";
 import Link from "next/link";
-import { CheckCircle2, Clock, FileText, Wallet } from "lucide-react";
-import { CrmActionForm, CrmCopyLink } from "@/components/crm/form-controls";
+import { CrmActionForm, ProposalRowMenu } from "@/components/crm/form-controls";
 import { ProposalForm } from "@/components/crm/proposal-form";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -70,39 +70,27 @@ export default async function ProposalsPage({
         <Alert tone="success">Đã tạo báo giá. Sao chép liên kết để gửi cho khách.</Alert>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Tổng đề xuất</span>
-            <FileText className="h-4 w-4 text-primary" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{proposals.length}</p>
+      <section className={KPI_STRIP_CLASS}>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Tổng đề xuất</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{proposals.length}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Trong chi nhánh đang chọn</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Chờ khách xác nhận</span>
-            <Clock className="h-4 w-4 text-amber-500" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{pendingCount}</p>
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Chờ khách xác nhận</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">{pendingCount}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đang mở liên kết báo giá</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Khách đã xác nhận</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Khách đã xác nhận</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             {acceptedProposals.length}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Đã chuyển thành đơn hàng</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Giá trị đã chốt</span>
-            <Wallet className="h-4 w-4 text-primary" aria-hidden />
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+        <div className="bg-surface px-4 py-3.5">
+          <p className="text-xs font-medium text-muted-foreground">Giá trị đã chốt</p>
+          <p className="mt-1 text-[26px] font-normal leading-8 tabular-nums text-foreground">
             {formatVnd(acceptedValue)}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Tổng theo gói khách đã chọn</p>
@@ -110,7 +98,7 @@ export default async function ProposalsPage({
       </section>
 
       {canManage && branches.length > 0 && (
-        <details className="rounded-xl border border-border bg-surface p-4">
+        <details className="rounded-lg border border-border bg-surface p-4">
           <summary className="cursor-pointer font-semibold">+ Tạo đề xuất báo giá mới</summary>
           <div className="mt-4">
             <ProposalForm
@@ -139,7 +127,7 @@ export default async function ProposalsPage({
       </nav>
 
       {visibleProposals.length === 0 && (
-        <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
           Chưa có đề xuất báo giá phù hợp ở chi nhánh này.
         </p>
       )}
@@ -154,7 +142,7 @@ export default async function ProposalsPage({
           return (
             <article
               key={proposal.id}
-              className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+              className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -194,26 +182,18 @@ export default async function ProposalsPage({
               </div>
 
               <div className="space-y-2 border-t border-border pt-3">
-                <div className="flex flex-wrap items-start gap-2">
+                <div className="flex flex-wrap items-center gap-1">
                   {href && (
-                    <>
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={href} target="_blank" rel="noreferrer" prefetch={false}>
-                          Mở báo giá
-                        </Link>
-                      </Button>
-                      <CrmCopyLink href={href} />
-                      <CrmCopyLink
-                        href={href}
-                        greeting="Studio gửi bạn báo giá. Bạn có thể chọn gói và xác nhận tại đây:"
-                      />
-                    </>
-                  )}
-                  {proposal.orderId && hasPermission(actor.permissions, "orders.view") && (
                     <Button asChild variant="outline" size="sm">
-                      <Link href={`/manage/orders/${proposal.orderId}`}>Xem đơn hàng</Link>
+                      <Link href={href} target="_blank" rel="noreferrer" prefetch={false}>
+                        Mở báo giá
+                      </Link>
                     </Button>
                   )}
+                  <ProposalRowMenu
+                    href={href ?? null}
+                    orderHref={proposal.orderId && hasPermission(actor.permissions, "orders.view") ? `/manage/orders/${proposal.orderId}` : null}
+                  />
                 </div>
                 {href && canManage && (
                   <details className="text-sm">

@@ -101,7 +101,7 @@ export default async function BusinessModePage({
             >
               <input type="hidden" name="mode" value={businessMode.id} />
               <article
-                className={`flex h-full flex-col rounded-xl border bg-surface p-3 transition-colors sm:p-4 ${
+                className={`flex h-full flex-col rounded-lg border bg-surface p-3 transition-colors sm:p-4 ${
                   active
                     ? "border-primary ring-1 ring-primary/20"
                     : "border-border hover:border-primary/40"
@@ -109,7 +109,7 @@ export default async function BusinessModePage({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-lg ${
                       active
                         ? "bg-primary text-primary-foreground"
                         : "bg-accent text-accent-foreground"

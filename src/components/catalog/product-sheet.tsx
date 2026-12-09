@@ -95,7 +95,7 @@ export function ProductSheet({ product }: { product?: ProductItem }) {
                 id="product-sku"
                 name="sku"
                 defaultValue={values?.sku ?? product?.sku ?? ""}
-                className="mt-1.5 uppercase"
+                className="mt-1.5"
                 required
               />
               <FieldError id="product-sku-error" message={state.fieldErrors?.sku} />

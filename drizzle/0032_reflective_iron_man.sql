@@ -1,0 +1,1 @@
+ALTER TABLE `google_calendar_connections` ADD `share_external_events` integer DEFAULT true NOT NULL;

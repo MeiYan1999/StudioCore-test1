@@ -1,3 +1,4 @@
+import { TabPanels } from "@/components/shared/tab-panels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -97,7 +98,9 @@ export default async function EquipmentDetailPage({
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[0.6fr_1.4fr]">
+      <TabPanels
+        panels={[
+          { id: "info", label: "Thông tin", content: (
         <Card>
           <CardHeader>
             <CardTitle>Thông tin</CardTitle>
@@ -124,7 +127,8 @@ export default async function EquipmentDetailPage({
             ) : null}
           </CardContent>
         </Card>
-
+          ) },
+          { id: "history", label: "Lịch sử sử dụng", content: (
         <Card>
           <CardHeader>
             <CardTitle>Lịch sử sử dụng</CardTitle>
@@ -143,7 +147,9 @@ export default async function EquipmentDetailPage({
             />
           </CardContent>
         </Card>
-      </div>
+          ) },
+        ]}
+      />
     </div>
   );
 }

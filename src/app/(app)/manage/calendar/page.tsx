@@ -1,5 +1,6 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
-import { CalendarDays, CalendarPlus, DoorOpen, FileText, Plus } from "lucide-react";
+import { CalendarDays, CalendarPlus, FileText, Plus, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,11 +11,14 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ForbiddenState } from "@/components/shared/forbidden-state";
 import { BookingSheet } from "@/components/scheduling/booking-sheet";
 import { GoogleCalendarSyncDialog } from "@/components/scheduling/google-calendar-sync-dialog";
+import { GoogleSyncStatus } from "@/components/scheduling/google-sync-status";
+import { getGoogleSyncStatus } from "@/lib/services/google-calendar-sync-service";
+import { retryGoogleCalendarSyncAction } from "@/lib/actions/google-calendar-actions";
 import { GoogleCalendarLiveRefresh } from "@/components/scheduling/google-calendar-live-refresh";
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
 import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
-import { disconnectGoogleCalendarAction } from "@/lib/actions/google-calendar-actions";
+import { disconnectGoogleCalendarAction, setShareExternalEventsAction } from "@/lib/actions/google-calendar-actions";
 import { getDb } from "@/lib/db/client";
 import { getOrCreateCalendarFeedToken } from "@/lib/services/ical-service";
 import {
@@ -56,6 +60,8 @@ type SearchParams = {
   photographerId?: string;
   roomId?: string;
   googleCalendar?: string;
+  prefillStart?: string;
+  prefillEnd?: string;
 };
 
 type DisplayEvent = CalendarAppointment | GoogleCalendarEvent;
@@ -119,6 +125,11 @@ function EventCard({
           <Badge tone="info" className="px-1.5 py-0 text-[10px]">Google Calendar</Badge>
         </div>
         <p className="mt-1 truncate font-medium text-foreground" title={appointment.title}>{appointment.title}</p>
+        {appointment.createHref ? (
+          <Link href={appointment.createHref} className="mt-1 inline-block text-xs text-primary hover:underline">
+            Tạo lịch chụp từ sự kiện này
+          </Link>
+        ) : null}
       </article>
     );
   }
@@ -140,6 +151,11 @@ function EventCard({
         <Badge tone={meta.tone} className="px-1.5 py-0 text-[10px]">
           {meta.label}
         </Badge>
+        {appointment.googleSyncError ? (
+          <span title={appointment.googleSyncError} aria-label={`Lỗi đồng bộ Google Lịch: ${appointment.googleSyncError}`} className="text-[var(--warning)]">
+            <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        ) : null}
       </div>
       <p className="mt-1 truncate font-medium text-foreground">
         {appointment.customerName}
@@ -212,7 +228,17 @@ export default async function CalendarPage({
     : null;
   const displayDays = data.days.map((day) => ({
     ...day,
-    events: mergeEvents(day.appointments, google?.days.get(day.dateKey)),
+    events: mergeEvents(
+      day.appointments,
+      google?.days.get(day.dateKey)?.map((event) =>
+        canManage
+          ? {
+              ...event,
+              createHref: `/manage/calendar?${new URLSearchParams({ date: event.prefillStart.slice(0, 10), prefillStart: event.prefillStart, prefillEnd: event.prefillEnd }).toString()}`,
+            }
+          : event,
+      ),
+    ),
   }));
   const dayEvents = displayDays[0]?.events ?? [];
   const timelineDays = displayDays.filter(({ events }) => events.length);
@@ -258,23 +284,17 @@ export default async function CalendarPage({
                 branches: actor.branches,
                 defaultBranchId,
                 disconnectAction: disconnectGoogleCalendarAction.bind(null, buildQuery(currentFilters)),
+                shareExternalEvents: googleConnection?.shareExternalEvents ?? true,
+                shareAction: setShareExternalEventsAction.bind(null, buildQuery(currentFilters)),
                 result: typeof params.googleCalendar === "string" ? params.googleCalendar : undefined,
               } : null}
             />
-            {canManage ? (
-              <Button asChild variant="outline">
-                <Link href="/manage/settings/rooms">
-                  <DoorOpen className="h-4 w-4" aria-hidden="true" />
-                  Phòng chụp
-                </Link>
-              </Button>
-            ) : null}
             {canCreateContract ? (
               <ContractCreateModal
                 {...contractModalProps}
                 defaultDate={data.dateKey}
                 trigger={
-                  <Button variant="primary">
+                  <Button variant="outline">
                     <FileText className="h-4 w-4 mr-1.5" aria-hidden="true" />
                     Thêm hợp đồng
                   </Button>
@@ -290,6 +310,11 @@ export default async function CalendarPage({
                 branches={actor.branches}
                 defaultBranchId={defaultBranchId}
                 defaultDate={data.dateKey}
+                prefill={
+                  params.prefillStart && params.prefillEnd && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(params.prefillStart) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(params.prefillEnd)
+                    ? { startAt: params.prefillStart, endAt: params.prefillEnd }
+                    : undefined
+                }
                 contractModalProps={canCreateContract ? contractModalProps : undefined}
               />
             ) : null}
@@ -298,6 +323,15 @@ export default async function CalendarPage({
       />
 
       {google ? <GoogleCalendarLiveRefresh /> : null}
+      {googleConnection && googleVisible ? (
+        <div className="mb-3">
+          <GoogleSyncStatus
+            initial={getGoogleSyncStatus(getDb(), actor.tenantId)}
+            canManage={canManageGoogleCalendar(actor)}
+            retryAction={retryGoogleCalendarSyncAction.bind(null, buildQuery(currentFilters))}
+          />
+        </div>
+      ) : null}
       {googleVisible && (!google || google.status !== "ok") ? (
         <p role="status" className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-muted-foreground">
           {google?.status === "reconnect"
@@ -308,7 +342,7 @@ export default async function CalendarPage({
         </p>
       ) : null}
 
-      <div className="mb-4 rounded-xl border border-border bg-surface p-4">
+      <div className="mb-4 rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label="Chế độ xem lịch">
             {VIEWS.map((item) => (
@@ -351,75 +385,18 @@ export default async function CalendarPage({
           </div>
         </div>
 
-        <form method="get" className="mt-4 grid gap-3 md:grid-cols-5" aria-label="Bộ lọc lịch">
-          <input type="hidden" name="view" value={data.view} />
-          <div>
-            <Label htmlFor="calendar-date">Ngày</Label>
-            <Input
-              id="calendar-date"
-              name="date"
-              type="date"
-              defaultValue={data.dateKey}
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="calendar-branch">Chi nhánh</Label>
-            <Select
-              id="calendar-branch"
-              name="branchId"
-              defaultValue={data.branchId ?? ""}
-              className="mt-1.5"
-            >
-              {actor.role === "owner" ? <option value="">Tất cả chi nhánh</option> : null}
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="calendar-photographer">Photographer</Label>
-            <Select
-              id="calendar-photographer"
-              name="photographerId"
-              defaultValue={data.photographerId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {assignees.photographers.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="calendar-room">Phòng</Label>
-            <Select
-              id="calendar-room"
-              name="roomId"
-              defaultValue={data.roomId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả</option>
-              {rooms.map((room) => (
-                <option key={room.id} value={room.id}>
-                  {room.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex items-end gap-2">
-            <Button type="submit" size="sm">
-              Lọc
-            </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/manage/calendar">Xóa lọc</Link>
-            </Button>
-          </div>
-        </form>
+        <ListToolbar
+          dates={[{ name: "date", label: "Ngày", value: data.dateKey }]}
+          filters={[
+            ...(actor.branches.length > 1
+              ? [{ name: "branchId", label: "Chi nhánh", value: data.branchId ?? "", allowAll: actor.role === "owner", options: actor.branches.map((branch) => ({ value: branch.id, label: branch.name })) }]
+              : []),
+            { name: "photographerId", label: "Thợ chụp", value: data.photographerId ?? "", options: assignees.photographers.map((member) => ({ value: member.id, label: member.name })) },
+            { name: "roomId", label: "Phòng", value: data.roomId ?? "", options: rooms.map((room) => ({ value: room.id, label: room.name })) },
+          ]}
+          hidden={{ view: data.view }}
+          clearHref="/manage/calendar"
+        />
         <div className="mt-3">
           <StatusLegend />
         </div>
@@ -506,7 +483,7 @@ export default async function CalendarPage({
       ) : null}
 
       {data.view === "week" ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <div className="grid min-w-[980px] grid-cols-7 divide-x divide-border">
             {displayDays.map((day) => (
               <div key={day.dateKey} className="min-h-64 p-2 flex flex-col justify-between">
@@ -550,7 +527,7 @@ export default async function CalendarPage({
                             trigger={
                               <button
                                 type="button"
-                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-md bg-primary/10 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all shadow-2xs"
+                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-md bg-primary/10 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                                 <span>+ Thêm hợp đồng</span>
@@ -626,7 +603,7 @@ export default async function CalendarPage({
       ) : null}
 
       {data.view === "month" ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <div className="grid min-w-[900px] grid-cols-7 border-b border-border bg-surface-muted text-center text-xs font-medium text-muted-foreground">
             {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((label) => (
               <div key={label} className="py-2">

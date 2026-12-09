@@ -1,10 +1,8 @@
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import { FileText, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -30,7 +28,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Hóa đơn" };
+export const metadata = { title: "Hoá đơn" };
 
 export default async function InvoicesPage({
   searchParams,
@@ -39,7 +37,7 @@ export default async function InvoicesPage({
 }) {
   const actor = await requireActor();
   if (!hasPermission(actor.permissions, "taichinh.xem")) {
-    return <ForbiddenState description="Vai trò của bạn không có quyền xem hóa đơn." />;
+    return <ForbiddenState description="Vai trò của bạn không có quyền xem hoá đơn." />;
   }
   const params = await searchParams;
   const db = getDb();
@@ -50,7 +48,7 @@ export default async function InvoicesPage({
   const columns: DataTableColumn<InvoiceView>[] = [
     {
       key: "no",
-      header: "Hóa đơn",
+      header: "Hoá đơn",
       cell: (row) => (
         <div>
           <Link
@@ -136,17 +134,13 @@ export default async function InvoicesPage({
       header: "",
       className: "text-right",
       cell: (row) => (
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/manage/reports/invoices/${row.id}/print`}>
-              <Printer className="h-3.5 w-3.5" aria-hidden />
-              In
-            </Link>
+        canManage ? (
+          <InvoiceStatusActions invoiceId={row.id} status={row.status} printHref={`/manage/reports/invoices/${row.id}/print`} />
+        ) : (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/manage/reports/invoices/${row.id}/print`}>In</Link>
           </Button>
-          {canManage ? (
-            <InvoiceStatusActions invoiceId={row.id} status={row.status} />
-          ) : null}
-        </div>
+        )
       ),
     },
   ];
@@ -154,69 +148,35 @@ export default async function InvoicesPage({
   return (
     <div>
       <PageHeader
-        title="Hóa đơn"
-        description="Hóa đơn dịch vụ có VAT, trạng thái phát hành/đã thu/hủy và bản in chuẩn tiếng Việt."
+        title="Hoá đơn"
+        description="Hoá đơn dịch vụ có VAT, trạng thái phát hành/đã thu/hủy và bản in chuẩn tiếng Việt."
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance">
-                <FileText className="h-4 w-4" aria-hidden />
-                Sổ quỹ
-              </Link>
-            </Button>
             {canManage && orders.length > 0 ? <InvoiceCreateSheet orders={orders} /> : null}
           </>
         }
       />
 
-      <form method="get" className="mb-5 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-4 md:items-end">
-          <div>
-            <Label htmlFor="invoice-q">Tìm kiếm</Label>
-            <Input
-              id="invoice-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Số hóa đơn, đơn, khách..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="invoice-status">Trạng thái</Label>
-            <Select id="invoice-status" name="status" defaultValue={params.status ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              {Object.entries(INVOICE_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="invoice-branch">Chi nhánh</Label>
-            <Select id="invoice-branch" name="branchId" defaultValue={params.branchId ?? ""} className="mt-1.5">
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" size="sm">Lọc</Button>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm số hoá đơn, đơn, khách..." }}
+        filters={[
+          { name: "status", label: "Trạng thái", value: params.status ?? "", options: Object.entries(INVOICE_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
+          ...(actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []),
+        ]}
+        clearHref="/manage/finance/invoices"
+      />
 
       <DataTable
+        mobile={{ title: "no", value: "total", status: "status", meta: (row) => `${row.customerName} · ${row.orderCode}` }}
         columns={columns}
         rows={invoices}
         getRowKey={(row) => row.id}
-        caption="Danh sách hóa đơn"
+        caption="Danh sách hoá đơn"
         empty={
           <EmptyState
             icon={<FileText className="h-6 w-6" aria-hidden />}
-            title="Chưa có hóa đơn"
-            description="Tạo hóa đơn từ một đơn hàng đã có để in hoặc đối soát VAT."
+            title="Chưa có hoá đơn"
+            description="Tạo hoá đơn từ một đơn hàng đã có để in hoặc đối soát VAT."
           />
         }
       />

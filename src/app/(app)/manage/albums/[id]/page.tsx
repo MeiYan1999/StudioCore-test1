@@ -1,3 +1,5 @@
+import { PageActions } from "@/components/shared/page-actions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -109,32 +111,31 @@ export default async function AlbumDetailPage({
         title={album.title}
         description={`${album.customerName ?? "Chưa gắn khách"} · ${album.branchName} · ${album.orderCode ?? "Không gắn đơn"} · Tạo bởi ${album.createdByName}`}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/photos">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Album
-              </Link>
-            </Button>
-            {canManage ? (
-              <AlbumSettingsSheet album={album} customers={customers} orders={orders} />
-            ) : null}
-            {canSync ? (
+          <PageActions
+            more={
+              <DropdownMenuItem asChild>
+                <Link href="/manage/photos">Album</Link>
+              </DropdownMenuItem>
+            }
+            secondary={
               <>
-                <AlbumUploadSheet
-                  albumId={album.id}
-                  maxUploadMb={storage.maxUploadMb}
-                />
-                {album.sources.some(
-                  (source) =>
-                    source.provider === "local_demo" ||
-                    source.provider === "google",
+                {canManage ? (
+                  <AlbumSettingsSheet album={album} customers={customers} orders={orders} />
+                ) : null}
+                {canSync &&
+                album.sources.some(
+                  (source) => source.provider === "local_demo" || source.provider === "google",
                 ) ? (
                   <AlbumRescanButton albumId={album.id} />
                 ) : null}
               </>
-            ) : null}
-          </>
+            }
+            primary={
+              canSync ? (
+                <AlbumUploadSheet albumId={album.id} maxUploadMb={storage.maxUploadMb} />
+              ) : null
+            }
+          />
         }
       />
 
@@ -166,7 +167,7 @@ export default async function AlbumDetailPage({
       </div>
 
       <section className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <div className="rounded-xl border border-border bg-surface p-3">
+        <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Ảnh sẵn sàng</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">{album.stats.photoCount}</p>
           {album.stats.missingCount > 0 ? (
@@ -175,7 +176,7 @@ export default async function AlbumDetailPage({
             </p>
           ) : null}
         </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
+        <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Khách đã chọn</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">
             {album.stats.selectedCount}/{album.selectionLimit}
@@ -186,13 +187,13 @@ export default async function AlbumDetailPage({
             </p>
           ) : null}
         </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
+        <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Yêu thích / ghi chú</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">
             {album.stats.favoriteCount}/{album.stats.noteCount}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
+        <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Phí ảnh thêm</p>
           <p
             className={
@@ -204,13 +205,13 @@ export default async function AlbumDetailPage({
             {formatVnd(album.stats.extraFee)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
+        <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Lượt tải ảnh gốc</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">
             {album.downloadCount}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-3">
+        <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs text-muted-foreground">Hết hạn link</p>
           <p className="mt-1 text-sm font-medium">
             {album.expiresAt ? formatDateTime(album.expiresAt) : "Không đặt"}
@@ -229,7 +230,7 @@ export default async function AlbumDetailPage({
             shareRevoked={album.shareRevokedAt !== null}
           />
 
-          <section className="rounded-xl border border-border bg-surface p-4">
+          <section className="rounded-lg border border-border bg-surface p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-foreground">
@@ -276,7 +277,7 @@ export default async function AlbumDetailPage({
             </div>
 
             {album.stats.extraFee > 0 ? (
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-[var(--warning)] dark:border-amber-900 dark:bg-amber-950/40">
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-[var(--pill-warning-bg)] px-3 py-2 text-sm text-[var(--warning)]">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 Khách vượt {album.stats.extraCount} ảnh · phí{" "}
                 {formatVnd(album.stats.extraFee)} đã ghi nhận vào yêu cầu thanh
@@ -320,7 +321,7 @@ export default async function AlbumDetailPage({
             </div>
           </section>
 
-          <section className="rounded-xl border border-border bg-surface p-4">
+          <section className="rounded-lg border border-border bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-semibold text-foreground">
@@ -359,7 +360,7 @@ export default async function AlbumDetailPage({
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-xl border border-border bg-surface p-4">
+          <section className="rounded-lg border border-border bg-surface p-4">
             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
               <Link2 className="h-4 w-4 text-primary" aria-hidden />
               Nguồn ảnh
@@ -422,7 +423,7 @@ export default async function AlbumDetailPage({
             latest={latestAiJob}
           />
 
-          <section className="rounded-xl border border-border bg-surface p-4">
+          <section className="rounded-lg border border-border bg-surface p-4">
             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
               <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
               Trạng thái album
@@ -441,7 +442,7 @@ export default async function AlbumDetailPage({
             )}
           </section>
 
-          <section className="rounded-xl border border-border bg-surface p-4 text-sm">
+          <section className="rounded-lg border border-border bg-surface p-4 text-sm">
             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
               <Images className="h-4 w-4 text-primary" aria-hidden />
               Liên kết nhanh

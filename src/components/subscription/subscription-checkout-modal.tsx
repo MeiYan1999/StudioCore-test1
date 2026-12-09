@@ -96,18 +96,18 @@ export function SubscriptionCheckoutModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" aria-labelledby="subscription-checkout-title" className="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="subscription-checkout-title" className="relative w-full max-w-2xl rounded-lg border border-border bg-white overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--pill-info-bg)] text-[var(--pill-info-fg)]">
               <QrCode className="h-5 w-5" />
             </div>
             <div>
-              <h2 id="subscription-checkout-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h2 id="subscription-checkout-title" className="text-base font-bold text-muted-foreground">
                 Thanh toán gói {planName(data.plan)}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Gói tự động kích hoạt sau khi hệ thống nhận được chuyển khoản.
               </p>
             </div>
@@ -117,7 +117,7 @@ export function SubscriptionCheckoutModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng thanh toán"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-[var(--active)] hover:text-muted-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -126,15 +126,15 @@ export function SubscriptionCheckoutModal({
         {/* COMPLETED SUCCESS STATE */}
         {status === "completed" ? (
           <div className="p-8 text-center space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400 animate-in zoom-in-75 duration-300">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--pill-positive-bg)] text-[var(--pill-positive-fg)] animate-in zoom-in-75 duration-300">
               <CheckCircle2 className="h-10 w-10" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-xl font-bold text-muted-foreground">
                 Thanh toán thành công!
               </h3>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                Gói <strong className="text-blue-600 font-bold">{planName(data.plan)}</strong> đã được kích hoạt.
+              <p className="mt-1 text-sm text-muted-foreground max-w-md mx-auto">
+                Gói <strong className="text-[var(--pill-info-fg)] font-bold">{planName(data.plan)}</strong> đã được kích hoạt.
                 {newExpiry && (
                   <span>
                     {" "}Hạn dùng mới đến ngày: <strong>{newExpiry}</strong>.
@@ -147,7 +147,7 @@ export function SubscriptionCheckoutModal({
               <Button
                 type="button"
                 onClick={onClose}
-                className="bg-blue-600 text-white hover:bg-blue-700 px-6"
+                className="bg-primary text-white hover:bg-primary/90 px-6"
               >
                 Bắt đầu sử dụng ngay
               </Button>
@@ -156,7 +156,7 @@ export function SubscriptionCheckoutModal({
         ) : timeLeft === 0 ? (
           <div className="space-y-4 p-8 text-center">
             <h3 className="text-lg font-bold">Mã thanh toán đã hết hạn</h3>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Nếu chưa chuyển khoản, hãy đóng và chọn lại gói để lấy mã mới. Nếu đã chuyển,
               vui lòng chờ xác nhận, không chuyển thêm lần nữa.
             </p>
@@ -168,28 +168,28 @@ export function SubscriptionCheckoutModal({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
               {/* Left Column: VietQR Code */}
               <div className="md:col-span-5 flex flex-col items-center text-center">
-                <div className="relative rounded-2xl border-2 border-blue-500/20 bg-white p-3 shadow-md dark:bg-white">
+                <div className="relative rounded-lg border-2 border-border bg-white p-3 dark:bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={data.vietQr.imageUrl}
                     alt="VietQR Thanh toan"
                     className="w-48 h-48 object-contain rounded-lg"
                   />
-                  <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-blue-700">
+                  <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[var(--pill-info-fg)]">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     VietQR · NAPAS 24/7
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium bg-amber-50 dark:bg-amber-950/40 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-900">
+                <div className="mt-3 flex items-center gap-1.5 text-xs text-[var(--pill-warning-fg)] font-medium bg-[var(--pill-warning-bg)] px-3 py-1 rounded-full border border-border">
                   <Clock className="h-3.5 w-3.5 animate-spin" />
                   Mã hết hạn sau: {formatTimer(timeLeft)}
                 </div>
 
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
                   </span>
                   Đang lắng nghe chuyển khoản...
                 </div>
@@ -198,9 +198,9 @@ export function SubscriptionCheckoutModal({
               {/* Right Column: Bank Details with 1-click Copy */}
               <div className="md:col-span-7 space-y-3">
                 {/* Amount card */}
-                <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-3.5 dark:bg-blue-950/30 dark:border-blue-900/50">
+                <div className="rounded-lg bg-[var(--pill-info-bg)] border border-border p-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-muted-foreground">
                       Số tiền cần thanh toán
                     </span>
                     <Badge tone="info">
@@ -208,16 +208,16 @@ export function SubscriptionCheckoutModal({
                     </Badge>
                   </div>
                   <div className="mt-1 flex items-baseline justify-between">
-                    <span className="text-2xl font-black text-blue-600 dark:text-blue-400 tracking-tight">
+                    <span className="text-2xl font-black text-[var(--pill-info-fg)] tracking-tight">
                       {formatVnd(data.amount)}
                     </span>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(String(data.amount), "amount")}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--pill-info-fg)] hover:text-[var(--pill-info-fg)]"
                     >
                       {copiedField === "amount" ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        <Check className="h-3.5 w-3.5 text-[var(--pill-positive-fg)]" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
@@ -227,58 +227,58 @@ export function SubscriptionCheckoutModal({
                 </div>
 
                 {/* Transfer Content (Most Important) */}
-                <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 dark:bg-amber-950/30 dark:border-amber-900/50">
+                <div className="rounded-lg bg-[var(--pill-warning-bg)] border border-border p-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                    <span className="text-xs font-bold text-[var(--pill-warning-fg)] flex items-center gap-1">
                       <AlertCircle className="h-3.5 w-3.5" />
                       Nội dung chuyển khoản (Bắt buộc)
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700">
-                    <span className="font-mono text-base font-bold text-amber-900 dark:text-amber-200 tracking-wider">
+                  <div className="mt-1 flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-border">
+                    <span className="font-mono text-base font-bold text-[var(--pill-warning-fg)] tracking-wider">
                       {data.code}
                     </span>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(data.code, "code")}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--pill-warning-fg)] hover:text-[var(--pill-warning-fg)]"
                     >
                       {copiedField === "code" ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        <Check className="h-3.5 w-3.5 text-[var(--pill-positive-fg)]" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
                       Sao chép
                     </button>
                   </div>
-                  <p className="mt-1 text-[11px] text-amber-700/90 dark:text-amber-400 leading-tight">
+                  <p className="mt-1 text-[11px] text-[var(--pill-warning-fg)] leading-tight">
                     *Vui lòng giữ nguyên nội dung <strong>{data.code}</strong> để hệ thống nhận diện và duyệt gói tự động.
                   </p>
                 </div>
 
                 {/* Bank Account Info */}
-                <div className="rounded-xl border border-slate-200 p-3 text-xs space-y-2 dark:border-slate-800">
+                <div className="rounded-lg border border-border p-3 text-xs space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Ngân hàng:</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="text-muted-foreground">Ngân hàng:</span>
+                    <span className="font-semibold text-muted-foreground">
                       {data.bank.bankName}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Số tài khoản:</span>
+                    <span className="text-muted-foreground">Số tài khoản:</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                      <span className="font-mono font-bold text-muted-foreground">
                         {data.bank.accountNumber}
                       </span>
                       <button
                         type="button"
                         onClick={() => copyToClipboard(data.bank.accountNumber, "acc")}
-                        className="text-blue-600 hover:text-blue-700"
+                        className="text-[var(--pill-info-fg)] hover:text-[var(--pill-info-fg)]"
                         title="Sao chép STK"
                       >
                         {copiedField === "acc" ? (
-                          <Check className="h-3 w-3 text-emerald-600" />
+                          <Check className="h-3 w-3 text-[var(--pill-positive-fg)]" />
                         ) : (
                           <Copy className="h-3 w-3" />
                         )}
@@ -287,8 +287,8 @@ export function SubscriptionCheckoutModal({
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Chủ tài khoản:</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200 uppercase">
+                    <span className="text-muted-foreground">Chủ tài khoản:</span>
+                    <span className="font-semibold text-muted-foreground">
                       {data.bank.accountName}
                     </span>
                   </div>
@@ -297,13 +297,13 @@ export function SubscriptionCheckoutModal({
             </div>
 
             {/* Footer with transaction code and security notice */}
-            <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-slate-400">
-                Mã giao dịch: <strong className="font-mono text-slate-700 dark:text-slate-300">{data.code}</strong>
+            <div className="mt-5 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">
+                Mã giao dịch: <strong className="font-mono text-muted-foreground">{data.code}</strong>
               </span>
 
-              <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-blue-500" />
+              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--pill-info-fg)]" />
                 Hệ thống Napas247 tự động kích hoạt sau khi nhận tiền
               </span>
             </div>

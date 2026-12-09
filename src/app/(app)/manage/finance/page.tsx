@@ -1,19 +1,16 @@
+import { KPI_STRIP_CLASS, KpiCell } from "@/components/shared/kpi-strip";
+import { ListToolbar } from "@/components/shared/list-toolbar";
 import Link from "next/link";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CreditCard,
-  FileText,
   HandCoins,
-  Percent,
   Scale,
   Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { FinanceHeaderActions } from "@/components/finance/finance-header-actions";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { DateTimeText } from "@/components/shared/date-time";
@@ -27,7 +24,7 @@ import {
   MatchSepayForm,
   TransactionSheet,
 } from "@/components/finance/finance-sheets";
-import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
+import { hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import {
@@ -89,23 +86,13 @@ function SummaryCard({
   label,
   value,
   hint,
-  icon,
 }: {
   label: string;
   value: string;
   hint?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
 }) {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <span className="text-primary">{icon}</span>
-      </div>
-      <p className="mt-2 text-xl font-semibold tabular-nums text-foreground">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
+  return <KpiCell label={label} value={value} hint={hint} />;
 }
 
 export default async function FinancePage({
@@ -251,49 +238,20 @@ export default async function FinancePage({
     <div>
       <PageHeader
         title="Sổ quỹ"
-        description="Thu chi thật từ payments, giao dịch thủ công, hóa đơn, công nợ và ngân sách theo chi nhánh."
+        description="Thu chi thật từ payments, giao dịch thủ công và ngân sách theo chi nhánh."
         actions={
-          <>
-            {canViewFinance ? <><Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/invoices">
-                <FileText className="h-4 w-4" aria-hidden />
-                Hóa đơn
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/debts">
-                <Scale className="h-4 w-4" aria-hidden />
-                Công nợ
-              </Link>
-            </Button></> : null}
-            {hasAnyPermission(actor.permissions, ["finance.view", "thuong.xem", "luong.caidat"]) ? <Button asChild variant="outline" size="sm">
-              <Link href="/manage/finance/commissions">
-                <Percent className="h-4 w-4" aria-hidden />
-                Hoa hồng
-              </Link>
-            </Button> : null}
-            {canManage ? (
-              <>
-                <TransactionSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
-                <ExpenseSheet branches={actor.branches} defaultBranchId={defaultBranchId} />
-              </>
-            ) : null}
-            {canManageFinance ? (
-              <>
-                <BudgetSheet
-                  branches={actor.branches}
-                  defaultBranchId={defaultBranchId}
-                  period={period}
-                />
-                <RefundSheet orders={orderOptions} />
-                <Button asChild variant="outline" size="sm"><Link href="/manage/finance?unmatched=1">Thu SePay chưa khớp</Link></Button>
-              </>
-            ) : null}
-          </>
+          <FinanceHeaderActions
+            branches={actor.branches}
+            defaultBranchId={defaultBranchId}
+            period={period}
+            orders={orderOptions}
+            canManage={canManage}
+            canManageFinance={canManageFinance}
+          />
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <section className={`${KPI_STRIP_CLASS} xl:grid-cols-5`}>
         <SummaryCard
           label="Thu trong kỳ"
           value={formatVnd(summary.income)}
@@ -324,59 +282,18 @@ export default async function FinancePage({
         /> : null}
       </section>
 
-      <form method="get" className="my-5 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-          <div>
-            <Label htmlFor="finance-q">Tìm kiếm</Label>
-            <Input
-              id="finance-q"
-              name="q"
-              defaultValue={params.q ?? ""}
-              placeholder="Mã đơn, khách, diễn giải..."
-              className="mt-1.5"
-            />
-          </div>
-          <div>
-            <Label htmlFor="finance-type">Loại</Label>
-            <Select id="finance-type" name="type" defaultValue={params.type ?? ""} className="mt-1.5">
-              <option value="">Tất cả</option>
-              <option value="income">Thu</option>
-              <option value="expense">Chi</option>
-              <option value="refund">Hoàn tiền</option>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="finance-branch">Chi nhánh</Label>
-            <Select
-              id="finance-branch"
-              name="branchId"
-              defaultValue={params.branchId ?? ""}
-              className="mt-1.5"
-            >
-              <option value="">Tất cả được xem</option>
-              {actor.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="finance-from">Từ ngày</Label>
-            <Input id="finance-from" name="from" type="date" defaultValue={params.from ?? ""} className="mt-1.5" />
-          </div>
-          <div>
-            <Label htmlFor="finance-to">Đến ngày</Label>
-            <Input id="finance-to" name="to" type="date" defaultValue={params.to ?? ""} className="mt-1.5" />
-          </div>
-          <div className="flex items-end gap-2">
-            <Button type="submit" size="sm">Lọc</Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/manage/finance">Xóa lọc</Link>
-            </Button>
-          </div>
-        </div>
-      </form>
+      <ListToolbar
+        search={{ value: params.q ?? "", placeholder: "Tìm mã đơn, khách, diễn giải..." }}
+        filters={[
+          { name: "type", label: "Loại", value: params.type ?? "", options: [{ value: "income", label: "Thu" }, { value: "expense", label: "Chi" }, { value: "refund", label: "Hoàn tiền" }] },
+          ...(actor.branches.length > 1 ? [{ name: "branchId", label: "Chi nhánh", value: params.branchId ?? "", options: actor.branches.map((b) => ({ value: b.id, label: b.name })) }] : []),
+        ]}
+        dates={[
+          { name: "from", label: "Từ ngày", value: params.from ?? "" },
+          { name: "to", label: "Đến ngày", value: params.to ?? "" },
+        ]}
+        clearHref="/manage/finance"
+      />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="min-w-0">
@@ -384,6 +301,13 @@ export default async function FinancePage({
             Giao dịch ({ledger.total})
           </h2>
           <DataTable
+            mobile={{
+              title: "description",
+              value: "amount",
+              status: "type",
+              meta: (row) =>
+                `${TRANSACTION_CATEGORY_LABELS[row.category] ?? row.category} · ${new Date(row.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`,
+            }}
             columns={transactionColumns}
             rows={ledger.items}
             getRowKey={(row) => row.id}
@@ -416,6 +340,11 @@ export default async function FinancePage({
             Khoản chi ({expenses.length})
           </h2>
           <DataTable
+            mobile={{
+              title: "description",
+              value: "amount",
+              meta: (row) => `${EXPENSE_CATEGORY_LABELS[row.category] ?? row.category}${row.vendor ? ` · ${row.vendor}` : ""}`,
+            }}
             columns={expenseColumns}
             rows={expenses}
             getRowKey={(row) => row.id}
@@ -425,7 +354,7 @@ export default async function FinancePage({
         </section>
 
         {budgets && debt ? <aside className="space-y-4">
-          <section className="rounded-xl border border-border bg-surface p-4">
+          <section className="rounded-lg border border-border bg-surface p-4">
             <h2 className="text-base font-semibold text-foreground">
               Ngân sách {period}
             </h2>
@@ -469,7 +398,7 @@ export default async function FinancePage({
             )}
           </section>
 
-          <section className="rounded-xl border border-border bg-surface p-4 text-sm">
+          <section className="rounded-lg border border-border bg-surface p-4 text-sm">
             <h2 className="text-base font-semibold text-foreground">Công nợ theo tuổi</h2>
             <dl className="mt-2 space-y-1.5">
               {Object.entries(debt.buckets).map(([bucket, amount]) => (
