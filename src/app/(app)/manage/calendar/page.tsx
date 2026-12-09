@@ -18,7 +18,7 @@ import { GoogleCalendarLiveRefresh } from "@/components/scheduling/google-calend
 import { ContractCreateModal } from "@/components/orders/contract-create-modal";
 import { canCreateScheduledContract, hasPermission } from "@/lib/auth/permissions";
 import { requireActor } from "@/lib/auth/session";
-import { disconnectGoogleCalendarAction } from "@/lib/actions/google-calendar-actions";
+import { disconnectGoogleCalendarAction, setShareExternalEventsAction } from "@/lib/actions/google-calendar-actions";
 import { getDb } from "@/lib/db/client";
 import { getOrCreateCalendarFeedToken } from "@/lib/services/ical-service";
 import {
@@ -284,6 +284,8 @@ export default async function CalendarPage({
                 branches: actor.branches,
                 defaultBranchId,
                 disconnectAction: disconnectGoogleCalendarAction.bind(null, buildQuery(currentFilters)),
+                shareExternalEvents: googleConnection?.shareExternalEvents ?? true,
+                shareAction: setShareExternalEventsAction.bind(null, buildQuery(currentFilters)),
                 result: typeof params.googleCalendar === "string" ? params.googleCalendar : undefined,
               } : null}
             />

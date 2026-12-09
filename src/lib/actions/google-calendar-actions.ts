@@ -7,6 +7,7 @@ import { getDb } from "@/lib/db/client";
 import {
   canManageGoogleCalendar,
   disconnectGoogleCalendar,
+  setShareExternalEvents,
   getGoogleCalendarConfig,
   GOOGLE_CALENDAR_STATE_COOKIE,
   GOOGLE_CALENDAR_STATE_TTL,
@@ -58,5 +59,12 @@ export async function retryGoogleCalendarSyncAction(filterQuery: string) {
   const actor = await getActorContext();
   if (!canManageGoogleCalendar(actor)) redirect("/manage/calendar");
   queueGoogleCalendarSync(actor.tenantId);
+  redirect(`/manage/calendar${filterQuery ? `?${filterQuery}` : ""}`);
+}
+
+export async function setShareExternalEventsAction(filterQuery: string, formData: FormData) {
+  const actor = await getActorContext();
+  if (!canManageGoogleCalendar(actor)) redirect("/manage/calendar");
+  setShareExternalEvents(getDb(), actor, formData.get("share") === "on");
   redirect(`/manage/calendar${filterQuery ? `?${filterQuery}` : ""}`);
 }

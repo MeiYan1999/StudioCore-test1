@@ -1358,6 +1358,7 @@ export const googleCalendarConnections = sqliteTable("google_calendar_connection
   calendarId: text("calendar_id").notNull(),
   refreshTokenEncrypted: text("refresh_token_encrypted").notNull(),
   canWrite: integer("can_write", { mode: "boolean" }).notNull().default(false),
+  shareExternalEvents: integer("share_external_events", { mode: "boolean" }).notNull().default(true),
   syncToken: text("sync_token"),
   channelId: text("channel_id"),
   channelResourceId: text("channel_resource_id"),

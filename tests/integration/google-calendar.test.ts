@@ -50,6 +50,7 @@ function mockConnection() {
     tenantId: owner.tenantId,
     refreshTokenEncrypted: encryptSecret("mock-refresh"),
     canWrite: false,
+    shareExternalEvents: true,
     syncToken: null,
     channelId: null,
     channelResourceId: null,

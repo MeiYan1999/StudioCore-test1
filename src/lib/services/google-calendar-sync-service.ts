@@ -12,12 +12,13 @@ import {
   rooms,
   staff,
   staffBranches,
+  tenants,
 } from "@/lib/db/schema";
 import { getEnv } from "@/lib/env";
 import { withKeyedMutex } from "@/lib/concurrency/keyed-mutex";
 import { VIETNAM_TIME_ZONE } from "@/lib/scheduling/time";
 import { decryptSecret } from "@/lib/security/secret-crypto";
-import { writeAudit } from "@/lib/audit";
+import { isPlanLapsed } from "@/lib/services/plan-limits";
 import {
   cancelAppointmentFromGoogle,
   rescheduleAppointmentFromGoogle,
@@ -61,6 +62,16 @@ async function gjson(config: Config, connection: Connection, url: URL | string, 
 }
 
 const eventResultSchema = z.object({ id: z.string(), etag: z.string().optional() });
+
+/** Lapsed or inactive studios are read-only: no inbound changes applied, nothing pushed, sync token untouched. */
+export function isGoogleSyncPaused(db: AppDb, tenantId: string): boolean {
+  const tenant = db
+    .select({ status: tenants.status, plan: tenants.plan, planExpiresAt: tenants.planExpiresAt })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .get();
+  return !tenant || tenant.status !== "active" || isPlanLapsed(tenant.planExpiresAt, new Date(), tenant.plan);
+}
 
 function getConnection(db: AppDb, tenantId: string) {
   return db.select().from(googleCalendarConnections).where(eq(googleCalendarConnections.tenantId, tenantId)).get();
@@ -118,7 +129,7 @@ async function findExistingEvent(config: Config, connection: Connection, appoint
 
 export async function pushAppointmentsToGoogle(db: AppDb, config: Config, tenantId: string): Promise<{ pushed: number; failed: number }> {
   const connection = getConnection(db, tenantId);
-  if (!connection || !connection.canWrite) return { pushed: 0, failed: 0 };
+  if (!connection || !connection.canWrite || isGoogleSyncPaused(db, tenantId)) return { pushed: 0, failed: 0 };
   const now = Date.now();
   const rows = db
     .select()
@@ -316,7 +327,7 @@ async function processEvent(db: AppDb, config: Config, connection: Connection, r
 
 export async function pullGoogleChanges(db: AppDb, config: Config, tenantId: string): Promise<{ processed: number }> {
   const connection = getConnection(db, tenantId);
-  if (!connection) return { processed: 0 };
+  if (!connection || isGoogleSyncPaused(db, tenantId)) return { processed: 0 };
   let processed = 0;
   let syncToken = connection.syncToken;
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -420,7 +431,7 @@ export async function runGoogleCalendarSync(db: AppDb, tenantId: string, configO
   if (!config) return;
   await withKeyedMutex([`gcal-sync:${tenantId}`], async () => {
     const connection = getConnection(db, tenantId);
-    if (!connection || !connection.canWrite) return;
+    if (!connection || !connection.canWrite || isGoogleSyncPaused(db, tenantId)) return;
     await pushAppointmentsToGoogle(db, config, tenantId);
     const live = connection.channelId && connection.channelExpiresAt && connection.channelExpiresAt.getTime() > Date.now();
     if (!live) await pullGoogleChanges(db, config, tenantId);
@@ -473,7 +484,7 @@ export async function handleGoogleCalendarWebhook(
     if (config) void stopChannel(config, { refreshTokenEncrypted: "", calendarId: "", channelId, channelResourceId: resourceId }).catch(() => undefined);
     return { status: 404 };
   }
-  if (state !== "sync" && config) {
+  if (state !== "sync" && config && !isGoogleSyncPaused(db, connection.tenantId)) {
     void withKeyedMutex([`gcal-sync:${connection.tenantId}`], () => pullGoogleChanges(db, config, connection.tenantId)).catch(() => undefined);
   }
   return { status: 200 };
@@ -488,6 +499,7 @@ export function getGoogleSyncStatus(db: AppDb, tenantId: string) {
     lastSyncedAt: connection.lastSyncedAt?.getTime() ?? null,
     lastError: connection.lastError,
     realtime: Boolean(connection.channelId),
+    paused: isGoogleSyncPaused(db, tenantId),
   };
 }
 

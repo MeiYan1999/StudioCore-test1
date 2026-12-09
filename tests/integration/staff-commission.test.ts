@@ -143,4 +143,16 @@ describe("hoa hồng riêng theo nhân sự", () => {
     const payroll = listPayrolls(db, owner, "2026-11").find((entry) => entry.staffId === PHOTO);
     expect(payroll?.commissionAmount).toBe(777_000);
   });
+
+  it("quay về mức chung luôn có hiệu lực ngay, kể cả khi còn mức riêng ghi ngày tương lai", async () => {
+    const { db, owner } = await setup();
+    saveStaffCommissionSetting(db, owner, PHOTO, { mode: "percent", value: 50, effectiveFrom: "2099-01-01" });
+    saveStaffCommissionSetting(db, owner, PHOTO, { mode: "default", effectiveFrom: "2099-06-01" });
+    expect(db.select().from(commissionRules).where(and(eq(commissionRules.staffId, PHOTO), eq(commissionRules.active, true))).all()).toHaveLength(0);
+    accrueCommissionsForOrderSystem(db, ORDER);
+    expect(rowFor(db, PHOTO)).toMatchObject({ ruleValue: 5 });
+    db.delete(commissions).where(eq(commissions.orderId, ORDER)).run();
+    accrueCommissionsForOrderSystem(db, ORDER, new Date("2100-01-01T00:00:00Z"));
+    expect(rowFor(db, PHOTO)).toMatchObject({ ruleValue: 5 });
+  });
 });

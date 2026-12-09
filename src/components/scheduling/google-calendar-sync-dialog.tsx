@@ -61,6 +61,8 @@ export function GoogleCalendarSyncDialog({
     branches: ActorBranch[];
     defaultBranchId: string;
     disconnectAction: () => Promise<void>;
+    shareExternalEvents: boolean;
+    shareAction: (formData: FormData) => Promise<void>;
     result?: string;
   } | null;
 }) {
@@ -190,6 +192,18 @@ export function GoogleCalendarSyncDialog({
                   <ConnectionSubmit connected={!!inbound.connection} />
                 </form>
               )}
+              {inbound.connection ? (
+                <form action={inbound.shareAction} className="space-y-1">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="share" defaultChecked={inbound.shareExternalEvents} />
+                    Hiện các sự kiện Google khác của tôi cho nhân viên
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Chỉ ảnh hưởng đến sự kiện không do StudioCore tạo; lịch chụp vẫn đồng bộ hai chiều.
+                  </p>
+                  <Button type="submit" size="sm" variant="outline">Lưu lựa chọn</Button>
+                </form>
+              ) : null}
               {inbound.connection ? (
                 <form action={inbound.disconnectAction}>
                   <Button type="submit" size="sm" variant="outline">Ngắt kết nối</Button>

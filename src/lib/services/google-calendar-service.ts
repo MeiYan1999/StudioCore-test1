@@ -58,9 +58,10 @@ export function getGoogleCalendarConnection(db: AppDb, tenantId: string) {
 
 export function canViewGoogleCalendar(
   actor: ActorContext,
-  connection: Pick<Connection, "tenantId" | "branchId">,
+  connection: Pick<Connection, "tenantId" | "branchId"> & { shareExternalEvents?: boolean },
   filterBranchId: string | null,
 ) {
+  if (connection.shareExternalEvents === false && actor.role !== "owner") return false;
   if (actor.tenantId !== connection.tenantId || !hasPermission(actor.permissions, "lichchup.xem") ||
     !actor.branches.some(({ id }) => id === connection.branchId)) return false;
   const scope = getBranchScope(actor);
@@ -210,6 +211,7 @@ export async function completeGoogleCalendarOAuth(
     calendarId: state.calendarId,
     refreshTokenEncrypted: encryptSecret(token.refresh_token),
     canWrite,
+    shareExternalEvents: state.onboarding ? false : (getGoogleCalendarConnection(db, state.tenantId)?.shareExternalEvents ?? true),
     syncToken: null,
     channelId: null,
     channelResourceId: null,
@@ -412,6 +414,7 @@ export function saveGoogleCalendarConnectionFromSignup(
     calendarId: "primary",
     refreshTokenEncrypted: encryptSecret(input.refreshToken),
     canWrite: true,
+    shareExternalEvents: false,
     syncToken: null,
     channelId: null,
     channelResourceId: null,
@@ -424,4 +427,15 @@ export function saveGoogleCalendarConnectionFromSignup(
     set: values,
   }).run();
   return true;
+}
+
+export function setShareExternalEvents(db: AppDb, actor: ActorContext | null, share: boolean): boolean {
+  if (!canManageGoogleCalendar(actor)) return false;
+  const updated = db
+    .update(googleCalendarConnections)
+    .set({ shareExternalEvents: share })
+    .where(eq(googleCalendarConnections.tenantId, actor.tenantId))
+    .returning({ tenantId: googleCalendarConnections.tenantId })
+    .get();
+  return Boolean(updated);
 }

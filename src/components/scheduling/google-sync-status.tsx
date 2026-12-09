@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 type Status =
   | { connected: false }
-  | { connected: true; canWrite: boolean; lastSyncedAt: number | null; lastError: string | null; realtime: boolean };
+  | { connected: true; canWrite: boolean; lastSyncedAt: number | null; lastError: string | null; realtime: boolean; paused?: boolean };
 
 const time = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hour12: false });
 
@@ -49,6 +49,13 @@ export function GoogleSyncStatus({
   }, [router]);
 
   if (!status.connected) return null;
+  if (status.paused) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        Tạm dừng đồng bộ vì gói đã hết hạn.
+      </p>
+    );
+  }
   if (!status.canWrite) {
     return (
       <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status">
